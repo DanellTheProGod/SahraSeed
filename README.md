@@ -17,5 +17,5 @@ Every winter, hundreds of thousands of visitors gather in Liwa, leaving behind s
 👉 **[Open Interactive v0.1 Prototype](https://danelltheprogod.github.io/SahraSeed/prototype/)**
 
 ## Repository Structure
-- `/prototype` — Interactive v0.1 web prototype (`index.html` + plastic impact dataset)
+- `/prototype` — Interactive v0.1 web prototype (`index.html`)
 - `/docs` — Early architecture & Liwa field-test plan

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SahraSeed — v0.1 Prototype</title>
+  <style>
+    :root {
+      --sand: #f4e6d0;
+      --dune: #d9a05b;
+      --deep: #1e241f;
+      --card: #283029;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; background: var(--deep); color: var(--text);
+      display: flex; justify-content: center; padding: 20px;
+    }
+    .app { max-width: 480px; width: 100%; }
+    .badge {
+      display: inline-block; background: rgba(251, 191, 36, 0.15); color: var(--amber);
+      border: 1px solid var(--amber); padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; color: var(--sand); }
+    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 18px;
+      margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .seed-box { text-align: center; padding: 14px 0; }
+    .seed-icon { font-size: 56px; transition: transform 0.3s ease; }
+    .stage-pill {
+      display: inline-block; margin-top: 8px; padding: 5px 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; background: rgba(248,113,113,0.15); color: var(--red);
+    }
+    .stage-pill.unlocked { background: rgba(74,222,128,0.15); color: var(--green); }
+    .progress-bar {
+      width: 100%; height: 10px; background: #141815; border-radius: 999px;
+      overflow: hidden; margin: 14px 0 6px;
+    }
+    .progress-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.3s ease; }
+    .pin {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #1e241f; padding: 12px; border-radius: 12px; margin-top: 10px;
+    }
+    .pin small { display: block; color: var(--muted); font-size: 12px; }
+    button {
+      background: var(--dune); color: #1a140c; border: none; padding: 9px 14px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.recycle-btn {
+      width: 100%; padding: 13px; font-size: 15px; background: var(--green); color: #0b2414; margin-top: 8px;
+    }
+    .impact-grid { display: grid; gap: 10px; margin-top: 12px; }
+    .impact-item { background: #1e241f; padding: 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; }
+    .impact-item strong { color: var(--amber); display: block; margin-bottom: 3px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <span class="badge">v0.1 Early Prototype • Liwa Pilot</span>
+    <h1>SahraSeed</h1>
+    <p class="sub">Turn Liwa desert plastic cleanup into growth. Collect littered plastics via GPS hotspots and deposit them at a recycler to unlock soil for your seed.</p>
+
+    <!-- 1. SEED STATUS -->
+    <div class="card">
+      <div class="seed-box">
+        <div class="seed-icon" id="seedIcon">🌰</div>
+        <div id="stagePill" class="stage-pill">🔒 Soil Stage Locked (Need 3 Plastics)</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
+        <span id="bagCount">Collected in Bag: 0 / 3</span>
+        <span id="recycledCount">Recycled: 0 / 3</span>
+      </div>
+    </div>
+
+    <!-- 2. GPS TREASURE MAP (SIMULATED HOTSPOTS) -->
+    <div class="card">
+      <strong style="font-size:15px;">📍 Step 1: GPS Litter Treasure Hotspots</strong>
+      <p style="font-size:13px; color:var(--muted); margin:4px 0 10px;">Tap a reported plastic hotspot near Tal Moreeb / Liwa Village to collect it:</p>
+
+      <div class="pin">
+        <div>
+          <strong>PET Water Bottle</strong>
+          <small>GPS: 22.976° N, 53.786° E • Tal Moreeb Base</small>
+        </div>
+        <button id="btn0" onclick="collectPlastic(0)">Pick Up</button>
+      </div>
+
+      <div class="pin">
+        <div>
+          <strong>LDPE Plastic Bag</strong>
+          <small>GPS: 22.981° N, 53.790° E • Camp Sector B</small>
+        </div>
+        <button id="btn1" onclick="collectPlastic(1)">Pick Up</button>
+      </div>
+
+      <div class="pin">
+        <div>
+          <strong>PP Food Container</strong>
+          <small>GPS: 22.990° N, 53.778° E • Liwa Oasis Edge</small>
+        </div>
+        <button id="btn2" onclick="collectPlastic(2)">Pick Up</button>
+      </div>
+    </div>
+
+    <!-- 3. RECYCLER STATION -->
+    <div class="card">
+      <strong style="font-size:15px;">♻️ Step 2: Liwa Recycler Drop-Off</strong>
+      <p style="font-size:13px; color:var(--muted); margin:4px 0 10px;">Deposit collected plastics into the recycler to reveal their environmental impact and unlock your seed's soil.</p>
+      <button class="recycle-btn" id="recycleBtn" disabled onclick="recycleItem()">Deposit Next Collected Item (0 in bag)</button>
+
+      <div id="impactCard" class="impact-grid hidden">
+        <div class="impact-item">
+          <strong id="impTitle">Plastic Type</strong>
+          <span id="impDegrade"></span>
+        </div>
+        <div class="impact-item">
+          <strong>⚠️ Harm to Desert & Human Health</strong>
+          <span id="impHarm"></span>
+        </div>
+        <div class="impact-item">
+          <strong>🌱 What It Becomes After Recycling</strong>
+          <span id="impGood"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const plastics = [
+      {
+        name: "PET Water Bottle (Polyethylene Terephthalate)",
+        degrade: "Takes ~450 years to break down in desert heat—never truly disappears, fragmenting into microplastics.",
+        harm: "Leaches antimony and microplastics into oasis soil, gets ingested by grazing camels, and enters human food and water chains.",
+        good: "Recycled into durable polyester fibers, desert trail markers, and shaded plant pots for local Liwa farms."
+      },
+      {
+        name: "LDPE Single-Use Bag (Low-Density Polyethylene)",
+        degrade: "Takes 20 to 1,000 years depending on UV exposure; wind carries fragments deep into Rub' al Khali dunes.",
+        harm: "Causes fatal intestinal blockages in camels and desert wildlife, while smothering native desert flora.",
+        good: "Processed into composite lumber, outdoor benches, and heavy-duty agricultural liners."
+      },
+      {
+        name: "PP Takeaway Container (Polypropylene)",
+        degrade: "Takes 20 to 30+ years to fragment, shedding toxic additives under intense UV radiation.",
+        harm: "Releases microplastics and chemical additives into sand and groundwater, linked to endocrine disruption in humans.",
+        good: "Re-manufactured into reusable crates, automotive battery cases, and irrigation piping."
+      }
+    ];
+
+    let bag = [];
+    let recycled = 0;
+
+    function collectPlastic(idx) {
+      bag.push(plastics[idx]);
+      document.getElementById("btn" + idx).disabled = true;
+      document.getElementById("btn" + idx).innerText = "Collected ✓";
+      updateUI();
+    }
+
+    function recycleItem() {
+      if (bag.length === 0) return;
+      const item = bag.shift();
+      recycled++;
+
+      document.getElementById("impactCard").classList.remove("hidden");
+      document.getElementById("impTitle").innerText = "Scanned: " + item.name;
+      document.getElementById("impDegrade").innerText = item.degrade;
+      document.getElementById("impHarm").innerText = item.harm;
+      document.getElementById("impGood").innerText = item.good;
+
+      updateUI();
+    }
+
+    function updateUI() {
+      const totalFound = recycled + bag.length;
+      document.getElementById("bagCount").innerText = `Collected in Bag: ${bag.length} (${totalFound}/3 found)`;
+      document.getElementById("recycledCount").innerText = `Recycled: ${recycled} / 3`;
+      document.getElementById("progressFill").style.width = `${(recycled / 3) * 100}%`;
+
+      const rBtn = document.getElementById("recycleBtn");
+      rBtn.disabled = bag.length === 0;
+      rBtn.innerText = bag.length > 0
+        ? `Deposit Next Collected Item (${bag.length} in bag)`
+        : "Deposit Next Collected Item (0 in bag)";
+
+      if (recycled >= 3) {
+        document.getElementById("seedIcon").innerText = "🌱";
+        const pill = document.getElementById("stagePill");
+        pill.innerText = "🔓 Soil Stage Unlocked! Your Ghaf Seed Sprouted";
+        pill.classList.add("unlocked");
+      }
+    }
+  </script>
+</body>
+</html>
