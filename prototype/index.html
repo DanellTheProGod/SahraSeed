@@ -3,556 +3,570 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SAHRASEED — v0.1 3D Desert Odyssey</title>
+  <title>SahraSeed — v0.1 Realistic Desert Prototype Journey</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@300;400;600;700&display=swap');
-
     :root {
-      --gold: #eab308;
-      --amber: #f59e0b;
-      --sand: #f3e5ab;
-      --emerald: #10b981;
-      --danger: #ef4444;
-      --glass: rgba(12, 10, 8, 0.72);
-      --border: rgba(234, 179, 8, 0.28);
+      --bg-panel: rgba(20, 18, 15, 0.82);
+      --border: rgba(255, 255, 255, 0.14);
+      --sand: #f5ebd6;
+      --ochre: #d97706;
+      --green: #16a34a;
+      --green-light: #4ade80;
+      --red: #ef4444;
+      --text: #f5f5f4;
+      --muted: #a8a29e;
     }
 
-    * { box-sizing: border-box; user-select: none; }
+    * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #070504; color: #f5f5f4;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden; background: #d6b485;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
     }
 
-    #canvas-container {
-      position: fixed; inset: 0; z-index: 1;
-    }
+    #viewport { position: fixed; inset: 0; z-index: 1; }
 
-    /* Cinematic Letterbox Bars */
-    .letterbox {
-      position: fixed; left: 0; width: 100%; height: 34px;
-      background: #000; z-index: 20; pointer-events: none;
-      transition: height 0.8s ease;
-    }
-    .letterbox.top { top: 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
-    .letterbox.bottom { bottom: 0; border-top: 1px solid rgba(255,255,255,0.06); }
-
-    /* Intro Prologue Overlay */
-    #prologue {
-      position: fixed; inset: 0; z-index: 30;
-      background: radial-gradient(circle at center, rgba(24,18,12,0.88) 0%, #050403 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px; transition: opacity 1.2s ease, visibility 1.2s;
-    }
-    #prologue.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .tag {
-      font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase;
-      color: var(--amber); border: 1px solid var(--border);
-      padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
-      background: rgba(245, 158, 11, 0.08);
-    }
-    .title-main {
-      font-family: 'Cinzel', serif; font-size: clamp(34px, 6vw, 64px);
-      letter-spacing: 0.16em; margin: 0 0 12px; color: var(--sand);
-      text-shadow: 0 0 40px rgba(245, 158, 11, 0.35);
-    }
-    .prologue-sub {
-      max-width: 540px; font-size: 15px; line-height: 1.7; color: #d6d3d1;
-      font-weight: 300; margin-bottom: 32px;
-    }
-    .btn-odyssey {
-      background: transparent; color: var(--sand);
-      border: 1px solid var(--gold); padding: 14px 34px;
-      font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase;
-      cursor: pointer; transition: all 0.35s ease; position: relative; overflow: hidden;
-    }
-    .btn-odyssey:hover {
-      background: var(--gold); color: #090705; box-shadow: 0 0 30px rgba(234,179,8,0.5);
-    }
-
-    /* HUD Overlay */
-    #hud {
-      position: fixed; inset: 34px 0; z-index: 10; pointer-events: none;
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 20px 28px; opacity: 0; transition: opacity 1s ease;
-    }
-    #hud.active { opacity: 1; }
-
-    .hud-top {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
-      flex-wrap: wrap;
-    }
-    .telemetry-box {
-      background: var(--glass); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 16px; pointer-events: auto;
-    }
-    .telemetry-label {
-      font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #a8a29e;
-    }
-    .telemetry-val {
-      font-family: 'Cinzel', serif; font-size: 17px; color: var(--sand); margin-top: 3px;
-    }
-    .status-locked { color: var(--danger); font-weight: 600; font-size: 12px; }
-    .status-unlocked { color: var(--emerald); font-weight: 600; font-size: 12px; }
-
-    .audio-btn {
-      background: var(--glass); border: 1px solid var(--border); color: var(--sand);
-      padding: 8px 14px; border-radius: 8px; font-size: 11px; letter-spacing: 0.14em;
-      text-transform: uppercase; cursor: pointer; pointer-events: auto;
-    }
-
-    /* Center Narrative Banner */
-    #caption-banner {
-      align-self: center; text-align: center; max-width: 620px;
-      background: linear-gradient(90deg, transparent, rgba(0,0,0,0.75), transparent);
-      padding: 10px 28px; transition: opacity 0.5s ease;
-    }
-    #caption-text {
-      font-size: 14px; letter-spacing: 0.08em; color: #e7e5e4; font-style: italic;
-    }
-
-    /* Bottom Controls & Recycler Telemetry Drawer */
-    .hud-bottom {
-      display: flex; justify-content: space-between; align-items: flex-end; gap: 18px;
-      flex-wrap: wrap;
-    }
-    .beacons-panel {
-      background: var(--glass); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px 16px; pointer-events: auto; max-width: 440px; width: 100%;
-    }
-    .beacon-row {
+    /* Top Minimal Header */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 9px 10px; border-radius: 8px; background: rgba(255,255,255,0.03);
-      margin-top: 8px; border: 1px solid rgba(255,255,255,0.05);
+      padding: 16px 24px;
+      background: linear-gradient(180deg, rgba(15,13,10,0.78) 0%, transparent 100%);
+      pointer-events: none;
     }
-    .beacon-info strong { display: block; font-size: 13px; color: var(--sand); }
-    .beacon-info span { font-size: 11px; color: #a8a29e; }
-    .btn-sm {
-      background: rgba(234, 179, 8, 0.16); color: var(--gold);
-      border: 1px solid var(--gold); padding: 6px 12px; border-radius: 6px;
-      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
-      cursor: pointer; font-weight: 600; transition: all 0.25s;
+    .brand { pointer-events: auto; }
+    .brand span {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: rgba(217, 119, 6, 0.25); color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 3px 9px; border-radius: 6px; margin-bottom: 4px;
     }
-    .btn-sm:hover:not(:disabled) { background: var(--gold); color: #000; }
-    .btn-sm:disabled { opacity: 0.35; cursor: default; border-color: #57534e; color: #78716c; }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #fff; }
 
-    .recycler-panel {
-      background: var(--glass); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px; pointer-events: auto; max-width: 460px; width: 100%;
+    .seed-pill {
+      pointer-events: auto; background: var(--bg-panel);
+      backdrop-filter: blur(12px); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 12px; text-align: right;
     }
-    .btn-recycler {
-      width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--emerald);
-      background: rgba(16, 185, 129, 0.18); color: #6ee7b7;
-      font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
-      font-weight: 700; cursor: pointer; transition: all 0.3s;
-    }
-    .btn-recycler:hover:not(:disabled) { background: var(--emerald); color: #04130d; box-shadow: 0 0 24px rgba(16,185,129,0.45); }
-    .btn-recycler:disabled { opacity: 0.35; cursor: not-allowed; border-color: #44403c; color: #78716c; }
+    .seed-pill small { display: block; font-size: 11px; color: var(--muted); }
+    .seed-pill strong { font-size: 13px; color: #fca5a5; }
+    .seed-pill.unlocked strong { color: var(--green-light); }
 
-    #scan-readout {
-      margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1);
-      font-size: 12px; line-height: 1.5; display: none;
+    /* Chapter Stepper Bar */
+    .stepper {
+      position: fixed; top: 76px; left: 24px; z-index: 10;
+      display: flex; gap: 8px; flex-wrap: wrap;
     }
-    #scan-readout.visible { display: block; animation: fadeIn 0.5s ease; }
-    .readout-metric { margin-bottom: 6px; }
-    .readout-metric b { color: var(--amber); text-transform: uppercase; font-size: 10px; letter-spacing: 0.12em; display: block; }
+    .step-chip {
+      background: var(--bg-panel); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .step-chip.active {
+      background: #fff; color: #14120f; border-color: #fff; font-weight: 600;
+    }
 
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    /* Bottom Story & Action Card */
+    .story-dock {
+      position: fixed; bottom: 22px; left: 24px; right: 24px; z-index: 10;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+      flex-wrap: wrap; pointer-events: none;
+    }
+    .card {
+      pointer-events: auto; background: var(--bg-panel);
+      backdrop-filter: blur(16px); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 20px;
+      max-width: 470px; width: 100%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    }
+    .chapter-tag {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #fbbf24; margin-bottom: 6px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; color: #fff; }
+    .card p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; color: #d6d3d1; }
+
+    .item-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255,255,255,0.05); padding: 9px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06); font-size: 13px;
+    }
+    .item-row span { color: var(--muted); font-size: 11px; display: block; }
+
+    .btn {
+      background: #f59e0b; color: #14120f; border: none;
+      padding: 9px 15px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.92; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-green { background: var(--green); color: #fff; width: 100%; padding: 11px; font-size: 14px; }
+    .btn-secondary {
+      background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .nav-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; }
+
+    /* Telemetry Box inside Recycler Stage */
+    .telemetry {
+      background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 12.5px; line-height: 1.5;
+      display: none;
+    }
+    .telemetry.show { display: block; }
+    .telemetry div { margin-bottom: 6px; }
+    .telemetry strong { color: #fbbf24; }
   </style>
 </head>
 <body>
-  <div class="letterbox top"></div>
-  <div class="letterbox bottom"></div>
+  <div id="viewport"></div>
 
-  <div id="canvas-container"></div>
+  <header>
+    <div class="brand">
+      <span>v0.1 Field Prototype • Liwa, Al Dhafra</span>
+      <h1>SahraSeed</h1>
+    </div>
+    <div class="seed-pill" id="seedPill">
+      <small id="seedSub">Ghaf Seed • Stage 0 of 3</small>
+      <strong id="seedStatus">🔒 Soil Layer Locked (0/3 Plastics Recycled)</strong>
+    </div>
+  </header>
 
-  <!-- CINEMATIC PROLOGUE -->
-  <div id="prologue">
-    <div class="tag">Tatweer Hackathon • v0.1 3D Prototype</div>
-    <h1 class="title-main">SAHRASEED</h1>
-    <p class="prologue-sub">
-      "We used to look up at the dunes and wonder at our place in the stars. Now we look down at the plastic buried beneath the sand."<br><br>
-      Traverse the Rub' al Khali at Tal Moreeb. Recover the plastic relics suffocating the desert, feed them into the molecular recycler, and unlock the living soil required for your seed to awaken.
-    </p>
-    <button class="btn-odyssey" onclick="beginOdyssey()">Enter The Odyssey</button>
+  <div class="stepper">
+    <button class="step-chip active" id="tab0" onclick="goChapter(0)">1. Dune Litter</button>
+    <button class="step-chip" id="tab1" onclick="goChapter(1)">2. GPS Route</button>
+    <button class="step-chip" id="tab2" onclick="goChapter(2)">3. Collection Bin</button>
+    <button class="step-chip" id="tab3" onclick="goChapter(3)">4. Seed Unlock</button>
   </div>
 
-  <!-- LIVE 3D HUD -->
-  <div id="hud">
-    <div class="hud-top">
-      <div class="telemetry-box">
-        <div class="telemetry-label">Sector • Tal Moreeb, Liwa</div>
-        <div class="telemetry-val" id="seed-title">DORMANT GHAF SEED</div>
-        <div id="seed-lock-state" class="status-locked">🔒 SOIL LAYER LOCKED — 0 / 3 RELICS RECYCLED</div>
-      </div>
-
-      <button class="audio-btn" id="audio-toggle" onclick="toggleAudio()">🔊 Synth Score: ON</button>
-    </div>
-
-    <div id="caption-banner">
-      <div id="caption-text">Navigate the GPS beacons across the ridge to locate buried plastic pollution.</div>
-    </div>
-
-    <div class="hud-bottom">
-      <!-- GPS BEACONS -->
-      <div class="beacons-panel">
-        <div class="telemetry-label">GPS Desert Pollution Beacons</div>
-        <div class="beacon-row">
-          <div class="beacon-info">
-            <strong>01 • PET Water Bottle</strong>
-            <span>22.976° N, 53.786° E • Tal Moreeb Base</span>
-          </div>
-          <button class="btn-sm" id="collect-0" onclick="flyToAndCollect(0)">Locate</button>
-        </div>
-        <div class="beacon-row">
-          <div class="beacon-info">
-            <strong>02 • LDPE Desert Drift Bag</strong>
-            <span>22.981° N, 53.790° E • Dune Crest Sector B</span>
-          </div>
-          <button class="btn-sm" id="collect-1" onclick="flyToAndCollect(1)">Locate</button>
-        </div>
-        <div class="beacon-row">
-          <div class="beacon-info">
-            <strong>03 • PP Camp Container</strong>
-            <span>22.990° N, 53.778° E • Liwa Oasis Perimeter</span>
-          </div>
-          <button class="btn-sm" id="collect-2" onclick="flyToAndCollect(2)">Locate</button>
-        </div>
-      </div>
-
-      <!-- RECYCLER CHAMBER -->
-      <div class="recycler-panel">
-        <div class="telemetry-label">Liwa Molecular Recycler Unit</div>
-        <div style="font-size:12px; color:#d6d3d1; margin: 4px 0 10px;">
-          Cargo Bay: <strong id="cargo-count" style="color:var(--gold);">0</strong> items ready for processing
-        </div>
-        <button class="btn-recycler" id="recycle-btn" disabled onclick="processRecycler()">
-          Initiate Recycler Scan (0 Queued)
-        </button>
-
-        <div id="scan-readout">
-          <div class="readout-metric"><b id="r-name"></b><span id="r-degrade"></span></div>
-          <div class="readout-metric"><b>Ecological & Human Health Impact</b><span id="r-harm"></span></div>
-          <div class="readout-metric"><b>Post-Recycling Rebirth</b><span id="r-good"></span></div>
-        </div>
-      </div>
-    </div>
+  <div class="story-dock">
+    <div class="card" id="storyCard"></div>
   </div>
 
-  <!-- THREE.JS -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    // --- DATA: PLASTIC TELEMETRY ---
-    const RELICS = [
+    // --- PROTOTYPE DATA ---
+    const ITEMS = [
       {
-        name: "PET Bottle — 450-Year Persistence",
-        pos: new THREE.Vector3(-18, 2.2, -12),
-        degrade: "450 years in arid sand. UV radiation shatters it into invisible microplastic dust rather than biodegrading.",
-        harm: "Contaminates fragile oasis soil, blocks digestive tracts in grazing camels, and enters human water and food chains.",
-        good: "Reborn as high-tensile desert trail markers, woven textiles, and shaded nursery planters for Liwa farms."
+        id: 0,
+        title: "500ml PET Water Bottle",
+        coords: "22.9764° N, 53.7861° E • Tal Moreeb Base",
+        degrade: "~450 years. Intense UAE sun breaks PET into microplastic dust instead of composting.",
+        health: "Contaminates desert sand, causes fatal blockages in grazing camels, and enters water/food chains.",
+        output: "Shredded into clean PET flakes for recycled polyester fabric and nursery plant pots."
       },
       {
-        name: "LDPE Drift Film — Up to 1,000-Year Persistence",
-        pos: new THREE.Vector3(16, 3.8, -22),
-        degrade: "20 to 1,000 years. Desert winds carry thin polyethylene sheets deep into uninhabited Rub' al Khali dunes.",
-        harm: "Lethal when ingested by camels and Arabian oryx; smothers native desert flora root systems.",
-        good: "Upcycled into weather-resistant composite timber, dune fencing, and agricultural drip-irrigation liners."
+        id: 1,
+        title: "LDPE Single-Use Plastic Bag",
+        coords: "22.9812° N, 53.7904° E • Dune Camp Sector B",
+        degrade: "20 to 1,000 years. Wind carries lightweight bags miles into Rub' al Khali dunes.",
+        health: "Mistaken for food by camels and desert wildlife; smothers native desert roots.",
+        output: "Melted into composite outdoor benches, trail markers, and agricultural liners."
       },
       {
-        name: "PP Food Container — 30+ Year Toxic Leaching",
-        pos: new THREE.Vector3(4, 1.8, -34),
-        degrade: "20 to 30+ years under extreme Liwa temperatures, continuously shedding chemical additives into the sand.",
-        harm: "Leaches endocrine-disrupting microplastics into groundwater aquifers supporting Liwa Oasis date palms.",
-        good: "Re-manufactured into reusable harvest crates for local date farmers and durable utility housings."
+        id: 2,
+        title: "PP Takeaway Food Container",
+        coords: "22.9895° N, 53.7782° E • Liwa Village Perimeter",
+        degrade: "20 to 30+ years, leaching chemical additives into dry soil under high heat.",
+        health: "Microplastic particles seep toward shallow oasis groundwater tables.",
+        output: "Re-molded into reusable date-harvest crates for local Liwa farmers."
       }
     ];
 
-    let cargo = [];
-    let recycledCount = 0;
-    let cameraTargetPos = new THREE.Vector3(0, 7, 22);
-    let cameraLookAt = new THREE.Vector3(0, 3.5, -10);
-    let audioCtx = null, masterGain = null, audioOn = true;
+    let collected = [false, false, false];
+    let recycled = [false, false, false];
+    let currentChapter = 0;
 
-    // --- PROCEDURAL NOLAN / ZIMMER STYLE AMBIENT SCORE (WEB AUDIO) ---
-    function initAudio() {
-      if (audioCtx) return;
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioContext();
-      masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(0.01, audioCtx.currentTime);
-      masterGain.gain.exponentialRampToValueAtTime(0.22, audioCtx.currentTime + 3);
-      masterGain.connect(audioCtx.destination);
-
-      // Deep D1 sub-bass drone + A1 fifth + D3 organ shimmer
-      const freqs = [36.71, 55.00, 73.42, 146.83];
-      freqs.forEach((f, idx) => {
-        const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const g = audioCtx.createGain();
-        osc.type = idx < 2 ? 'sawtooth' : 'sine';
-        osc.frequency.value = f;
-        filter.type = 'lowpass';
-        filter.frequency.value = idx < 2 ? 110 : 420;
-        g.gain.value = idx === 0 ? 0.45 : 0.16;
-        osc.connect(filter);
-        filter.connect(g);
-        g.connect(masterGain);
-        osc.start();
-      });
-    }
-
-    function playPulse(freq = 220, duration = 1.4) {
-      if (!audioCtx || !audioOn) return;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + duration);
-      g.gain.setValueAtTime(0.18, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(g);
-      g.connect(masterGain);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
-
-    function toggleAudio() {
-      if (!audioCtx) initAudio();
-      audioOn = !audioOn;
-      masterGain.gain.setTargetAtTime(audioOn ? 0.22 : 0.0001, audioCtx.currentTime, 0.3);
-      document.getElementById('audio-toggle').innerText = audioOn ? '🔊 Synth Score: ON' : '🔇 Synth Score: OFF';
-    }
-
-    // --- THREE.JS SCENE SETUP ---
-    const container = document.getElementById('canvas-container');
+    // --- THREE.JS REALISTIC DESERT SCENE ---
+    const container = document.getElementById("viewport");
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0c0805);
-    scene.fog = new THREE.FogExp2(0x1c1209, 0.016);
+    scene.background = new THREE.Color(0xd9b382);
+    scene.fog = new THREE.FogExp2(0xd9b382, 0.011);
 
-    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 300);
-    camera.position.set(0, 48, 75); // High orbital start for Nolan-style dive
-
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 400);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // Lighting — Golden Hour / Eclipse Rim Light
-    const ambient = new THREE.AmbientLight(0x4a3520, 1.1);
-    scene.add(ambient);
+    // Warm Late-Afternoon Desert Sunlight
+    const hemiLight = new THREE.HemisphereLight(0xfff3d6, 0x9c6631, 0.85);
+    scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xffb74d, 2.4);
-    sunLight.position.set(35, 45, -40);
-    scene.add(sunLight);
+    const sun = new THREE.DirectionalLight(0xfff0d4, 1.5);
+    sun.position.set(45, 55, 25);
+    sun.castShadow = true;
+    sun.shadow.mapSize.width = 2048;
+    sun.shadow.mapSize.height = 2048;
+    sun.shadow.camera.near = 10;
+    sun.shadow.camera.far = 180;
+    const d = 55;
+    sun.shadow.camera.left = -d;
+    sun.shadow.camera.right = d;
+    sun.shadow.camera.top = d;
+    sun.shadow.camera.bottom = -d;
+    scene.add(sun);
 
-    const rimLight = new THREE.PointLight(0x10b981, 0, 30);
-    rimLight.position.set(0, 6, -8);
-    scene.add(rimLight);
-
-    // Procedural Rub' al Khali Sand Dunes
-    const duneGeo = new THREE.PlaneGeometry(240, 240, 120, 120);
-    duneGeo.rotateX(-Math.PI / 2);
-    const posAttr = duneGeo.attributes.position;
-    for (let i = 0; i < posAttr.count; i++) {
-      const x = posAttr.getX(i);
-      const z = posAttr.getZ(i);
-      const y = Math.sin(x * 0.07) * 2.6 + Math.cos(z * 0.06) * 2.4 + Math.sin((x + z) * 0.15) * 0.9;
-      posAttr.setY(i, y);
-    }
-    duneGeo.computeVertexNormals();
-    const duneMat = new THREE.MeshStandardMaterial({
-      color: 0xc27d38, roughness: 0.88, metalness: 0.05
-    });
-    const dunes = new THREE.Mesh(duneGeo, duneMat);
-    scene.add(dunes);
-
-    // Floating Desert Dust / Starlight Particles
-    const particleCount = 1400;
-    const pGeo = new THREE.BufferGeometry();
-    const pPositions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount * 3; i += 3) {
-      pPositions[i] = (Math.random() - 0.5) * 140;
-      pPositions[i + 1] = Math.random() * 38;
-      pPositions[i + 2] = (Math.random() - 0.5) * 140;
-    }
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
-    const pMat = new THREE.PointsMaterial({ color: 0xfde68a, size: 0.22, transparent: true, opacity: 0.7 });
-    const particles = new THREE.Points(pGeo, pMat);
-    scene.add(particles);
-
-    // Central Monolith / Suspended SahraSeed Core
-    const seedGroup = new THREE.Group();
-    seedGroup.position.set(0, 6.2, -8);
-    scene.add(seedGroup);
-
-    // Outer Containment Ring (Locked Soil Barrier)
-    const ringGeo = new THREE.TorusGeometry(2.6, 0.06, 16, 64);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-    const containmentRing = new THREE.Mesh(ringGeo, ringMat);
-    seedGroup.add(containmentRing);
-
-    // Inner Crystalline Seed
-    const seedGeo = new THREE.OctahedronGeometry(1.15, 1);
-    const seedMat = new THREE.MeshStandardMaterial({
-      color: 0xd97706, emissive: 0x78350f, emissiveIntensity: 0.6,
-      roughness: 0.25, metalness: 0.7, wireframe: false
-    });
-    const seedMesh = new THREE.Mesh(seedGeo, seedMat);
-    seedGroup.add(seedMesh);
-
-    // Sprout Foliage (Hidden until 3/3 Recycled)
-    const sproutGroup = new THREE.Group();
-    sproutGroup.visible = false;
-    const leafGeo = new THREE.ConeGeometry(0.45, 1.8, 6);
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.8 });
-    const leaf1 = new THREE.Mesh(leafGeo, leafMat);
-    leaf1.position.set(0.35, 1.5, 0); leaf1.rotation.z = -0.35;
-    const leaf2 = new THREE.Mesh(leafGeo, leafMat);
-    leaf2.position.set(-0.35, 1.5, 0); leaf2.rotation.z = 0.35;
-    sproutGroup.add(leaf1, leaf2);
-    seedGroup.add(sproutGroup);
-
-    // GPS Litter Beacon Pillars in 3D Desert
-    const beaconMeshes = RELICS.map((r) => {
-      const group = new THREE.Group();
-      group.position.copy(r.pos);
-
-      const beamGeo = new THREE.CylinderGeometry(0.12, 0.6, 14, 16, 1, true);
-      const beamMat = new THREE.MeshBasicMaterial({
-        color: 0xf59e0b, transparent: true, opacity: 0.38, side: THREE.DoubleSide
-      });
-      const beam = new THREE.Mesh(beamGeo, beamMat);
-      beam.position.y = 7;
-
-      const relicObj = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.75, 0),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7 })
+    // Terrain Helper Function (so objects sit accurately on the sand)
+    function getTerrainHeight(x, z) {
+      return (
+        Math.sin(x * 0.055) * 3.2 +
+        Math.cos(z * 0.05) * 2.8 +
+        Math.sin((x * 0.12) + (z * 0.09)) * 0.9
       );
-      relicObj.position.y = 1.2;
+    }
 
-      group.add(beam, relicObj);
+    // Sand Dunes Mesh
+    const groundGeo = new THREE.PlaneGeometry(260, 260, 140, 140);
+    groundGeo.rotateX(-Math.PI / 2);
+    const pos = groundGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      pos.setY(i, getTerrainHeight(x, z));
+    }
+    groundGeo.computeVertexNormals();
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0xc98a4b,
+      roughness: 0.92,
+      metalness: 0.02
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Dry Desert Scrub Tufts for Realistic Scale
+    const scrubMat = new THREE.MeshStandardMaterial({ color: 0x5c6342, roughness: 0.9 });
+    for (let i = 0; i < 45; i++) {
+      const sx = (Math.random() - 0.5) * 110;
+      const sz = (Math.random() - 0.5) * 110;
+      const sy = getTerrainHeight(sx, sz);
+      const tuft = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 + Math.random() * 0.35, 0), scrubMat);
+      tuft.position.set(sx, sy + 0.15, sz);
+      tuft.scale.set(1.2, 0.7, 1.2);
+      tuft.castShadow = true;
+      scene.add(tuft);
+    }
+
+    // --- 3D LITTER OBJECTS ON THE SAND ---
+    const litterCoords = [
+      { x: -8, z: 6 },
+      { x: -2, z: -4 },
+      { x: 6, z: -12 }
+    ];
+    const litterMeshes = litterCoords.map((c, idx) => {
+      const group = new THREE.Group();
+      const y = getTerrainHeight(c.x, c.z);
+      group.position.set(c.x, y + 0.16, c.z);
+
+      if (idx === 0) {
+        // Crushed PET Water Bottle
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16, 0.18, 0.65, 14),
+          new THREE.MeshStandardMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.78, roughness: 0.2 })
+        );
+        body.rotation.z = Math.PI / 2.2;
+        body.rotation.y = 0.6;
+        body.castShadow = true;
+        const cap = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.08, 0.12, 10),
+          new THREE.MeshStandardMaterial({ color: 0x2563eb })
+        );
+        cap.position.set(0.35, 0.03, 0.2);
+        cap.rotation.z = Math.PI / 2.2;
+        group.add(body, cap);
+      } else if (idx === 1) {
+        // Crumpled Plastic Bag
+        const bag = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.34, 1),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
+        );
+        bag.scale.set(1.4, 0.45, 1.1);
+        bag.castShadow = true;
+        group.add(bag);
+      } else {
+        // Takeaway Food Container
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 0.22, 0.45),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
+        );
+        box.rotation.y = 0.4;
+        box.castShadow = true;
+        group.add(box);
+      }
+
+      // Subtle GPS Marker Ring on Ground
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.55, 0.65, 32),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = -0.1;
+      group.add(ring);
+
       scene.add(group);
-      return { group, relicObj };
+      return group;
     });
 
-    // --- INTERACTION LOGIC ---
-    function beginOdyssey() {
-      initAudio();
-      playPulse(146.83, 2.2);
-      document.getElementById('prologue').classList.add('hidden');
-      document.getElementById('hud').classList.add('active');
-      cameraTargetPos.set(0, 7.5, 16);
-      cameraLookAt.set(0, 5.2, -8);
-    }
+    // --- GPS ROUTE PATH LINE TO COLLECTION BIN ---
+    const binPos = new THREE.Vector3(16, getTerrainHeight(16, -22), -22);
+    const routePoints = [
+      new THREE.Vector3(-8, getTerrainHeight(-8, 6) + 0.15, 6),
+      new THREE.Vector3(-2, getTerrainHeight(-2, -4) + 0.15, -4),
+      new THREE.Vector3(6, getTerrainHeight(6, -12) + 0.15, -12),
+      new THREE.Vector3(16, binPos.y + 0.15, -22)
+    ];
+    const routeCurve = new THREE.CatmullRomCurve3(routePoints);
+    const routeGeo = new THREE.TubeGeometry(routeCurve, 40, 0.08, 8, false);
+    const routeMat = new THREE.MeshBasicMaterial({ color: 0x16a34a });
+    const routeTube = new THREE.Mesh(routeGeo, routeMat);
+    routeTube.visible = false;
+    scene.add(routeTube);
 
-    function flyToAndCollect(idx) {
-      const relic = RELICS[idx];
-      cargo.push(relic);
+    // --- REALISTIC SOLAR RECYCLING BIN AT LIWA VILLAGE EDGE ---
+    const binGroup = new THREE.Group();
+    binGroup.position.copy(binPos);
 
-      // Fly camera toward the GPS dune beacon
-      cameraTargetPos.set(relic.pos.x * 0.65, relic.pos.y + 4.5, relic.pos.z + 11);
-      cameraLookAt.set(relic.pos.x, relic.pos.y + 1.5, relic.pos.z);
+    const binBody = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 2.3, 1.2),
+      new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.6, metalness: 0.3 })
+    );
+    binBody.position.y = 1.15;
+    binBody.castShadow = true;
 
-      // Remove 3D beacon
-      scene.remove(beaconMeshes[idx].group);
-      playPulse(293.66, 1.1);
+    const frontPanel = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.1, 1.3),
+      new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4 })
+    );
+    frontPanel.position.set(0, 1.25, 0.61);
 
-      const btn = document.getElementById('collect-' + idx);
-      btn.disabled = true;
-      btn.innerText = 'Recovered';
+    const slot = new THREE.Mesh(
+      new THREE.BoxGeometry(0.75, 0.22, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0x09090b })
+    );
+    slot.position.set(0, 1.65, 0.61);
 
-      document.getElementById('cargo-count').innerText = cargo.length;
-      const rBtn = document.getElementById('recycle-btn');
-      rBtn.disabled = false;
-      rBtn.innerText = `Initiate Recycler Scan (${cargo.length} Queued)`;
-      document.getElementById('caption-text').innerText = `Relic recovered from dunes. Return to the Recycler Chamber to extract telemetry & unlock soil.`;
-    }
+    const solarPanel = new THREE.Mesh(
+      new THREE.BoxGeometry(1.55, 0.08, 1.25),
+      new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.25, metalness: 0.6 })
+    );
+    solarPanel.position.set(0, 2.38, 0);
+    solarPanel.rotation.x = 0.22;
 
-    function processRecycler() {
-      if (cargo.length === 0) return;
-      const item = cargo.shift();
-      recycledCount++;
+    binGroup.add(binBody, frontPanel, slot, solarPanel);
+    scene.add(binGroup);
 
-      // Return camera to the central Seed Monolith
-      cameraTargetPos.set(0, 6.8, 12);
-      cameraLookAt.set(0, 6.2, -8);
-      playPulse(220 + recycledCount * 110, 1.8);
+    // --- REALISTIC PLANTER & GHAF SEED (CHAPTER 4) ---
+    const planterPos = new THREE.Vector3(24, getTerrainHeight(24, -22), -22);
+    const planterGroup = new THREE.Group();
+    planterGroup.position.copy(planterPos);
 
-      // Update Readout
-      const readout = document.getElementById('scan-readout');
-      readout.classList.add('visible');
-      document.getElementById('r-name').innerText = item.name;
-      document.getElementById('r-degrade').innerText = item.degrade;
-      document.getElementById('r-harm').innerText = item.harm;
-      document.getElementById('r-good').innerText = item.good;
+    const pot = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.1, 0.85, 1.1, 24),
+      new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.85 })
+    );
+    pot.position.y = 0.55;
+    pot.castShadow = true;
 
-      document.getElementById('cargo-count').innerText = cargo.length;
-      const rBtn = document.getElementById('recycle-btn');
-      rBtn.disabled = cargo.length === 0;
-      rBtn.innerText = cargo.length > 0
-        ? `Initiate Recycler Scan (${cargo.length} Queued)`
-        : 'All Queued Relics Processed';
+    // Soil Layer (starts gray/depleted, turns rich dark soil when unlocked)
+    const soilMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 1.0 });
+    const soilDisc = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.15, 24), soilMat);
+    soilDisc.position.y = 1.05;
 
-      const lockEl = document.getElementById('seed-lock-state');
-      if (recycledCount < 3) {
-        lockEl.innerText = `🔒 SOIL LAYER LOCKED — ${recycledCount} / 3 RELICS RECYCLED`;
-        seedMat.emissiveIntensity = 0.6 + recycledCount * 0.4;
+    // Dormant Seed
+    const seed = new THREE.Mesh(
+      new THREE.SphereGeometry(0.14, 16, 12),
+      new THREE.MeshStandardMaterial({ color: 0x713f12, roughness: 0.7 })
+    );
+    seed.scale.set(1.4, 0.8, 1);
+    seed.position.y = 1.16;
+
+    // Sprout Sapling (Appears when unlocked)
+    const sapling = new THREE.Group();
+    sapling.position.y = 1.12;
+    sapling.visible = false;
+    const stem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.03, 0.05, 0.85, 10),
+      new THREE.MeshStandardMaterial({ color: 0x3f6212 })
+    );
+    stem.position.y = 0.42;
+    const leafGeo = new THREE.SphereGeometry(0.22, 12, 8);
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.6 });
+    const l1 = new THREE.Mesh(leafGeo, leafMat);
+    l1.scale.set(1.6, 0.35, 0.7); l1.position.set(0.24, 0.75, 0); l1.rotation.z = 0.3;
+    const l2 = new THREE.Mesh(leafGeo, leafMat);
+    l2.scale.set(1.6, 0.35, 0.7); l2.position.set(-0.24, 0.68, 0); l2.rotation.z = -0.3;
+    sapling.add(stem, l1, l2);
+
+    planterGroup.add(pot, soilDisc, seed, sapling);
+    scene.add(planterGroup);
+
+    // --- CAMERA RIG ---
+    const camPosTarget = new THREE.Vector3(-12, getTerrainHeight(-8, 6) + 2.6, 11);
+    const camLookTarget = new THREE.Vector3(-4, getTerrainHeight(-4, 0) + 0.5, 0);
+    const currentLook = camLookTarget.clone();
+
+    // --- UI & CHAPTER LOGIC ---
+    function updateHeaderStatus() {
+      const doneCount = recycled.filter(Boolean).length;
+      const pill = document.getElementById("seedPill");
+      const status = document.getElementById("seedStatus");
+      const sub = document.getElementById("seedSub");
+
+      if (doneCount < 3) {
+        pill.classList.remove("unlocked");
+        sub.innerText = `Ghaf Seed • Stage 0 of 3`;
+        status.innerText = `🔒 Soil Layer Locked (${doneCount}/3 Plastics Recycled)`;
       } else {
-        // UNLOCK SOIL & AWAKEN SEED
-        lockEl.innerText = '🔓 SOIL LAYER UNLOCKED — GHAF SEED AWAKENED';
-        lockEl.className = 'status-unlocked';
-        document.getElementById('seed-title').innerText = 'LIVING GHAF SPROUT';
-        document.getElementById('caption-text').innerText =
-          'Desert plastic cleared. Nutrient soil restored. Your Ghaf seed takes root in Liwa.';
-
-        ringMat.color.setHex(0x10b981);
-        seedMat.color.setHex(0x10b981);
-        seedMat.emissive.setHex(0x059669);
-        seedMat.emissiveIntensity = 1.4;
-        rimLight.intensity = 3.5;
-        sproutGroup.visible = true;
+        pill.classList.add("unlocked");
+        sub.innerText = `Ghaf Seed • Stage 1 Unlocked`;
+        status.innerText = `🔓 Soil Unlocked — Seed Sprouted (3/3 Recycled)`;
+        soilMat.color.setHex(0x3e2723);
+        sapling.visible = true;
       }
     }
 
-    // --- ANIMATION LOOP ---
-    const clock = new THREE.Clock();
-    const currentLookAt = new THREE.Vector3(0, 0, -20);
+    function collectItem(idx) {
+      collected[idx] = true;
+      litterMeshes[idx].visible = false;
+      const c = litterCoords[idx];
+      camPosTarget.set(c.x - 3, getTerrainHeight(c.x, c.z) + 2.4, c.z + 4.5);
+      camLookTarget.set(c.x, getTerrainHeight(c.x, c.z) + 0.3, c.z);
+      renderChapter();
+    }
 
+    function recycleItem(idx) {
+      recycled[idx] = true;
+      updateHeaderStatus();
+      renderChapter(idx);
+    }
+
+    function goChapter(ch) {
+      currentChapter = ch;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById("tab" + i).classList.toggle("active", i === ch);
+      }
+
+      if (ch === 0) {
+        routeTube.visible = false;
+        camPosTarget.set(-12, getTerrainHeight(-8, 6) + 2.6, 11);
+        camLookTarget.set(-4, getTerrainHeight(-4, 0) + 0.4, 0);
+      } else if (ch === 1) {
+        routeTube.visible = true;
+        camPosTarget.set(3, 18, 12);
+        camLookTarget.set(5, 2, -10);
+      } else if (ch === 2) {
+        routeTube.visible = true;
+        camPosTarget.set(binPos.x - 2.5, binPos.y + 2.4, binPos.z + 5.2);
+        camLookTarget.set(binPos.x, binPos.y + 1.3, binPos.z);
+      } else if (ch === 3) {
+        camPosTarget.set(planterPos.x - 1.6, planterPos.y + 2.3, planterPos.z + 3.2);
+        camLookTarget.set(planterPos.x, planterPos.y + 1.0, planterPos.z);
+      }
+      renderChapter();
+    }
+
+    function renderChapter(lastScannedIdx = null) {
+      const card = document.getElementById("storyCard");
+      const collectedCount = collected.filter(Boolean).length;
+      const recycledCount = recycled.filter(Boolean).length;
+
+      if (currentChapter === 0) {
+        card.innerHTML = `
+          <div class="chapter-tag">Step 1 of 4 • Field Reality (Tal Moreeb)</div>
+          <h2>Plastic Waste on the Dunes</h2>
+          <p>After peak festival crowds leave Liwa, single-use plastics remain scattered across grazing dunes. Tap each GPS-tagged item below to pick it up from the sand.</p>
+          <div class="item-list">
+            ${ITEMS.map((it, i) => `
+              <div class="item-row">
+                <div><strong>${it.title}</strong><span>${it.coords}</span></div>
+                <button class="btn" ${collected[i] ? "disabled" : ""} onclick="collectItem(${i})">
+                  ${collected[i] ? "Picked Up ✓" : "Collect"}
+                </button>
+              </div>
+            `).join("")}
+          </div>
+          <div class="nav-row">
+            <span></span>
+            <button class="btn btn-secondary" onclick="goChapter(1)">Next: GPS Route →</button>
+          </div>
+        `;
+      } else if (currentChapter === 1) {
+        card.innerHTML = `
+          <div class="chapter-tag">Step 2 of 4 • GPS Navigation</div>
+          <h2>Guided Path to Liwa Collection Point</h2>
+          <p>SahraSeed maps the shortest walking/driving route from dune litter hotspots to the nearest solar collection bin at Liwa Village—bringing visitors and local youth together at shared drop-off hubs.</p>
+          <p style="color:#fbbf24; font-weight:600;">Items in your bag: ${collectedCount} / 3</p>
+          <div class="nav-row">
+            <button class="btn btn-secondary" onclick="goChapter(0)">← Back</button>
+            <button class="btn" onclick="goChapter(2)">Arrive at Collection Bin →</button>
+          </div>
+        `;
+      } else if (currentChapter === 2) {
+        const scanned = lastScannedIdx !== null ? ITEMS[lastScannedIdx] : null;
+        card.innerHTML = `
+          <div class="chapter-tag">Step 3 of 4 • Zero-Feedback Fix</div>
+          <h2>Drop-Off & Impact Feedback Scan</h2>
+          <p>Instead of an anonymous trash bin, scanning each collected item shows real degradation time, soil/camel health risks, and recycling outcomes.</p>
+          <div class="item-list">
+            ${ITEMS.map((it, i) => `
+              <div class="item-row">
+                <div><strong>${it.title}</strong><span>${collected[i] ? "Ready to deposit" : "Not collected yet (go to Step 1)"}</span></div>
+                <button class="btn" ${(!collected[i] || recycled[i]) ? "disabled" : ""} onclick="recycleItem(${i})">
+                  ${recycled[i] ? "Scanned ✓" : "Deposit & Scan"}
+                </button>
+              </div>
+            `).join("")}
+          </div>
+          <div class="telemetry ${scanned ? "show" : ""}">
+            ${scanned ? `
+              <div><strong>Degradation Timeline:</strong> ${scanned.degrade}</div>
+              <div><strong>Desert & Human Health Harm:</strong> ${scanned.health}</div>
+              <div><strong>After Recycling:</strong> ${scanned.output}</div>
+            ` : ""}
+          </div>
+          <div class="nav-row">
+            <button class="btn btn-secondary" onclick="goChapter(1)">← Back</button>
+            <button class="btn" onclick="goChapter(3)">Check Seed Status →</button>
+          </div>
+        `;
+      } else if (currentChapter === 3) {
+        const unlocked = recycledCount >= 3;
+        card.innerHTML = `
+          <div class="chapter-tag">Step 4 of 4 • Prototype Loop Complete</div>
+          <h2>${unlocked ? "Soil Unlocked — Ghaf Seed Sprouted" : "Soil Stage Still Locked"}</h2>
+          <p>${unlocked
+            ? "All 3 plastic items have been cleared and verified. Nutrient soil is unlocked, allowing your native Ghaf seed to take root—completing the v0.1 behavioral loop."
+            : `You have recycled ${recycledCount} of 3 items. Go back to collect and scan all 3 plastics so your seed gets the soil layer it needs to grow.`
+          }</p>
+          <div class="nav-row">
+            <button class="btn btn-secondary" onclick="goChapter(2)">← Back to Bin</button>
+            ${!unlocked ? `<button class="btn" onclick="goChapter(0)">Collect Remaining Items</button>` : ""}
+          </div>
+        `;
+      }
+    }
+
+    // --- RENDER LOOP ---
     function animate() {
       requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-
-      // Smooth cinematic camera glide
-      camera.position.lerp(cameraTargetPos, 0.035);
-      currentLookAt.lerp(cameraLookAt, 0.045);
-      camera.lookAt(currentLookAt);
-
-      // Rotate seed & containment ring
-      seedMesh.rotation.y = t * 0.6;
-      seedMesh.rotation.x = Math.sin(t * 0.5) * 0.25;
-      containmentRing.rotation.z = -t * 0.4;
-      containmentRing.rotation.x = Math.PI / 3 + Math.sin(t * 0.3) * 0.15;
-      seedGroup.position.y = 6.2 + Math.sin(t * 1.4) * 0.25;
-
-      // Drift desert dust
-      particles.rotation.y = t * 0.02;
-
-      // Pulse remaining beacons
-      beaconMeshes.forEach((b, i) => {
-        if (b.group.parent) {
-          b.relicObj.rotation.y = t * 1.5 + i;
-          b.relicObj.position.y = 1.2 + Math.sin(t * 2 + i) * 0.25;
-        }
-      });
-
+      camera.position.lerp(camPosTarget, 0.05);
+      currentLook.lerp(camLookTarget, 0.06);
+      camera.lookAt(currentLook);
       renderer.render(scene, camera);
     }
+
+    renderChapter();
     animate();
 
-    window.addEventListener('resize', () => {
+    window.addEventListener("resize", () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
