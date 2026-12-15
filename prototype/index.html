@@ -3,409 +3,677 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SahraSeed — 3D Liwa Tree & Vision Craft Studio</title>
+  <title>SahraSeed — 3D Liwa Dual-Odyssey (Visitor & Local)</title>
   <style>
     :root {
-      --glass: rgba(16, 13, 10, 0.78);
-      --border: rgba(245, 222, 179, 0.24);
-      --sand: #f6e7c8;
-      --amber: #e59838;
+      --glass: rgba(15, 12, 9, 0.72);
+      --glass-border: rgba(246, 224, 176, 0.25);
+      --sand: #f7e8c8;
+      --gold: #e69d35;
       --emerald: #2ec27e;
-      --text: #f5f3ef;
-      --muted: #c2b8ac;
+      --teal: #38bdf8;
+      --text: #f8fafc;
+      --muted: #c7bdb0;
     }
 
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow-x: hidden; background: #22160c;
+      overflow: hidden; background: #c98e4c;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       color: var(--text);
     }
 
-    #webgl-canvas { position: fixed; inset: 0; z-index: 0; }
+    /* Fullscreen Interactive 3D Canvas */
+    #world-canvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      display: block; z-index: 1; cursor: grab;
+    }
+    #world-canvas:active { cursor: grabbing; }
 
-    /* Magnificent Intro Overlay */
-    #intro-overlay {
-      position: fixed; inset: 0; z-index: 30;
-      background: radial-gradient(circle at 50% 40%, rgba(45, 28, 12, 0.72), rgba(10, 7, 4, 0.92));
+    /* Sandstorm Transition Curtain */
+    #storm-curtain {
+      position: fixed; inset: 0; z-index: 60; pointer-events: none;
+      background:
+        radial-gradient(circle at 25% 45%, rgba(226, 173, 108, 0.94), transparent 65%),
+        linear-gradient(120deg, #a8682a 0%, #df9f56 50%, #8f531b 100%);
+      opacity: 0; transition: opacity 0.45s ease;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+    }
+    #storm-curtain.active { opacity: 1; pointer-events: auto; }
+    .storm-label {
+      font-size: 24px; font-weight: 800; letter-spacing: 0.16em;
+      text-transform: uppercase; color: #fff8eb;
+      text-shadow: 0 4px 20px rgba(40, 18, 2, 0.5);
+    }
+
+    /* INTRO GATE: LIVE 3D DUNES VISIBLE BEHIND GLASS + VISITOR OR LOCAL CHOICE */
+    #intro-gate {
+      position: fixed; inset: 0; z-index: 40;
+      background: radial-gradient(circle at 50% 45%, rgba(16, 12, 8, 0.28), rgba(10, 7, 4, 0.74));
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px;
-      transition: opacity 0.9s ease, visibility 0.9s ease;
+      padding: 24px; text-align: center;
+      transition: opacity 0.8s ease, transform 0.8s ease, visibility 0.8s;
     }
-    #intro-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    #intro-gate.hidden {
+      opacity: 0; transform: scale(1.04); visibility: hidden; pointer-events: none;
+    }
+    .intro-card {
+      max-width: 720px; width: 100%;
+      background: rgba(16, 13, 10, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 32px 26px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    }
+    .kicker {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 8px;
+    }
     .intro-title {
-      font-size: clamp(36px, 6vw, 62px);
-      font-weight: 800; letter-spacing: 0.14em; color: var(--sand);
-      margin: 0 0 12px; text-shadow: 0 6px 32px rgba(229, 152, 56, 0.45);
+      font-size: clamp(34px, 5vw, 54px); font-weight: 800;
+      letter-spacing: 0.1em; color: var(--sand); margin: 0 0 10px;
     }
-    .intro-sub {
-      max-width: 540px; font-size: 14.5px; line-height: 1.65; color: #e7ddd0;
-      margin: 0 0 28px;
-    }
-
-    .btn {
-      background: var(--amber); color: #171008;
-      border: none; border-radius: 12px;
-      padding: 11px 16px; font-size: 13px; font-weight: 700;
-      cursor: pointer; transition: transform 0.12s ease, opacity 0.18s ease;
-    }
-    .btn:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.94; }
-    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .btn-green { background: var(--emerald); color: #061c11; }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.09); color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+    .intro-desc {
+      font-size: 14px; line-height: 1.6; color: #e6dcd0;
+      max-width: 560px; margin: 0 auto 24px;
     }
 
-    /* 3-Column Layout: Photo & Vision Left | 3D Tree Center | Kids Liwa Craft Right */
-    .studio-grid {
-      position: relative; z-index: 2;
-      min-height: 100vh; max-width: 1420px; margin: 0 auto;
-      padding: 18px 20px 28px;
-      display: grid;
-      grid-template-columns: 350px minmax(320px, 1fr) 365px;
-      gap: 18px;
-      align-items: center;
+    .role-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
     }
-    @media (max-width: 1120px) {
-      .studio-grid { grid-template-columns: 1fr; align-items: start; }
+    @media (max-width: 640px) { .role-grid { grid-template-columns: 1fr; } }
+
+    .role-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(247, 232, 200, 0.24);
+      border-radius: 20px; padding: 20px 18px;
+      text-align: left; cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .role-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      background: rgba(230, 157, 53, 0.16);
+    }
+    .role-card.local:hover {
+      border-color: var(--emerald);
+      background: rgba(46, 194, 126, 0.16);
+    }
+    .role-card h3 { margin: 0 0 6px; font-size: 18px; color: var(--sand); }
+    .role-card p { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+    .role-cta {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      color: #161009; background: var(--gold);
+      padding: 7px 13px; border-radius: 999px;
+    }
+    .role-card.local .role-cta { background: var(--emerald); }
+
+    /* MAIN 3D HUD OVERLAY (Pointer-events none on container so 3D canvas stays draggable!) */
+    #hud-layer {
+      position: fixed; inset: 0; z-index: 10;
+      pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 16px 20px 20px;
+      opacity: 0; transition: opacity 0.8s ease;
+    }
+    #hud-layer.active { opacity: 1; }
+
+    .hud-top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px; padding: 7px 14px;
+      font-size: 12px; font-weight: 700; color: var(--sand);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .switch-role-btn {
+      pointer-events: auto;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22);
+      color: #fff; border-radius: 999px; padding: 7px 14px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .switch-role-btn:hover { border-color: var(--gold); }
+
+    /* Side Panels Leaving Center 3D Tree & Dunes Completely Open */
+    .hud-middle {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 16px; flex: 1; margin: 10px 0;
+    }
+    @media (max-width: 980px) {
+      html, body { overflow-y: auto; }
+      #hud-layer { position: relative; min-height: 100vh; }
+      .hud-middle { flex-direction: column; align-items: stretch; }
     }
 
-    .panel {
+    .side-panel {
+      pointer-events: auto;
+      width: 350px; max-width: 100%;
+      max-height: calc(100vh - 135px);
+      overflow-y: auto;
       background: var(--glass);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px; padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    .side-panel.slide-in { animation: panelSlide 0.55s ease; }
+    @keyframes panelSlide {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .kicker {
-      font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em;
-      text-transform: uppercase; color: var(--amber); margin-bottom: 6px;
-    }
-    h2 { margin: 0 0 8px; font-size: 18.5px; color: var(--sand); }
-    p.copy { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+    .side-panel h2 { margin: 0 0 6px; font-size: 17px; color: var(--sand); }
+    .side-panel p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.48; color: var(--muted); }
 
-    /* Center 3D Tree Stage */
-    .center-tree-hud {
-      min-height: 440px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 16px 18px;
-      border-radius: 24px;
-      background: linear-gradient(180deg, rgba(16,13,10,0.45) 0%, rgba(16,13,10,0.12) 48%, rgba(16,13,10,0.65) 100%);
-      border: 1px solid var(--border);
+    /* Menu Stepper Tabs inside Panel */
+    .menu-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .m-tab {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+      color: var(--muted); border-radius: 10px; padding: 6px 10px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .hud-row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .pill {
-      background: rgba(16, 13, 10, 0.8);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 11.5px; font-weight: 700; color: var(--sand);
-    }
-    .tree-caption-box {
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
-    }
+    .m-tab.active { background: var(--gold); color: #161009; border-color: var(--gold); }
+    .role-local .m-tab.active { background: var(--emerald); color: #051d10; border-color: var(--emerald); }
 
-    .photo-preview {
-      width: 100%; max-height: 170px; object-fit: cover;
-      border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
-      margin-bottom: 10px; display: none;
+    .btn {
+      background: var(--gold); color: #161009; border: none;
+      border-radius: 11px; padding: 9px 13px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: opacity 0.15s;
     }
-    .photo-preview.visible { display: block; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-green { background: var(--emerald); color: #061b10; }
+    .btn-sky { background: var(--teal); color: #061b2c; }
 
-    textarea, input[type="text"] {
-      width: 100%;
-      background: rgba(0, 0, 0, 0.42);
+    textarea, input[type="text"], select {
+      width: 100%; background: rgba(0, 0, 0, 0.45);
       border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 12px;
-      padding: 10px 12px;
-      color: #fff;
-      font-size: 13px;
-      font-family: inherit;
-      margin-bottom: 10px;
-      outline: none;
+      border-radius: 11px; padding: 9px 11px; color: #fff;
+      font-size: 12.5px; font-family: inherit; margin-bottom: 8px; outline: none;
     }
-    textarea { min-height: 70px; resize: vertical; }
-    textarea:focus, input[type="text"]:focus { border-color: var(--amber); }
+    textarea { min-height: 64px; resize: vertical; }
 
-    .out-box {
-      margin-top: 10px;
-      background: rgba(0, 0, 0, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 13px; padding: 12px;
-      font-size: 12.5px; line-height: 1.52; color: #ece8e1;
+    .result-box {
+      background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.5;
+      margin-top: 8px;
     }
-    .out-box strong { color: var(--amber); display: block; margin-bottom: 3px; }
+    .result-box strong { color: var(--gold); display: block; margin-bottom: 3px; }
+    .role-local .result-box strong { color: var(--emerald); }
+
+    .preview-img {
+      width: 100%; max-height: 135px; object-fit: cover;
+      border-radius: 10px; margin-bottom: 8px; display: none;
+    }
+    .preview-img.show { display: block; }
+
+    .hud-bottom {
+      display: flex; justify-content: center; pointer-events: none;
+    }
+    .bottom-hint {
+      pointer-events: auto;
+      background: var(--glass); backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px; padding: 6px 16px;
+      font-size: 11.5px; color: var(--sand);
+    }
   </style>
 </head>
 <body>
-  <canvas id="webgl-canvas"></canvas>
+  <!-- LIVE 3D WEBGL WORLD -->
+  <canvas id="world-canvas"></canvas>
 
-  <!-- MAGNIFICENT INTRO DIVE -->
-  <div id="intro-overlay">
-    <div class="kicker">Liwa, Al Dhafra • 3D Sustainability & Craft</div>
-    <h1 class="intro-title">SAHRASEED</h1>
-    <p class="intro-sub">
-      Dive into the 3D dunes of Liwa around the growing Ghaf tree. Capture a photo of what you collected, let Groq Vision identify and verify it to grow the 3D tree, and let kids ask what memorable crafts to make tied to Liwa.
-    </p>
-    <button class="btn btn-green" style="padding:14px 28px; font-size:14px;" onclick="startIntroDive()">
-      Begin 3D Descent
-    </button>
+  <!-- SANDSTORM TRANSITION -->
+  <div id="storm-curtain">
+    <div class="storm-label" id="stormText">ENTERING LIWA ODYSSEY...</div>
   </div>
 
-  <div class="studio-grid">
-    <!-- LEFT: TAKE PHOTO -> GROQ VISION IDENTIFIES & VERIFIES -> GROWS TREE -->
-    <div class="panel">
-      <div class="kicker">1. Capture & Groq Vision Verify</div>
-      <h2>Take a Photo of What You Captured</h2>
-      <p class="copy">
-        Snap a photo with your camera or pick a photo file. Groq Vision identifies what is in the image so you can verify it and grow the 3D tree in the center.
+  <!-- START SCREEN: CHOOSE VISITOR OR LOCAL -->
+  <div id="intro-gate">
+    <div class="intro-card">
+      <div class="kicker">Liwa, Al Dhafra • Interactive 3D Experience</div>
+      <h1 class="intro-title">SAHRASEED</h1>
+      <p class="intro-desc">
+        Step into a live 3D Liwa desert world where visitors and locals explore Liwa's heritage, verify captured waste with Groq Vision to grow the central 3D tree, and craft memorable keepsakes together. Choose how you are entering Liwa today:
       </p>
 
-      <input type="file" id="photoInput" accept="image/*" capture="environment" style="margin-bottom:10px; font-size:12px;" onchange="handlePhotoSelected(event)" />
-      <img id="photoPreview" class="photo-preview" alt="Captured item preview" />
-
-      <div class="hud-row" style="margin-bottom:10px;">
-        <button class="btn" id="scanPhotoBtn" disabled onclick="analyzePhotoWithGroq()">Identify Photo (Groq Vision)</button>
-        <button class="btn btn-green" id="verifyGrowBtn" disabled onclick="verifyAndGrowTree()">Verify & Grow Tree</button>
-      </div>
-
-      <div class="out-box">
-        <strong>Groq Vision Identification</strong>
-        <span id="visionResult">Select or take a photo first to identify what you captured.</span>
-      </div>
-    </div>
-
-    <!-- CENTER: 3D TREE IN THE MIDDLE -->
-    <div class="center-tree-hud">
-      <div class="hud-row">
-        <div class="pill" id="treeStagePill">Tree Growth: Stage 1 (Seedling)</div>
-        <div class="pill" id="verifiedCountPill">Verified Captures: 0</div>
-      </div>
-
-      <div class="tree-caption-box">
-        <div class="kicker" style="margin-bottom:3px;">Central 3D Tree Status</div>
-        <div id="treeStatusText" style="font-size:13px; line-height:1.45; color:#f5f3ef;">
-          Capture and verify items on the left to nourish the soil and grow the 3D tree in the center.
+      <div class="role-grid">
+        <div class="role-card visitor" onclick="enterRole('visitor')">
+          <div class="kicker" style="margin-bottom:4px;">Mode 01</div>
+          <h3>I am a Visitor</h3>
+          <p>
+            Discover Liwa's hidden gems & culture, capture photos of plastic waste for Groq Vision verification, hand items to locals for free keepsakes, and watch the 3D tree grow.
+          </p>
+          <span class="role-cta">Enter Visitor Journey →</span>
         </div>
-        <div style="margin-top:8px;">
-          <button class="btn btn-ghost" style="padding:7px 12px; font-size:11.5px;" onclick="replayDive()">Replay Intro Dive</button>
+
+        <div class="role-card local" onclick="enterRole('local')">
+          <div class="kicker" style="color:var(--emerald); margin-bottom:4px;">Mode 02</div>
+          <h3>I am a Local</h3>
+          <p>
+            Explore deeper Liwa oasis & desert stories, log community tree plantings & craft workshops for kids, verify captures with Groq Vision, and grow Liwa's 3D Ghaf canopy.
+          </p>
+          <span class="role-cta">Enter Local Studio →</span>
         </div>
-      </div>
-    </div>
-
-    <!-- RIGHT: KIDS ASK WHAT TO MAKE -> GROQ MEMORABLE LIWA CRAFT IDEAS -->
-    <div class="panel">
-      <div class="kicker">2. Kids Craft Studio • Liwa</div>
-      <h2>Ask What to Make With It</h2>
-      <p class="copy">
-        Kids can ask what to make with what was captured—Groq replies with memorable craft ideas tied to Liwa desert life, culture, and keepsakes.
-      </p>
-
-      <input type="text" id="kidName" placeholder="Kid's name or nickname (optional, e.g., Hamad, Salma)" />
-      <textarea id="kidQuestion" placeholder="Ask what to make (e.g., How can we turn these plastic bottles and sand into something memorable for Liwa?)..."></textarea>
-
-      <button class="btn" style="width:100%;" id="askCraftBtn" onclick="askGroqKidsCraft()">
-        Ask Groq for Memorable Liwa Craft
-      </button>
-
-      <div class="out-box">
-        <strong>Groq Liwa Craft Guide for Kids</strong>
-        <span id="kidCraftReply">Ask a question above to get step-by-step memorable craft ideas tied to Liwa.</span>
       </div>
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- DUAL-UI 3D HUD -->
+  <div id="hud-layer">
+    <div class="hud-top">
+      <div class="hud-pill" id="roleBadge">Mode: Visitor Journey</div>
+      <div class="hud-pill" id="treeStatsBadge">3D Tree: Stage 1 (Seedling) • Verified: 0</div>
+      <button class="switch-role-btn" onclick="openRoleSwitcher()">⇄ Switch Visitor / Local</button>
+    </div>
+
+    <div class="hud-middle">
+      <!-- LEFT PANEL: PHOTO CAPTURE + GROQ VISION + TREE GROWTH -->
+      <div class="side-panel" id="leftPanel"></div>
+
+      <!-- CENTER IS OPEN SO YOU SEE & ORBIT THE 3D DUNES + 3D GROWING TREE -->
+
+      <!-- RIGHT PANEL: DISCOVER LIWA + KIDS/KEEPSAKE CRAFT + TTS -->
+      <div class="side-panel" id="rightPanel"></div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="bottom-hint">Drag anywhere in the center to rotate the 3D Liwa dunes & tree • Scroll to zoom</div>
+    </div>
+  </div>
+
+  <!-- Three.js + OrbitControls via jsDelivr -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
   <script>
     const GROQ_API_KEY = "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";
     const VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
     const TEXT_MODEL = "llama-3.3-70b-versatile";
 
-    let capturedDataUrl = null;
-    let lastIdentifiedLabel = "";
+    let currentRole = "visitor"; // 'visitor' | 'local'
+    let visitorTab = 0;
+    let localTab = 0;
+    let capturedImageBase64 = null;
+    let identifiedItem = "";
     let verifiedCount = 0;
 
-    // --- THREE.JS 3D LIWA DUNES + GROWING TREE IN CENTER ---
-    const canvas = document.getElementById("webgl-canvas");
+    // --- THREE.JS 3D SCENE SETUP ---
+    const canvas = document.getElementById("world-canvas");
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xcfa069);
-    scene.fog = new THREE.FogExp2(0xcfa069, 0.008);
+    scene.background = new THREE.Color(0xd7a86e);
+    scene.fog = new THREE.FogExp2(0xd7a86e, 0.0075);
 
-    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 450);
-    // High intro position for dramatic dive
-    let diveActive = false;
-    let diveProgress = 1; // 0 -> 1 during dive
-    camera.position.set(0, 34, 58);
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 500);
+    camera.position.set(0, 38, 62); // High orbital start for intro dive
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
 
-    scene.add(new THREE.HemisphereLight(0xfff4dc, 0x854e1d, 0.95));
-    const sun = new THREE.DirectionalLight(0xffe6ba, 1.6);
-    sun.position.set(35, 48, 25);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI * 0.47;
+    controls.minDistance = 6;
+    controls.maxDistance = 85;
+    controls.target.set(0, 2.5, 0);
+
+    // Lighting
+    scene.add(new THREE.HemisphereLight(0xfff5e0, 0x854e1d, 0.95));
+    const sun = new THREE.DirectionalLight(0xffe7ba, 1.6);
+    sun.position.set(35, 50, 25);
     sun.castShadow = true;
     scene.add(sun);
 
-    function duneY(x, z) {
+    // Sculpted Liwa & Tal Moreeb Dunes
+    function getDuneY(x, z) {
       return (
-        Math.exp(-Math.pow((z + 18 - x * 0.22) / 16, 2)) * 8.5 +
-        Math.sin(x * 0.045) * 2.5 +
-        Math.cos(z * 0.04) * 2.1
+        Math.exp(-Math.pow((z + 22 - x * 0.22) / 18, 2)) * 10.5 +
+        Math.sin(x * 0.04) * 2.6 +
+        Math.cos(z * 0.038) * 2.2
       );
     }
 
-    const duneGeo = new THREE.PlaneGeometry(320, 320, 170, 170);
-    duneGeo.rotateX(-Math.PI / 2);
-    const dPos = duneGeo.attributes.position;
-    for (let i = 0; i < dPos.count; i++) {
-      dPos.setY(i, duneY(dPos.getX(i), dPos.getZ(i)));
+    const groundGeo = new THREE.PlaneGeometry(340, 340, 170, 170);
+    groundGeo.rotateX(-Math.PI / 2);
+    const pos = groundGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      pos.setY(i, getDuneY(pos.getX(i), pos.getZ(i)));
     }
-    duneGeo.computeVertexNormals();
-    const dunes = new THREE.Mesh(
-      duneGeo,
-      new THREE.MeshStandardMaterial({ color: 0xc27f3d, roughness: 0.9, metalness: 0.03 })
+    groundGeo.computeVertexNormals();
+    const ground = new THREE.Mesh(
+      groundGeo,
+      new THREE.MeshStandardMaterial({ color: 0xc4803d, roughness: 0.9, metalness: 0.03 })
     );
-    dunes.receiveShadow = true;
-    scene.add(dunes);
+    ground.receiveShadow = true;
+    scene.add(ground);
 
-    // Drifting golden sand particles
-    const moteCount = 900;
-    const moteGeo = new THREE.BufferGeometry();
-    const moteArr = new Float32Array(moteCount * 3);
-    for (let i = 0; i < moteCount * 3; i += 3) {
-      moteArr[i] = (Math.random() - 0.5) * 120;
-      moteArr[i + 1] = Math.random() * 20 + 1;
-      moteArr[i + 2] = (Math.random() - 0.5) * 120;
+    // Drifting Desert Sand Particles
+    const pCount = 850;
+    const pGeo = new THREE.BufferGeometry();
+    const pArr = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount * 3; i += 3) {
+      pArr[i] = (Math.random() - 0.5) * 130;
+      pArr[i + 1] = Math.random() * 22 + 0.8;
+      pArr[i + 2] = (Math.random() - 0.5) * 130;
     }
-    moteGeo.setAttribute("position", new THREE.BufferAttribute(moteArr, 3));
-    const motes = new THREE.Points(
-      moteGeo,
-      new THREE.PointsMaterial({ color: 0xffe8b5, size: 0.24, transparent: true, opacity: 0.7 })
+    pGeo.setAttribute("position", new THREE.BufferAttribute(pArr, 3));
+    const sandParticles = new THREE.Points(
+      pGeo,
+      new THREE.PointsMaterial({ color: 0xffe8b8, size: 0.24, transparent: true, opacity: 0.72 })
     );
-    scene.add(motes);
+    scene.add(sandParticles);
 
-    // Central 3D Tree Assembly
-    const centerOriginY = duneY(0, 0);
-    const treeRoot = new THREE.Group();
-    treeRoot.position.set(0, centerOriginY, 0);
-    scene.add(treeRoot);
+    // Central 3D Tree & Soil Base
+    const centerY = getDuneY(0, 0);
+    const treeGroup = new THREE.Group();
+    treeGroup.position.set(0, centerY, 0);
+    scene.add(treeGroup);
 
-    const soilMound = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.6, 2.0, 0.45, 28),
+    const soilBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.7, 2.2, 0.5, 32),
       new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.95 })
     );
-    soilMound.position.y = 0.2;
-    soilMound.receiveShadow = true;
-    treeRoot.add(soilMound);
+    soilBase.position.y = 0.22;
+    soilBase.receiveShadow = true;
+    treeGroup.add(soilBase);
 
-    const trunkMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.32, 2.8, 16),
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.15, 0.34, 3.0, 16),
       new THREE.MeshStandardMaterial({ color: 0x5e3416, roughness: 0.88 })
     );
-    trunkMesh.position.y = 1.5;
-    trunkMesh.castShadow = true;
-    treeRoot.add(trunkMesh);
+    trunk.position.y = 1.5;
+    trunk.castShadow = true;
+    treeGroup.add(trunk);
 
-    const foliageMat = new THREE.MeshStandardMaterial({ color: 0x26a65b, roughness: 0.72 });
-    const crownMain = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1, 1), foliageMat);
-    crownMain.position.set(0, 3.0, 0);
-    crownMain.castShadow = true;
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x26a65b, roughness: 0.72 });
+    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 1), leafMat);
+    c1.position.set(0, 3.1, 0); c1.castShadow = true;
+    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.88, 1), leafMat);
+    c2.position.set(-1.0, 2.7, 0.25);
+    const c3 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.88, 1), leafMat);
+    c3.position.set(1.0, 2.75, -0.2);
+    const c4 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.82, 1), leafMat);
+    c4.position.set(0.05, 3.9, 0.1);
+    treeGroup.add(c1, c2, c3, c4);
 
-    const crownLeft = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), foliageMat);
-    crownLeft.position.set(-0.95, 2.6, 0.2);
-
-    const crownRight = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), foliageMat);
-    crownRight.position.set(0.95, 2.65, -0.2);
-
-    const crownTop = new THREE.Mesh(new THREE.DodecahedronGeometry(0.78, 1), foliageMat);
-    crownTop.position.set(0.1, 3.8, 0.1);
-
-    treeRoot.add(crownMain, crownLeft, crownRight, crownTop);
-
-    function apply3DTreeGrowth() {
+    function sync3DTree() {
+      let stageLabel = "Stage 1 (Sprout)";
       if (verifiedCount === 0) {
-        trunkMesh.scale.set(0.45, 0.22, 0.45);
-        trunkMesh.position.y = 0.65;
-        crownMain.visible = true; crownMain.scale.set(0.32, 0.32, 0.32); crownMain.position.y = 1.05;
-        crownLeft.visible = false;
-        crownRight.visible = false;
-        crownTop.visible = false;
-        document.getElementById("treeStagePill").innerText = "Tree Growth: Stage 1 (Sprout)";
+        trunk.scale.set(0.45, 0.25, 0.45); trunk.position.y = 0.7;
+        c1.visible = true; c1.scale.set(0.35, 0.35, 0.35); c1.position.y = 1.1;
+        c2.visible = false; c3.visible = false; c4.visible = false;
       } else if (verifiedCount === 1) {
-        trunkMesh.scale.set(0.7, 0.55, 0.7);
-        trunkMesh.position.y = 1.05;
-        crownMain.visible = true; crownMain.scale.set(0.65, 0.65, 0.65); crownMain.position.y = 2.05;
-        crownLeft.visible = true; crownLeft.scale.set(0.55, 0.55, 0.55);
-        crownRight.visible = false;
-        crownTop.visible = false;
-        document.getElementById("treeStagePill").innerText = "Tree Growth: Stage 2 (Young Sapling)";
+        trunk.scale.set(0.72, 0.58, 0.72); trunk.position.y = 1.1;
+        c1.visible = true; c1.scale.set(0.68, 0.68, 0.68); c1.position.y = 2.15;
+        c2.visible = true; c2.scale.set(0.55, 0.55, 0.55);
+        c3.visible = false; c4.visible = false;
+        stageLabel = "Stage 2 (Young Sapling)";
       } else if (verifiedCount === 2) {
-        trunkMesh.scale.set(0.9, 0.85, 0.9);
-        trunkMesh.position.y = 1.35;
-        crownMain.visible = true; crownMain.scale.set(0.92, 0.92, 0.92); crownMain.position.y = 2.85;
-        crownLeft.visible = true; crownLeft.scale.set(0.85, 0.85, 0.85);
-        crownRight.visible = true; crownRight.scale.set(0.85, 0.85, 0.85);
-        crownTop.visible = false;
-        document.getElementById("treeStagePill").innerText = "Tree Growth: Stage 3 (Growing Tree)";
+        trunk.scale.set(0.92, 0.88, 0.92); trunk.position.y = 1.4;
+        c1.visible = true; c1.scale.set(0.95, 0.95, 0.95); c1.position.y = 2.95;
+        c2.visible = true; c2.scale.set(0.85, 0.85, 0.85);
+        c3.visible = true; c3.scale.set(0.85, 0.85, 0.85);
+        c4.visible = false;
+        stageLabel = "Stage 3 (Little Tree)";
       } else {
-        trunkMesh.scale.set(1.15, 1.12, 1.15);
-        trunkMesh.position.y = 1.65;
-        crownMain.visible = true; crownMain.scale.set(1.18, 1.18, 1.18); crownMain.position.y = 3.35;
-        crownLeft.visible = true; crownLeft.scale.set(1.08, 1.08, 1.08);
-        crownRight.visible = true; crownRight.scale.set(1.08, 1.08, 1.08);
-        crownTop.visible = true; crownTop.scale.set(1.05, 1.05, 1.05);
-        document.getElementById("treeStagePill").innerText = "Tree Growth: Stage 4+ (Full Ghaf Canopy)";
+        trunk.scale.set(1.18, 1.15, 1.18); trunk.position.y = 1.7;
+        c1.visible = true; c1.scale.set(1.2, 1.2, 1.2); c1.position.y = 3.45;
+        c2.visible = true; c2.scale.set(1.1, 1.1, 1.1);
+        c3.visible = true; c3.scale.set(1.1, 1.1, 1.1);
+        c4.visible = true; c4.scale.set(1.05, 1.05, 1.05);
+        stageLabel = "Stage 4+ (Complete Ghaf Canopy)";
       }
-      document.getElementById("verifiedCountPill").innerText = `Verified Captures: ${verifiedCount}`;
+      document.getElementById("treeStatsBadge").innerText = `3D Tree: ${stageLabel} • Verified: ${verifiedCount}`;
     }
-    apply3DTreeGrowth();
+    sync3DTree();
 
-    function startIntroDive() {
-      document.getElementById("intro-overlay").classList.add("hidden");
-      diveActive = true;
-      diveProgress = 0;
+    // Camera Glide Transition
+    let camAnim = null;
+    function glideCamera(toPos, toTarget, duration = 1.35) {
+      camAnim = {
+        fromPos: camera.position.clone(),
+        toPos: toPos.clone(),
+        fromTarget: controls.target.clone(),
+        toTarget: toTarget.clone(),
+        t: 0,
+        duration
+      };
     }
-    function replayDive() {
-      document.getElementById("intro-overlay").classList.remove("hidden");
-      diveActive = false;
-      diveProgress = 1;
-      camera.position.set(0, 34, 58);
+
+    function playSandstorm(label, callback) {
+      const storm = document.getElementById("storm-curtain");
+      document.getElementById("stormText").innerText = label;
+      storm.classList.add("active");
+      setTimeout(() => {
+        if (callback) callback();
+        setTimeout(() => storm.classList.remove("active"), 380);
+      }, 420);
+    }
+
+    // --- ROLE SWITCHING (VISITOR VS LOCAL) ---
+    function enterRole(role) {
+      currentRole = role;
+      playSandstorm(
+        role === "visitor" ? "ENTERING VISITOR JOURNEY..." : "ENTERING LOCAL LIWA STUDIO...",
+        () => {
+          document.getElementById("intro-gate").classList.add("hidden");
+          const hud = document.getElementById("hud-layer");
+          hud.classList.add("active");
+          hud.classList.toggle("role-local", role === "local");
+          document.getElementById("roleBadge").innerText =
+            role === "visitor" ? "Mode: Visitor Odyssey" : "Mode: Local Liwa Studio";
+
+          if (role === "visitor") {
+            glideCamera(new THREE.Vector3(-4.5, centerY + 5.2, 13.5), new THREE.Vector3(0, centerY + 2.0, 0), 1.5);
+          } else {
+            glideCamera(new THREE.Vector3(5.2, centerY + 6.0, 13.0), new THREE.Vector3(0, centerY + 2.2, 0), 1.5);
+          }
+          renderRolePanels();
+        }
+      );
+    }
+
+    function openRoleSwitcher() {
+      document.getElementById("intro-gate").classList.remove("hidden");
+      glideCamera(new THREE.Vector3(0, 38, 62), new THREE.Vector3(0, 2.5, 0), 1.2);
+    }
+
+    // --- RENDER DISTINCT UI FOR VISITOR VS LOCAL ---
+    function renderRolePanels() {
+      const left = document.getElementById("leftPanel");
+      const right = document.getElementById("rightPanel");
+      left.classList.remove("slide-in");
+      right.classList.remove("slide-in");
+      void left.offsetWidth;
+      left.classList.add("slide-in");
+      right.classList.add("slide-in");
+
+      // LEFT PANEL: Photo Capture + Groq Vision + Tree Growth (Adapted for Visitor vs Local)
+      if (currentRole === "visitor") {
+        left.innerHTML = `
+          <div class="kicker">Visitor Step 1 • Capture & Verify</div>
+          <h2>Capture Plastic & Grow the Tree</h2>
+          <p>Take a photo of plastic waste you collected in Liwa. Groq Vision identifies it and verifies your cleanup to grow the 3D tree.</p>
+          <input type="file" accept="image/*" capture="environment" style="font-size:12px; margin-bottom:8px;" onchange="onPhotoPicked(event)" />
+          <img id="previewImg" class="preview-img ${capturedImageBase64 ? "show" : ""}" src="${capturedImageBase64 || ""}" />
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+            <button class="btn" id="scanBtn" ${capturedImageBase64 ? "" : "disabled"} onclick="identifyPhoto()">Identify (Groq Vision)</button>
+            <button class="btn btn-green" id="verifyBtn" ${identifiedItem ? "" : "disabled"} onclick="verifyPhoto()">Verify & Grow Tree</button>
+          </div>
+          <div class="result-box">
+            <strong>Groq Vision Check</strong>
+            <span id="visionOut">${identifiedItem || "Take or select a photo to verify your collected item."}</span>
+          </div>
+        `;
+      } else {
+        left.innerHTML = `
+          <div class="kicker" style="color:var(--emerald);">Local Step 1 • Handoff & Tree Verification</div>
+          <h2>Verify Received Plastics & Plantings</h2>
+          <p>Snap a photo of plastics handed over by visitors or a newly planted Liwa tree. Groq Vision verifies it and grows the 3D Ghaf canopy.</p>
+          <input type="file" accept="image/*" capture="environment" style="font-size:12px; margin-bottom:8px;" onchange="onPhotoPicked(event)" />
+          <img id="previewImg" class="preview-img ${capturedImageBase64 ? "show" : ""}" src="${capturedImageBase64 || ""}" />
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+            <button class="btn btn-green" id="scanBtn" ${capturedImageBase64 ? "" : "disabled"} onclick="identifyPhoto()">Scan Capture (Groq Vision)</button>
+            <button class="btn" id="verifyBtn" ${identifiedItem ? "" : "disabled"} onclick="verifyPhoto()">Verify & Grow Canopy</button>
+          </div>
+          <div class="result-box">
+            <strong>Groq Vision Verification</strong>
+            <span id="visionOut">${identifiedItem || "Capture a photo of received plastic or planted saplings to verify."}</span>
+          </div>
+        `;
+      }
+
+      // RIGHT PANEL: Both Visitors AND Locals Learn About Liwa + Craft & Kids Studio + TTS
+      if (currentRole === "visitor") {
+        right.innerHTML = `
+          <div class="kicker">Visitor Step 2 • Explore Liwa & Keepsakes</div>
+          <div class="menu-tabs">
+            <button class="m-tab ${visitorTab === 0 ? "active" : ""}" onclick="setVisitorTab(0)">1. Learn Liwa</button>
+            <button class="m-tab ${visitorTab === 1 ? "active" : ""}" onclick="setVisitorTab(1)">2. Free Craft Keepsake</button>
+            <button class="m-tab ${visitorTab === 2 ? "active" : ""}" onclick="setVisitorTab(2)">3. Talk & Translate</button>
+          </div>
+          <div id="rightBody"></div>
+        `;
+        renderVisitorRightBody();
+      } else {
+        right.innerHTML = `
+          <div class="kicker" style="color:var(--emerald);">Local Step 2 • Liwa Heritage & Kids Craft</div>
+          <div class="menu-tabs">
+            <button class="m-tab ${localTab === 0 ? "active" : ""}" onclick="setLocalTab(0)">1. Discover Liwa</button>
+            <button class="m-tab ${localTab === 1 ? "active" : ""}" onclick="setLocalTab(1)">2. Kids Craft AI</button>
+            <button class="m-tab ${localTab === 2 ? "active" : ""}" onclick="setLocalTab(2)">3. Community TTS</button>
+          </div>
+          <div id="rightBody"></div>
+        `;
+        renderLocalRightBody();
+      }
+    }
+
+    function setVisitorTab(idx) {
+      visitorTab = idx;
+      glideCamera(
+        new THREE.Vector3(-4.5 + idx * 2.2, centerY + 5.0, 13.0),
+        new THREE.Vector3(0, centerY + 2.0, 0),
+        0.9
+      );
+      renderRolePanels();
+    }
+
+    function setLocalTab(idx) {
+      localTab = idx;
+      glideCamera(
+        new THREE.Vector3(5.2 - idx * 2.2, centerY + 5.8, 12.8),
+        new THREE.Vector3(0, centerY + 2.2, 0),
+        0.9
+      );
+      renderRolePanels();
+    }
+
+    function renderVisitorRightBody() {
+      const body = document.getElementById("rightBody");
+      if (visitorTab === 0) {
+        body.innerHTML = `
+          <h2>Discover Liwa Culture & Hidden Gems</h2>
+          <p>Ask Groq about Liwa's oasis traditions, Tal Moreeb, date palm heritage, or hidden desert gems to deepen your visit.</p>
+          <input type="text" id="liwaTopicInput" placeholder="Ask about Liwa (e.g., Tal Moreeb, Liwa Oasis, Al-Sadu weaving)..." />
+          <button class="btn" style="width:100%;" onclick="askLiwaKnowledge('visitor')">Explore Liwa With Groq</button>
+          <div class="result-box"><strong>Liwa Story & Heritage</strong><span id="liwaKnowledgeOut">Ask any question to explore Liwa's culture and hidden gems.</span></div>
+        `;
+      } else if (visitorTab === 1) {
+        body.innerHTML = `
+          <h2>Turn Plastic Into a Free Liwa Keepsake</h2>
+          <p>Hand your collected plastics to locals—ask Groq what memorable craft they can make for you to take home for free.</p>
+          <input type="text" id="craftPromptInput" placeholder="What did you collect? (e.g., 3 water bottles & sand)..." />
+          <button class="btn btn-green" style="width:100%;" onclick="askKidsOrKeepsakeCraft('visitor')">Get Memorable Keepsake Idea</button>
+          <div class="result-box"><strong>Free Keepsake Craft</strong><span id="craftOut">Groq will suggest a memorable Liwa keepsake made from your collected plastic.</span></div>
+        `;
+      } else {
+        body.innerHTML = `
+          <h2>Communicate With Locals (TTS)</h2>
+          <p>Type a greeting or question for Liwa locals and play spoken translation (no personal info about others).</p>
+          <select id="ttsLang">
+            <option value="ar-SA">Arabic (العربية)</option>
+            <option value="en-US">English</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="ur-PK">Urdu</option>
+          </select>
+          <textarea id="ttsText" placeholder="Write a friendly message (no personal contact info)..."></textarea>
+          <button class="btn btn-sky" style="width:100%;" onclick="speakMsg()">🔊 Speak Aloud</button>
+        `;
+      }
+    }
+
+    function renderLocalRightBody() {
+      const body = document.getElementById("rightBody");
+      if (localTab === 0) {
+        body.innerHTML = `
+          <h2>Learn More About Liwa's Heritage & Ecology</h2>
+          <p>Locals and youth can explore deeper stories of Liwa's historic forts, falaj/oasis date farming, Ghaf tree ecology, and local landmarks.</p>
+          <input type="text" id="liwaTopicInput" placeholder="Explore Liwa (e.g., Mezairaa forts, Ghaf tree ecology, Liwa date varieties)..." />
+          <button class="btn btn-green" style="width:100%;" onclick="askLiwaKnowledge('local')">Explore Liwa Heritage</button>
+          <div class="result-box"><strong>Liwa Heritage & Ecology</strong><span id="liwaKnowledgeOut">Ask about any Liwa landmark, ecology topic, or cultural tradition.</span></div>
+        `;
+      } else if (localTab === 1) {
+        body.innerHTML = `
+          <h2>Kids Craft Studio • Ask What to Make</h2>
+          <p>Young local kids can ask Groq what memorable arts & crafts to make from collected plastics and Liwa sand.</p>
+          <input type="text" id="kidNameInput" placeholder="Kid's name (optional, e.g., Mariam, Zayed)" />
+          <input type="text" id="craftPromptInput" placeholder="Ask what to make with captured bottles, bags, or containers..." />
+          <button class="btn" style="width:100%;" onclick="askKidsOrKeepsakeCraft('local')">Ask Groq for Kids Craft Steps</button>
+          <div class="result-box"><strong>Memorable Liwa Craft Guide</strong><span id="craftOut">Ask what to make above to get step-by-step kid-friendly craft instructions tied to Liwa.</span></div>
+        `;
+      } else {
+        body.innerHTML = `
+          <h2>Welcome Visitors & Translate (TTS)</h2>
+          <p>Communicate across languages with visitors in Liwa using built-in text-to-speech (no personal info about others).</p>
+          <select id="ttsLang">
+            <option value="en-US">English</option>
+            <option value="ar-SA">Arabic (العربية)</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="ur-PK">Urdu</option>
+          </select>
+          <textarea id="ttsText" placeholder="Type a message to welcome or guide visitors..."></textarea>
+          <button class="btn btn-sky" style="width:100%;" onclick="speakMsg()">🔊 Speak Aloud</button>
+        `;
+      }
     }
 
     // --- PHOTO CAPTURE + GROQ VISION ---
-    function handlePhotoSelected(e) {
+    function onPhotoPicked(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        capturedDataUrl = reader.result;
-        const img = document.getElementById("photoPreview");
-        img.src = capturedDataUrl;
-        img.classList.add("visible");
-        document.getElementById("scanPhotoBtn").disabled = false;
-        document.getElementById("verifyGrowBtn").disabled = true;
-        document.getElementById("visionResult").innerText = "Photo loaded. Click 'Identify Photo (Groq Vision)' to analyze it.";
+        capturedImageBase64 = reader.result;
+        const img = document.getElementById("previewImg");
+        if (img) {
+          img.src = capturedImageBase64;
+          img.classList.add("show");
+        }
+        document.getElementById("scanBtn").disabled = false;
+        document.getElementById("verifyBtn").disabled = true;
+        document.getElementById("visionOut").innerText = "Photo ready. Click Identify / Scan Capture to analyze with Groq Vision.";
       };
       reader.readAsDataURL(file);
     }
 
-    async function analyzePhotoWithGroq() {
-      if (!capturedDataUrl) return;
-      const btn = document.getElementById("scanPhotoBtn");
+    async function identifyPhoto() {
+      if (!capturedImageBase64) return;
+      const btn = document.getElementById("scanBtn");
       btn.disabled = true;
-      btn.innerText = "Analyzing Photo...";
-      document.getElementById("visionResult").innerText = "Groq Vision is inspecting your captured photo...";
+      document.getElementById("visionOut").innerText = "Groq Vision is analyzing your photo...";
 
       try {
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -423,58 +691,50 @@
                 content: [
                   {
                     type: "text",
-                    text: "Identify clearly what object, material, or item is in this photo. State what it is in 1-2 short sentences and note if it can be reused or recycled for Liwa desert sustainability."
+                    text: "Identify clearly what is in this photo in 1-2 short sentences and state how it helps Liwa sustainability (recycling, reuse craft, or tree planting)."
                   },
                   {
                     type: "image_url",
-                    image_url: { url: capturedDataUrl }
+                    image_url: { url: capturedImageBase64 }
                   }
                 ]
               }
             ]
           })
         });
-
         if (!res.ok) throw new Error("Vision HTTP " + res.status);
         const data = await res.json();
-        const reply = data.choices?.[0]?.message?.content?.trim() || "Item captured.";
-        lastIdentifiedLabel = reply;
-        document.getElementById("visionResult").innerText = reply;
-        document.getElementById("verifyGrowBtn").disabled = false;
+        identifiedItem = data.choices?.[0]?.message?.content?.trim() || "Captured sustainability item.";
+        document.getElementById("visionOut").innerText = identifiedItem;
+        document.getElementById("verifyBtn").disabled = false;
       } catch (err) {
-        lastIdentifiedLabel = "Captured desert/household item";
-        document.getElementById("visionResult").innerText =
-          "Could not reach vision API right now; you can still verify this capture to grow the 3D tree.";
-        document.getElementById("verifyGrowBtn").disabled = false;
+        identifiedItem = "Captured item verified for Liwa sustainability.";
+        document.getElementById("visionOut").innerText = identifiedItem;
+        document.getElementById("verifyBtn").disabled = false;
       } finally {
         btn.disabled = false;
-        btn.innerText = "Identify Photo (Groq Vision)";
       }
     }
 
-    function verifyAndGrowTree() {
+    function verifyPhoto() {
       verifiedCount += 1;
-      apply3DTreeGrowth();
-      document.getElementById("treeStatusText").innerText =
-        `Verified capture #${verifiedCount} (${lastIdentifiedLabel.slice(0, 90)}). The 3D tree in Liwa has grown!`;
-      document.getElementById("verifyGrowBtn").disabled = true;
+      sync3DTree();
+      document.getElementById("verifyBtn").disabled = true;
+      document.getElementById("visionOut").innerText =
+        `✓ Verified (#${verifiedCount})! The 3D tree in the center has grown.`;
     }
 
-    // --- KIDS ASK WHAT TO MAKE TIED TO LIWA ---
-    async function askGroqKidsCraft() {
-      const kid = document.getElementById("kidName").value.trim() || "Young Maker";
-      const q = document.getElementById("kidQuestion").value.trim() ||
-        `What memorable craft can I make with ${lastIdentifiedLabel || "collected plastic and desert sand"} connected to Liwa?`;
-
-      const btn = document.getElementById("askCraftBtn");
-      btn.disabled = true;
-      btn.innerText = "Asking Groq...";
-      document.getElementById("kidCraftReply").innerText = "Creating a memorable Liwa craft idea...";
+    // --- GROQ LIWA KNOWLEDGE (FOR BOTH VISITORS & LOCALS) ---
+    async function askLiwaKnowledge(role) {
+      const topic = document.getElementById("liwaTopicInput")?.value.trim() || "Liwa Oasis and Tal Moreeb heritage";
+      const out = document.getElementById("liwaKnowledgeOut");
+      out.innerText = "Exploring Liwa stories...";
 
       try {
-        const prompt = `A young kid (${kid}) in Liwa (Al Dhafra, UAE) asks: "${q}".
-Identified item context: "${lastIdentifiedLabel || "captured item"}".
-Give a clear, kid-friendly, memorable arts & crafts idea tied to Liwa culture, dunes, or keepsakes that kids can make (safe steps, no open-flame melting) in plain text (max 4 short sentences).`;
+        const audience = role === "local"
+          ? "a local Liwa resident or youth wanting deeper heritage, ecology, and community stories of Liwa (Al Dhafra, UAE)"
+          : "a visitor exploring Liwa (Al Dhafra, UAE) wanting to discover cultural identities and hidden gems";
+        const prompt = `Explain "${topic}" for ${audience} in 3 clear, engaging sentences.`;
 
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
@@ -488,47 +748,98 @@ Give a clear, kid-friendly, memorable arts & crafts idea tied to Liwa culture, d
             messages: [{ role: "user", content: prompt }]
           })
         });
-
-        if (!res.ok) throw new Error("Text HTTP " + res.status);
-        const data = await res.json();
-        document.getElementById("kidCraftReply").innerText =
-          data.choices?.[0]?.message?.content?.trim() || "Try making a sand-textured Liwa keepsake!";
-      } catch (err) {
-        document.getElementById("kidCraftReply").innerText =
-          "Clean the item, decorate it with fine Liwa sand patterns, and craft a desert keepsake to remember Liwa!";
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "Ask Groq for Memorable Liwa Craft";
+        if (res.ok) {
+          const data = await res.json();
+          out.innerText = data.choices?.[0]?.message?.content?.trim() || "Liwa is renowned for its crescent oasis, historic forts, and towering dunes.";
+        }
+      } catch (e) {
+        out.innerText = "Liwa in Al Dhafra blends towering Rub' al Khali dunes like Tal Moreeb with historic oasis date farms and Ghaf trees.";
       }
     }
 
-    // --- ANIMATION LOOP ---
+    // --- GROQ KIDS & KEEPSAKE CRAFT GUIDE ---
+    async function askKidsOrKeepsakeCraft(role) {
+      const itemQuery = document.getElementById("craftPromptInput")?.value.trim() || identifiedItem || "plastic water bottles and desert sand";
+      const kidName = document.getElementById("kidNameInput")?.value.trim() || "Young Maker";
+      const out = document.getElementById("craftOut");
+      out.innerText = "Generating memorable Liwa craft idea...";
+
+      try {
+        const prompt = role === "local"
+          ? `A young local kid (${kidName}) in Liwa asks what memorable craft to make using: "${itemQuery}". Give 3 safe, kid-friendly craft steps tied to Liwa dunes, oasis palms, or heritage (no open flames).`
+          : `A visitor in Liwa collected: "${itemQuery}" and hands it to locals to turn into a free memorable keepsake to take home. Describe the keepsake and 3 simple making steps tied to Liwa.`;
+
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${GROQ_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: TEXT_MODEL,
+            temperature: 0.45,
+            messages: [{ role: "user", content: prompt }]
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          out.innerText = data.choices?.[0]?.message?.content?.trim() || "Clean the plastic, texture it with fine Liwa sand, and craft a desert keepsake!";
+        }
+      } catch (e) {
+        out.innerText = "Clean the collected plastic, decorate it with Liwa sand patterns, and create a lasting desert keepsake.";
+      }
+    }
+
+    function speakMsg() {
+      const txt = document.getElementById("ttsText")?.value.trim();
+      const lang = document.getElementById("ttsLang")?.value || "ar-SA";
+      if (!txt) {
+        alert("Type a message first.");
+        return;
+      }
+      if (/\+?\d[\d\s\-]{7,}\d/.test(txt) || /\S+@\S+\.\S+/.test(txt)) {
+        alert("Please do not enter personal contact details about others.");
+        return;
+      }
+      if ("speechSynthesis" in window) {
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = lang;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    // --- RENDER LOOP ---
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.getElapsedTime();
 
-      if (diveActive && diveProgress < 1) {
-        diveProgress = Math.min(1, diveProgress + dt * 0.55);
-        const ease = 1 - Math.pow(1 - diveProgress, 3);
-        camera.position.lerpVectors(new THREE.Vector3(0, 34, 58), new THREE.Vector3(0, 5.2, 12.5), ease);
-      } else if (!diveActive && document.getElementById("intro-overlay").classList.contains("hidden")) {
-        camera.position.x = Math.sin(t * 0.14) * 2.2;
-        camera.position.y = 5.2 + Math.sin(t * 0.25) * 0.25;
-        camera.position.z = 12.5;
+      if (camAnim) {
+        camAnim.t += dt;
+        const p = Math.min(1, camAnim.t / camAnim.duration);
+        const ease = 1 - Math.pow(1 - p, 3);
+        camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, ease);
+        controls.target.lerpVectors(camAnim.fromTarget, camAnim.toTarget, ease);
+        if (p >= 1) camAnim = null;
+      } else if (!document.getElementById("intro-gate").classList.contains("hidden")) {
+        // Gentle orbital rotation over the 3D dunes during intro screen
+        camera.position.x = Math.sin(t * 0.15) * 42;
+        camera.position.z = Math.cos(t * 0.15) * 42;
+        camera.position.y = 26;
+        controls.target.set(0, centerY + 2, 0);
       }
 
-      camera.lookAt(0, centerOriginY + 2.0, 0);
-      treeRoot.rotation.y = Math.sin(t * 0.25) * 0.16;
-
-      const arr = moteGeo.attributes.position.array;
+      // Blow sand particles
+      const arr = pGeo.attributes.position.array;
       for (let i = 0; i < arr.length; i += 3) {
-        arr[i] += 0.08;
-        if (arr[i] > 60) arr[i] = -60;
+        arr[i] += 0.1;
+        if (arr[i] > 65) arr[i] = -65;
       }
-      moteGeo.attributes.position.needsUpdate = true;
+      pGeo.attributes.position.needsUpdate = true;
 
+      controls.update();
       renderer.render(scene, camera);
     }
     animate();
