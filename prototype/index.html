@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SahraSeed — Liwa Festival Decor & Art Studio</title>
+  <title>SahraSeed — Liwa Plastic Handoff, Growing Tree & Kids Craft Studio</title>
   <style>
     :root {
-      --surface: rgba(17, 14, 11, 0.8);
+      --surface: rgba(17, 14, 11, 0.82);
+      --surface-soft: rgba(255, 255, 255, 0.05);
       --border: rgba(245, 222, 179, 0.18);
       --sand: #f4e4c1;
       --amber: #e59838;
+      --leaf: #38b764;
       --text: #f5f3ef;
       --muted: #b5aba0;
     }
@@ -24,7 +26,7 @@
 
     #dune-canvas { position: fixed; inset: 0; z-index: 0; }
 
-    /* Sandstorm Loading Overlay */
+    /* Sandstorm Loading Screen */
     #sandstorm {
       position: fixed; inset: 0; z-index: 50;
       background:
@@ -34,14 +36,10 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; padding: 24px;
       opacity: 1; visibility: visible;
-      transition: opacity 0.55s ease, visibility 0.55s ease;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
     }
-    #sandstorm.fade-out {
-      opacity: 0; visibility: hidden; pointer-events: none;
-    }
-    .storm-streaks {
-      position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0.45;
-    }
+    #sandstorm.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+    .storm-streaks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0.45; }
     .streak {
       position: absolute; left: -30%; width: 65%; height: 2px;
       background: linear-gradient(90deg, transparent, rgba(255, 244, 214, 0.85), transparent);
@@ -54,183 +52,317 @@
     .storm-content { position: relative; z-index: 2; max-width: 440px; }
     .storm-title {
       font-size: 28px; font-weight: 700; letter-spacing: 0.14em;
-      text-transform: uppercase; color: #fff7e6;
-      text-shadow: 0 2px 18px rgba(60, 30, 5, 0.45);
-      margin: 0 0 8px;
+      text-transform: uppercase; color: #fff7e6; margin: 0 0 8px;
     }
-    .storm-sub { font-size: 13px; color: #fff3d6; opacity: 0.92; letter-spacing: 0.04em; }
+    .storm-sub { font-size: 13px; color: #fff3d6; opacity: 0.92; }
 
-    /* Main Layout */
+    /* Layout */
     .shell {
       position: relative; z-index: 2;
-      min-height: 100vh; max-width: 1140px; margin: 0 auto;
-      padding: 24px 22px 36px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+      min-height: 100vh; max-width: 1180px; margin: 0 auto;
+      padding: 22px 20px 36px;
+      display: flex; flex-direction: column; gap: 18px;
     }
 
     .topbar {
-      display: flex; justify-content: space-between; align-items: baseline;
+      display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 12px;
     }
     .topbar h1 {
       margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em;
       color: #fff7e6; text-shadow: 0 2px 14px rgba(45, 22, 4, 0.35);
     }
-    .topbar .loc {
-      font-size: 12px; color: #fff3d6; background: rgba(20, 16, 12, 0.55);
-      backdrop-filter: blur(10px); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 999px;
+    .mode-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mode-btn {
+      background: var(--surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); color: var(--text);
+      padding: 9px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
     }
+    .mode-btn.active, .mode-btn:hover {
+      background: rgba(229, 152, 56, 0.22); border-color: var(--amber); color: #fff7e6;
+    }
+
+    .main-grid {
+      display: grid; grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px; align-items: start;
+    }
+    @media (max-width: 920px) { .main-grid { grid-template-columns: 1fr; } }
 
     .panel {
       background: var(--surface); backdrop-filter: blur(18px);
       border: 1px solid var(--border); border-radius: 20px;
-      padding: 22px; box-shadow: 0 24px 55px rgba(15, 10, 5, 0.36);
-      max-width: 740px; width: 100%;
+      padding: 20px; box-shadow: 0 24px 55px rgba(15, 10, 5, 0.36);
     }
-
-    .section-label {
+    .label {
       font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
-      text-transform: uppercase; color: var(--amber); margin-bottom: 8px;
+      text-transform: uppercase; color: var(--amber); margin-bottom: 6px;
     }
+    .panel h2 { margin: 0 0 8px; font-size: 19px; color: #fff; }
+    .panel p.sub { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: #d6d3d1; }
 
-    .items-row {
+    /* Handoff & Craft Chips */
+    .chip-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
     }
-    @media (max-width: 540px) { .items-row { grid-template-columns: 1fr; } }
-
-    .item-chip {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+    @media (max-width: 540px) { .chip-grid { grid-template-columns: 1fr; } }
+    .chip {
+      background: var(--surface-soft); border: 1px solid rgba(255,255,255,0.12);
       color: var(--text); padding: 10px 12px; border-radius: 12px;
       text-align: left; cursor: pointer; transition: all 0.2s ease;
     }
-    .item-chip:hover, .item-chip.active {
+    .chip:hover, .chip.active {
       background: rgba(229, 152, 56, 0.2); border-color: var(--amber);
     }
-    .item-chip strong { display: block; font-size: 13px; color: var(--sand); }
-    .item-chip span { font-size: 11px; color: var(--muted); }
+    .chip strong { display: block; font-size: 13px; color: var(--sand); }
+    .chip span { font-size: 11px; color: var(--muted); }
 
-    .query-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .query-bar input {
-      flex: 1; min-width: 210px;
-      background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #fff; border-radius: 12px; padding: 11px 14px; font-size: 13.5px;
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    input[type="text"], input[type="password"] {
+      flex: 1; min-width: 190px;
+      background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.16);
+      color: #fff; border-radius: 12px; padding: 10px 13px; font-size: 13px;
       outline: none;
     }
-    .query-bar input:focus { border-color: var(--amber); }
+    input:focus { border-color: var(--amber); }
 
-    .run-btn {
+    .btn-amber {
       background: var(--amber); color: #19120b; border: none;
-      border-radius: 12px; padding: 11px 18px; font-size: 13.5px; font-weight: 700;
-      cursor: pointer; transition: transform 0.12s ease, opacity 0.2s ease;
+      border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: 700;
+      cursor: pointer;
     }
-    .run-btn:hover:not(:disabled) { transform: translateY(-1px); }
-    .run-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-leaf {
+      background: var(--leaf); color: #061b0e; border: none;
+      border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-amber:disabled, .btn-leaf:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .result-card {
-      background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 14px; padding: 16px;
+    .box {
+      background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 15px;
     }
-    .result-header {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    .box-title { font-size: 15px; font-weight: 700; color: var(--sand); margin: 0 0 8px; }
+    .field { margin-bottom: 10px; font-size: 13px; line-height: 1.52; color: #ece8e1; }
+    .field:last-child { margin-bottom: 0; }
+    .field b {
+      display: block; font-size: 10px; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--amber); margin-bottom: 2px;
     }
-    .result-title { font-size: 16px; font-weight: 700; color: var(--sand); margin: 0; }
-    .art-pill {
-      font-size: 11px; font-weight: 600; color: #fde68a;
-      background: rgba(229, 152, 56, 0.16); border: 1px solid rgba(229, 152, 56, 0.35);
-      padding: 4px 10px; border-radius: 999px;
-    }
+    ol.steps { margin: 4px 0 0; padding-left: 18px; }
+    ol.steps li { margin-bottom: 4px; }
 
-    .point { margin-bottom: 12px; font-size: 13.5px; line-height: 1.55; color: #ece8e1; }
-    .point:last-child { margin-bottom: 0; }
-    .point b {
-      display: block; font-size: 10.5px; letter-spacing: 0.09em;
-      text-transform: uppercase; color: var(--amber); margin-bottom: 3px;
+    /* Growing Tree Impact Tracker */
+    .tree-visual {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
+    .tree-icon { font-size: 44px; line-height: 1; transition: transform 0.35s ease; }
+    .bar-wrap {
+      width: 100%; height: 9px; background: rgba(255,255,255,0.1);
+      border-radius: 999px; overflow: hidden; margin: 8px 0 5px;
+    }
+    .bar-fill {
+      height: 100%; width: 15%; background: linear-gradient(90deg, #e59838, #38b764);
+      transition: width 0.4s ease;
+    }
+    .impact-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
+    }
+    .stat {
+      background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .stat strong { display: block; font-size: 16px; color: var(--sand); }
+    .stat span { font-size: 11px; color: var(--muted); }
 
-    .tutorial-steps {
-      margin: 4px 0 0; padding-left: 18px;
+    .hidden-view { display: none; }
+    .kid-badge {
+      display: inline-block; background: rgba(56, 183, 100, 0.18); color: #86efac;
+      border: 1px solid rgba(56, 183, 100, 0.35); padding: 4px 10px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 600; margin-bottom: 10px;
     }
-    .tutorial-steps li { margin-bottom: 5px; }
-    .tutorial-steps li:last-child { margin-bottom: 0; }
   </style>
 </head>
 <body>
-  <!-- SANDSTORM TRANSITION / LOADING SCREEN -->
   <div id="sandstorm">
     <div class="storm-streaks" id="stormStreaks"></div>
     <div class="storm-content">
       <div class="storm-title" id="stormTitle">SAHRASEED</div>
-      <div class="storm-sub" id="stormSub">Sweeping Tal Moreeb dunes • Liwa, Al Dhafra</div>
+      <div class="storm-sub" id="stormSub">Liwa Plastic Handoff & Craft Studio</div>
     </div>
   </div>
 
-  <!-- 3D TAL MOREEB DUNE CANVAS -->
   <canvas id="dune-canvas"></canvas>
 
   <div class="shell">
     <div class="topbar">
       <h1>SahraSeed</h1>
-      <div class="loc">Tal Moreeb • Liwa Festival Craft & Recycling</div>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="tabVisitor" onclick="switchMode('visitor')">Visitor & Local Handoff</button>
+        <button class="mode-btn" id="tabKids" onclick="switchMode('kids')">Local Kids Craft Login</button>
+      </div>
     </div>
 
-    <div class="panel">
-      <div class="section-label">Liwa Festival Decor & Art Tutorial</div>
+    <div class="main-grid">
+      <!-- LEFT COLUMN: VISITOR HANDOFF MODE OR LOCAL KIDS CRAFT PORTAL -->
+      <div>
+        <!-- VIEW 1: VISITOR PLASTIC HANDOFF -> LOCAL ART & FREE KEEPSAKE -->
+        <div class="panel" id="visitorView">
+          <div class="label">Liwa Plastic-to-Craft Exchange</div>
+          <h2>Collect Plastic, Hand to Locals, Take Home Free Art</h2>
+          <p class="sub">
+            Visitors collect plastic waste around Liwa and hand it to local residents and youth—who turn it into a free keepsake or home decor piece for the visitor to take home as a lasting memory.
+          </p>
 
-      <div class="items-row">
-        <button class="item-chip active" id="chip-0" onclick="pickPreset(0)">
-          <strong>PET Water Bottle</strong>
-          <span>Dune Lantern & Desert Vase</span>
-        </button>
-        <button class="item-chip" id="chip-1" onclick="pickPreset(1)">
-          <strong>LDPE Plastic Bag</strong>
-          <span>Woven Sadu-Style Wall Art</span>
-        </button>
-        <button class="item-chip" id="chip-2" onclick="pickPreset(2)">
-          <strong>PP Food Container</strong>
-          <span>Sand-Textured Majlis Tray</span>
-        </button>
-        <button class="item-chip" id="chip-3" onclick="pickPreset(3)">
-          <strong>HDPE Jug</strong>
-          <span>Sculpted Dune Planter & Lamp</span>
-        </button>
+          <div class="chip-grid">
+            <button class="chip active" id="vchip-0" onclick="selectHandoff(0)">
+              <strong>PET Water Bottles (x4)</strong>
+              <span>Free Keepsake: Sand-Glow Lantern</span>
+            </button>
+            <button class="chip" id="vchip-1" onclick="selectHandoff(1)">
+              <strong>LDPE Plastic Bags (x6)</strong>
+              <span>Free Keepsake: Woven Desert Mat</span>
+            </button>
+            <button class="chip" id="vchip-2" onclick="selectHandoff(2)">
+              <strong>PP Food Containers (x3)</strong>
+              <span>Free Keepsake: Majlis Trinket Tray</span>
+            </button>
+            <button class="chip" id="vchip-3" onclick="selectHandoff(3)">
+              <strong>HDPE Jugs (x2)</strong>
+              <span>Free Keepsake: Dune Planter Pot</span>
+            </button>
+          </div>
+
+          <div class="row">
+            <input type="text" id="customHandoffInput" placeholder="Or type collected items (e.g., 5 plastic cups & 2 bags)..." />
+            <button class="btn-leaf" id="handoffBtn" onclick="recordHandoff()">Log Local Handoff & Craft</button>
+          </div>
+
+          <div class="box">
+            <div class="box-title" id="vTitle">Sand-Glow Lantern (from 4x PET Water Bottles)</div>
+            <div class="field">
+              <b>How Locals Turn It Into a Free Keepsake</b>
+              <ol class="steps" id="vSteps">
+                <li>Local Liwa youth clean and trim the lower bottle section into a smooth cylinder.</li>
+                <li>Fine sifted desert sand and warm-toned accents are layered along the outer wall.</li>
+                <li>Handed over free to the visitor with a warm LED light as a memorable Liwa keepsake instead of leaving trash behind.</li>
+              </ol>
+            </div>
+            <div class="field">
+              <b>Environmental & Health Impact</b>
+              <span id="vImpact">Keeps ~450-year PET fragments out of Liwa soil and away from grazing camels and desert wildlife.</span>
+            </div>
+            <div class="field">
+              <b>Remaining Plastic & UAE Recycling</b>
+              <span id="vRecycle">Any excess clean plastic is sorted, flattened, and routed to UAE recycling or farm utility reuse.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: LOCAL KIDS LOGIN & ARTS AND CRAFTS LEARNING -->
+        <div class="panel hidden-view" id="kidsView">
+          <div class="label">Young Liwa Locals • Craft & Art Portal</div>
+          <h2>Local Kids Login & Arts and Crafts</h2>
+          <p class="sub">
+            Young local kids in Liwa can log in to learn step-by-step arts and crafts using clean collected plastics and desert materials.
+          </p>
+
+          <div id="kidsLoginBox" class="box" style="margin-bottom:14px;">
+            <div class="box-title">Kid / Young Local Sign In</div>
+            <div class="row" style="margin-bottom:8px;">
+              <input type="text" id="kidNameInput" placeholder="Enter your name or nickname (e.g., Rashid, Mariam)" />
+              <input type="text" id="kidAreaInput" placeholder="Liwa area (e.g., Liwa Village, Tal Moreeb)" />
+            </div>
+            <button class="btn-amber" onclick="loginKid()">Log In to Craft Studio</button>
+          </div>
+
+          <div id="kidsStudioBox" class="hidden-view">
+            <div class="kid-badge" id="kidWelcomeBadge">Logged in as Liwa Junior Maker</div>
+
+            <div class="chip-grid">
+              <button class="chip active" id="kchip-0" onclick="selectKidCraft(0)">
+                <strong>Dune Mosaic Frame</strong>
+                <span>Bottle base + sand & shells</span>
+              </button>
+              <button class="chip" id="kchip-1" onclick="selectKidCraft(1)">
+                <strong>Braided Cord Bracelet</strong>
+                <span>Stripped plastic cord braid</span>
+              </button>
+              <button class="chip" id="kchip-2" onclick="selectKidCraft(2)">
+                <strong>Desert Camel Bookmark</strong>
+                <span>Cutout plastic + painted art</span>
+              </button>
+              <button class="chip" id="kchip-3" onclick="selectKidCraft(3)">
+                <strong>Mini Oasis Pen Cup</strong>
+                <span>Decorated container cup</span>
+              </button>
+            </div>
+
+            <div class="row">
+              <input type="text" id="kidCustomCraft" placeholder="Ask for a kids craft idea (e.g., paper plate & bottle craft)..." />
+              <button class="btn-leaf" id="kidAskBtn" onclick="generateKidCraft()">Show Craft Steps</button>
+            </div>
+
+            <div class="box">
+              <div class="box-title" id="kCraftTitle">Dune Mosaic Frame</div>
+              <div class="field">
+                <b>Materials Needed</b>
+                <span id="kMaterials">Clean plastic bottle rim/base, craft glue, fine desert sand, colored markers or paint.</span>
+              </div>
+              <div class="field">
+                <b>Step-by-Step Craft Tutorial</b>
+                <ol class="steps" id="kSteps">
+                  <li>Wipe the clean plastic piece dry with a cloth.</li>
+                  <li>Draw simple desert waves or stars with a marker.</li>
+                  <li>Brush craft glue lightly and sprinkle sand on selected spots to make a textured picture.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="query-bar">
-        <input type="text" id="customInput" placeholder="Type any waste item to get a Liwa Festival decor/art tutorial..." />
-        <button class="run-btn" id="runBtn" onclick="runGuide()">Build Tutorial</button>
-      </div>
+      <!-- RIGHT COLUMN: GROWING TREE ENVIRONMENTAL IMPACT TRACKER -->
+      <div class="panel">
+        <div class="label">Environmental Impact • Living Tree Tracker</div>
+        <h2>How We Are Impacting Liwa</h2>
+        <p class="sub">
+          Every plastic handoff from visitors to locals and every craft session makes the tree grow—showing how cleanup protects Liwa's soil, camels, and dunes.
+        </p>
 
-      <div class="result-card">
-        <div class="result-header">
-          <div class="result-title" id="resTitle">PET Water Bottle</div>
-          <div class="art-pill" id="resProduct">Liwa Festival Piece: Warm-Glow Dune Lantern</div>
+        <div class="tree-visual">
+          <div class="tree-icon" id="treeIcon">🌱</div>
+          <div style="flex:1;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <strong id="treeStageName" style="font-size:15px; color:var(--sand);">Stage 1: Desert Seedling</strong>
+              <span id="treeGrowthPct" style="font-size:12px; color:#86efac; font-weight:700;">15% Growth</span>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill" id="treeBar"></div></div>
+            <div id="treeImpactNote" style="font-size:12px; color:#d6d3d1; line-height:1.4;">
+              Early handoffs starting. Each logged handoff grows the tree and reduces plastic litter in Liwa.
+            </div>
+          </div>
         </div>
 
-        <div class="point">
-          <b>Home Decor & Liwa Festival Art Tutorial</b>
-          <ol class="tutorial-steps" id="resTutorial">
-            <li>Wash and dry a clear PET bottle cleanly, then cut the lower half to form a smooth cylinder.</li>
-            <li>Coat the exterior lightly with non-toxic craft glue and press fine sifted Liwa sand onto the surface to mimic dune ripples.</li>
-            <li>Wrap natural twine or geometric desert motifs around the rim and place a warm LED tea light inside for a majlis or festival display piece.</li>
-          </ol>
-        </div>
-
-        <div class="point">
-          <b>How to Recycle in UAE</b>
-          <span id="resRecycle">Empty all liquid, crush flat to reduce transport volume, keep the cap on so it stays with the bottle in sorting, and place in a dry plastics bin.</span>
-        </div>
-
-        <div class="point">
-          <b>Desert, Soil & Health Impact</b>
-          <span id="resImpact">Takes roughly 450 years to break down in desert heat, fragmenting into microplastics that contaminate soil and harm grazing camels and wildlife.</span>
-        </div>
-
-        <div class="point">
-          <b>After Recycling</b>
-          <span id="resAfter">Processed into recycled polyester fiber, outdoor utility products, and durable nursery planters.</span>
+        <div class="impact-stats">
+          <div class="stat">
+            <strong id="statItems">4</strong>
+            <span>Plastics Handed Over</span>
+          </div>
+          <div class="stat">
+            <strong id="statKeepsakes">1</strong>
+            <span>Free Keepsakes Shared</span>
+          </div>
+          <div class="stat">
+            <strong id="statMicro">18 g</strong>
+            <span>Microplastic Risk Kept Out</span>
+          </div>
+          <div class="stat">
+            <strong id="statKids">0</strong>
+            <span>Kids Craft Sessions</span>
+          </div>
         </div>
       </div>
     </div>
@@ -241,141 +373,250 @@
     const GROQ_API_KEY = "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";
     const GROQ_MODEL = "llama-3.3-70b-versatile";
 
-    const streaksContainer = document.getElementById("stormStreaks");
+    // Sandstorm streaks
+    const streaksEl = document.getElementById("stormStreaks");
     for (let i = 0; i < 24; i++) {
       const s = document.createElement("div");
       s.className = "streak";
       s.style.top = `${Math.random() * 100}%`;
       s.style.animationDelay = `${(Math.random() * 1.1).toFixed(2)}s`;
       s.style.animationDuration = `${(0.75 + Math.random() * 0.7).toFixed(2)}s`;
-      streaksContainer.appendChild(s);
+      streaksEl.appendChild(s);
     }
 
-    function showSandstorm(titleText = "SAHRASEED", subText = "Preparing Liwa Festival craft & recycling guide...") {
-      document.getElementById("stormTitle").innerText = titleText;
-      document.getElementById("stormSub").innerText = subText;
-      const el = document.getElementById("sandstorm");
-      el.classList.remove("fade-out");
-      return new Promise((resolve) => setTimeout(resolve, 650));
+    function runSandstorm(title, sub) {
+      document.getElementById("stormTitle").innerText = title;
+      document.getElementById("stormSub").innerText = sub;
+      const storm = document.getElementById("sandstorm");
+      storm.classList.remove("fade-out");
+      return new Promise((res) => setTimeout(() => {
+        storm.classList.add("fade-out");
+        res();
+      }, 600));
     }
 
-    function hideSandstorm() {
-      document.getElementById("sandstorm").classList.add("fade-out");
+    // Tree & Environmental Impact State
+    let totalItems = 4;
+    let totalKeepsakes = 1;
+    let microplasticGrams = 18;
+    let kidSessions = 0;
+    let growthScore = 15;
+
+    function updateTreeImpact(addGrowth, note) {
+      growthScore = Math.min(100, growthScore + addGrowth);
+      document.getElementById("treeGrowthPct").innerText = `${growthScore}% Growth`;
+      document.getElementById("treeBar").style.width = `${growthScore}%`;
+
+      const iconEl = document.getElementById("treeIcon");
+      const stageEl = document.getElementById("treeStageName");
+
+      if (growthScore >= 75) {
+        iconEl.innerText = "🌳";
+        iconEl.style.transform = "scale(1.18)";
+        stageEl.innerText = "Stage 3: Shaded Ghaf Tree";
+      } else if (growthScore >= 40) {
+        iconEl.innerText = "🌿";
+        iconEl.style.transform = "scale(1.08)";
+        stageEl.innerText = "Stage 2: Growing Sapling";
+      } else {
+        iconEl.innerText = "🌱";
+        iconEl.style.transform = "scale(1.0)";
+        stageEl.innerText = "Stage 1: Desert Seedling";
+      }
+
+      if (note) document.getElementById("treeImpactNote").innerText = note;
+      document.getElementById("statItems").innerText = totalItems;
+      document.getElementById("statKeepsakes").innerText = totalKeepsakes;
+      document.getElementById("statMicro").innerText = `${microplasticGrams} g`;
+      document.getElementById("statKids").innerText = kidSessions;
     }
 
-    const PRESETS = [
+    // Mode Switching (Visitor Handoff vs Kids Login)
+    function switchMode(mode) {
+      document.getElementById("tabVisitor").classList.toggle("active", mode === "visitor");
+      document.getElementById("tabKids").classList.toggle("active", mode === "kids");
+      document.getElementById("visitorView").classList.toggle("hidden-view", mode !== "visitor");
+      document.getElementById("kidsView").classList.toggle("hidden-view", mode !== "kids");
+    }
+
+    // Visitor Handoff Presets
+    const HANDOFFS = [
       {
-        title: "PET Water Bottle",
-        product: "Liwa Festival Piece: Warm-Glow Dune Lantern",
-        tutorial: [
-          "Wash and dry a clear PET bottle cleanly, then cut the lower half to form a smooth cylinder.",
-          "Coat the exterior lightly with non-toxic craft glue and press fine sifted Liwa sand onto the surface to mimic dune ripples.",
-          "Wrap natural twine or geometric desert motifs around the rim and place a warm LED tea light inside for a majlis or festival display piece."
+        title: "Sand-Glow Lantern (from 4x PET Water Bottles)",
+        count: 4,
+        steps: [
+          "Local Liwa youth clean and trim the lower bottle section into a smooth cylinder.",
+          "Fine sifted desert sand and warm-toned accents are layered along the outer wall.",
+          "Handed over free to the visitor with a warm LED light as a memorable Liwa keepsake instead of leaving trash behind."
         ],
-        recycle: "Empty all liquid, crush flat to reduce transport volume, keep the cap on so it stays with the bottle in sorting, and place in a dry plastics bin.",
-        impact: "Takes roughly 450 years to break down in desert heat, fragmenting into microplastics that contaminate soil and harm grazing camels and wildlife.",
-        after: "Processed into recycled polyester fiber, outdoor utility products, and durable nursery planters."
+        impact: "Keeps ~450-year PET fragments out of Liwa soil and away from grazing camels and desert wildlife.",
+        recycle: "Any excess clean plastic is sorted, flattened, and routed to UAE recycling or farm utility reuse."
       },
       {
-        title: "LDPE Plastic Bag",
-        product: "Liwa Festival Piece: Woven Desert Tapestry Art",
-        tutorial: [
-          "Flatten clean LDPE bags, cut them into 2 cm strips, and join strips neatly to make long craft yarn strands.",
-          "Braid or weave the strands across a wooden frame using simple over-under patterns inspired by desert horizon lines.",
-          "Mount the finished woven panel on a wooden dowel to sell as a lightweight home wall hanging or festival art piece."
+        title: "Woven Desert Mat (from 6x LDPE Plastic Bags)",
+        count: 6,
+        steps: [
+          "Collected bags are cleaned, dried, and cut into flexible strips by local craft helpers.",
+          "Strips are braided and woven into a sturdy small mat or desk/table pad.",
+          "Given free to the visitor who collected the bags so they leave Liwa with a handmade item and zero litter left behind."
         ],
-        recycle: "Shake out sand and debris, keep dry, and bundle bags together inside one outer bag so wind does not scatter them.",
-        impact: "Takes 20 to 1,000 years to degrade; lightweight bags drift across dunes and pose a severe ingestion hazard to camels and desert animals.",
-        after: "Recycled into composite outdoor lumber, benches, and heavy-duty utility sheets."
+        impact: "Prevents wind-blown plastic film from drifting across dunes where camels and wildlife can swallow it.",
+        recycle: "Sorted LDPE scraps are bundled cleanly for recycling into composite outdoor materials."
       },
       {
-        title: "PP Food Container",
-        product: "Liwa Festival Piece: Sand-Textured Majlis Bowl / Tray",
-        tutorial: [
-          "Degrease and thoroughly wash the PP container so no oil residue remains on the surface.",
-          "Apply a textured sand-and-acrylic paste coat around the outside wall for a tactile desert stone finish.",
-          "Finish the rim with a warm earth pigment band so it works as a decorative catchall tray for keys, dates, or incense cones."
+        title: "Majlis Trinket Tray (from 3x PP Food Containers)",
+        count: 3,
+        steps: [
+          "Containers are degreased and cleaned thoroughly.",
+          "Textured with desert sand and earth-tone paint into a small decorative tray for keys, dates, or pins.",
+          "Handed free to the visitor at the local station as a personal keepsake from Liwa."
         ],
-        recycle: "Wipe or rinse out leftover food and grease so contamination does not ruin a recycling batch, then place in plastics recycling.",
-        impact: "Takes 20 to 30+ years under high desert sun while shedding chemical additives and microplastics into surrounding sand.",
-        after: "Re-manufactured into reusable crates, storage containers, and industrial components."
+        impact: "Reduces long-lasting polypropylene waste from fragmenting and polluting oasis sand and soil.",
+        recycle: "Clean PP pieces not used in crafts go to plastic recycling or local storage reuse."
       },
       {
-        title: "HDPE Jug",
-        product: "Liwa Festival Piece: Sculpted Dune Vessel & Planter",
-        tutorial: [
-          "Clean the HDPE jug completely and mark a sweeping wave-like cut line around the upper body.",
-          "Sand rough edges smooth and finish the outside with matte desert-tone paint or pressed sand texture.",
-          "Add a drainage layer at the bottom for a small succulent/desert plant or display it empty as a sculptural home vessel."
+        title: "Dune Planter Pot (from 2x HDPE Jugs)",
+        count: 2,
+        steps: [
+          "Heavy-duty jugs are washed and trimmed into a clean planter shape.",
+          "Finished with sand texture and natural cord trim by local artisans.",
+          "Given free to the visitor to take home as a plant pot or desk organizer."
         ],
-        recycle: "Rinse out remaining liquid so it stays clean, flatten slightly, and drop into a rigid plastics recycling bin.",
-        impact: "Persists for decades in arid conditions, breaking down into microplastic fragments that accumulate in soil.",
-        after: "Recycled into irrigation pipes, outdoor furniture, and durable bins."
+        impact: "Protects desert soil and grazing land from persistent plastic fragments.",
+        recycle: "Remaining clean HDPE is directed to rigid plastic recycling streams."
       }
     ];
 
-    let activePreset = 0;
-
-    function applyResult(data) {
-      document.getElementById("resTitle").innerText = data.title;
-      document.getElementById("resProduct").innerText = data.product || "Liwa Festival Decor & Art Piece";
-      const listEl = document.getElementById("resTutorial");
-      const steps = Array.isArray(data.tutorial) && data.tutorial.length > 0
-        ? data.tutorial
-        : [String(data.tutorial || "Clean the material, shape it safely for desert decor, and finish with natural textures.")];
-      listEl.innerHTML = steps.map((s) => `<li>${s}</li>`).join("");
-      document.getElementById("resRecycle").innerText = data.recycle;
-      document.getElementById("resImpact").innerText = data.impact;
-      document.getElementById("resAfter").innerText = data.after;
-    }
-
-    async function pickPreset(idx) {
-      activePreset = idx;
-      document.getElementById("customInput").value = "";
+    function selectHandoff(idx) {
       for (let i = 0; i < 4; i++) {
-        document.getElementById("chip-" + i).classList.toggle("active", i === idx);
+        document.getElementById("vchip-" + i).classList.toggle("active", i === idx);
       }
-      await showSandstorm("SANDSTORM SHIFT", `Loading ${PRESETS[idx].title} festival tutorial...`);
-      applyResult(PRESETS[idx]);
-      hideSandstorm();
+      const h = HANDOFFS[idx];
+      document.getElementById("vTitle").innerText = h.title;
+      document.getElementById("vSteps").innerHTML = h.steps.map((s) => `<li>${s}</li>`).join("");
+      document.getElementById("vImpact").innerText = h.impact;
+      document.getElementById("vRecycle").innerText = h.recycle;
     }
 
-    function localFallback(item) {
-      return {
-        title: item,
-        product: `Liwa Festival Piece: Handcrafted ${item} Decor`,
-        tutorial: [
-          `Clean and dry the ${item} thoroughly so it is safe and clean to craft with.`,
-          `Shape or layer the material carefully using cold/safe craft techniques (no open melting of toxic fumes) and add desert sand or natural cord accents.`,
-          `Display as a home decor piece or sellable desert art item at Liwa Festival.`
-        ],
-        recycle: `Remove food or liquid residue, keep it clean and dry, and place it in a recyclable plastics bin.`,
-        impact: `Plastics break down slowly in desert heat, creating microplastics that harm soil, wildlife, and human health.`,
-        after: `Recycled into secondary plastic products, composite materials, or utility items.`
-      };
-    }
-
-    async function runGuide() {
-      const custom = document.getElementById("customInput").value.trim();
-      const query = custom || PRESETS[activePreset].title;
-      const btn = document.getElementById("runBtn");
-
+    async function recordHandoff() {
+      const custom = document.getElementById("customHandoffInput").value.trim();
+      const btn = document.getElementById("handoffBtn");
       btn.disabled = true;
-      await showSandstorm("SANDSTORM SCAN", `Crafting Liwa Festival tutorial for "${query}"...`);
+      await runSandstorm("SANDSTORM HANDOFF", "Logging visitor-to-local craft exchange...");
 
+      totalItems += 3;
+      totalKeepsakes += 1;
+      microplasticGrams += 14;
+
+      if (custom) {
+        try {
+          const prompt = `A visitor in Liwa handed over "${custom}" to local Liwa residents/youth to make a FREE arts & crafts keepsake to take home.
+Return ONLY valid JSON with keys: "title", "steps" (array of 3 short steps), "impact", "recycle".`;
+          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${GROQ_API_KEY}`
+            },
+            body: JSON.stringify({
+              model: GROQ_MODEL,
+              temperature: 0.35,
+              response_format: { type: "json_object" },
+              messages: [
+                { role: "system", content: "Respond only with valid JSON." },
+                { role: "user", content: prompt }
+              ]
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const parsed = JSON.parse(data.choices[0].message.content);
+            document.getElementById("vTitle").innerText = parsed.title || `Free Keepsake (from ${custom})`;
+            document.getElementById("vSteps").innerHTML = (parsed.steps || [
+              "Locals clean and prep the collected items.",
+              "Crafted into a decorative keepsake with desert-inspired details.",
+              "Given free to the visitor to take home."
+            ]).map((s) => `<li>${s}</li>`).join("");
+            document.getElementById("vImpact").innerText = parsed.impact || "Reduces plastic pollution harming Liwa soil and camels.";
+            document.getElementById("vRecycle").innerText = parsed.recycle || "Unused clean material goes to UAE recycling.";
+          }
+        } catch (e) {}
+      }
+
+      updateTreeImpact(15, "A visitor handed collected plastic to locals and received a free keepsake—growing the tree and protecting Liwa's land.");
+      btn.disabled = false;
+    }
+
+    // Kids Craft Login & Tutorials
+    function loginKid() {
+      const name = document.getElementById("kidNameInput").value.trim() || "Liwa Junior Maker";
+      const area = document.getElementById("kidAreaInput").value.trim() || "Liwa";
+      document.getElementById("kidWelcomeBadge").innerText = `Welcome, ${name} • ${area}`;
+      document.getElementById("kidsLoginBox").classList.add("hidden-view");
+      document.getElementById("kidsStudioBox").classList.remove("hidden-view");
+    }
+
+    const KID_CRAFTS = [
+      {
+        title: "Dune Mosaic Frame",
+        materials: "Clean plastic bottle base/rim, craft glue, fine desert sand, colored markers or paint.",
+        steps: [
+          "Wipe the clean plastic piece dry with a cloth.",
+          "Draw simple desert waves or stars with a marker.",
+          "Brush craft glue lightly and sprinkle sand on selected spots to make a textured picture."
+        ]
+      },
+      {
+        title: "Braided Cord Bracelet",
+        materials: "Clean plastic strips/cord, scissors (with adult help), tape to hold one end.",
+        steps: [
+          "Tape three clean plastic strips together at the top.",
+          "Cross the right strip over the middle, then the left strip over the new middle.",
+          "Keep braiding evenly and tie a neat knot at the end."
+        ]
+      },
+      {
+        title: "Desert Camel Bookmark",
+        materials: "Sturdy clean plastic sheet, pencil, blunt scissors, markers or stickers.",
+        steps: [
+          "Draw a simple bookmark strip with a camel or dune shape on the plastic.",
+          "Carefully cut along the outline with safe scissors.",
+          "Color and decorate it to use in school books or notebooks."
+        ]
+      },
+      {
+        title: "Mini Oasis Pen Cup",
+        materials: "Clean plastic cup/container, colored paper or paint, glue stick.",
+        steps: [
+          "Make sure the cup is clean and dry inside and out.",
+          "Wrap or paint the outside with desert colors and palm patterns.",
+          "Use it on your desk for pencils, pens, and rulers."
+        ]
+      }
+    ];
+
+    function selectKidCraft(idx) {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById("kchip-" + i).classList.toggle("active", i === idx);
+      }
+      const c = KID_CRAFTS[idx];
+      document.getElementById("kCraftTitle").innerText = c.title;
+      document.getElementById("kMaterials").innerText = c.materials;
+      document.getElementById("kSteps").innerHTML = c.steps.map((s) => `<li>${s}</li>`).join("");
+      kidSessions += 1;
+      updateTreeImpact(10, `Local kids craft session completed (${c.title})—building skills and care for Liwa.`);
+    }
+
+    async function generateKidCraft() {
+      const idea = document.getElementById("kidCustomCraft").value.trim() || KID_CRAFTS[0].title;
+      const btn = document.getElementById("kidAskBtn");
+      btn.disabled = true;
+      await runSandstorm("SANDSTORM CRAFT", `Building kid-friendly craft steps for "${idea}"...`);
+
+      kidSessions += 1;
       try {
-        const prompt = `Item: "${query}". Context: Liwa Festival (Al Dhafra, UAE), turning waste into home decor or art pieces people can make and sell at Liwa Festival, plus UAE recycling and desert impact.
-Return ONLY valid JSON with these exact keys:
-{
-  "title": "Clean name of the item",
-  "product": "Liwa Festival Piece: <short name of home decor or art item>",
-  "tutorial": ["Step 1...", "Step 2...", "Step 3..."],
-  "recycle": "How to clean/prepare it for UAE recycling",
-  "impact": "Degradation time and harm to desert soil, animals/camels, and health",
-  "after": "What it becomes after recycling"
-}
-Keep craft steps safe and practical (avoid dangerous open-flame melting instructions).`;
-
+        const prompt = `Create a simple, safe arts & crafts tutorial for young kids in Liwa, UAE using: "${idea}".
+Return ONLY valid JSON with keys: "title", "materials", "steps" (array of 3 easy kid-friendly steps, no sharp/dangerous tools or open flames).`;
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: {
@@ -384,7 +625,7 @@ Keep craft steps safe and practical (avoid dangerous open-flame melting instruct
           },
           body: JSON.stringify({
             model: GROQ_MODEL,
-            temperature: 0.35,
+            temperature: 0.4,
             response_format: { type: "json_object" },
             messages: [
               { role: "system", content: "Respond only with valid JSON." },
@@ -392,17 +633,21 @@ Keep craft steps safe and practical (avoid dangerous open-flame melting instruct
             ]
           })
         });
+        if (res.ok) {
+          const data = await res.json();
+          const parsed = JSON.parse(data.choices[0].message.content);
+          document.getElementById("kCraftTitle").innerText = parsed.title || idea;
+          document.getElementById("kMaterials").innerText = parsed.materials || "Clean recycled materials, glue, and markers.";
+          document.getElementById("kSteps").innerHTML = (parsed.steps || [
+            "Clean and dry your craft materials.",
+            "Shape and glue your design carefully.",
+            "Let it dry and show your craft!"
+          ]).map((s) => `<li>${s}</li>`).join("");
+        }
+      } catch (e) {}
 
-        if (!res.ok) throw new Error("API status " + res.status);
-        const json = await res.json();
-        const parsed = JSON.parse(json.choices[0].message.content);
-        applyResult(parsed);
-      } catch (e) {
-        applyResult(custom ? localFallback(custom) : PRESETS[activePreset]);
-      } finally {
-        hideSandstorm();
-        btn.disabled = false;
-      }
+      updateTreeImpact(10, `Kid craft tutorial completed for "${idea}"—tree grows stronger.`);
+      btn.disabled = false;
     }
 
     // --- 3D TAL MOREEB DUNES + DRIFTING SAND ---
@@ -417,14 +662,10 @@ Keep craft steps safe and practical (avoid dangerous open-flame melting instruct
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
 
-    const hemi = new THREE.HemisphereLight(0xfff5e0, 0x8b5422, 0.9);
-    scene.add(hemi);
-
+    scene.add(new THREE.HemisphereLight(0xfff5e0, 0x8b5422, 0.9));
     const sunLight = new THREE.DirectionalLight(0xffebc4, 1.55);
     sunLight.position.set(45, 50, 20);
-    sunLight.castShadow = true;
     scene.add(sunLight);
 
     function moreebHeight(x, z) {
@@ -438,20 +679,15 @@ Keep craft steps safe and practical (avoid dangerous open-flame melting instruct
     duneGeo.rotateX(-Math.PI / 2);
     const dPos = duneGeo.attributes.position;
     for (let i = 0; i < dPos.count; i++) {
-      const x = dPos.getX(i);
-      const z = dPos.getZ(i);
+      const x = dPos.getX(i), z = dPos.getZ(i);
       dPos.setY(i, moreebHeight(x, z));
     }
     duneGeo.computeVertexNormals();
-
-    const duneMat = new THREE.MeshStandardMaterial({
-      color: 0xc98643,
-      roughness: 0.9,
-      metalness: 0.03
-    });
-    const duneMesh = new THREE.Mesh(duneGeo, duneMat);
-    duneMesh.receiveShadow = true;
-    scene.add(duneMesh);
+    const dunes = new THREE.Mesh(
+      duneGeo,
+      new THREE.MeshStandardMaterial({ color: 0xc98643, roughness: 0.9, metalness: 0.03 })
+    );
+    scene.add(dunes);
 
     const count = 900;
     const sandGeo = new THREE.BufferGeometry();
@@ -462,21 +698,20 @@ Keep craft steps safe and practical (avoid dangerous open-flame melting instruct
       positions[i + 2] = (Math.random() - 0.5) * 140;
     }
     sandGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const sandMat = new THREE.PointsMaterial({
-      color: 0xfbe8c2, size: 0.22, transparent: true, opacity: 0.65
-    });
-    const sandPoints = new THREE.Points(sandGeo, sandMat);
+    const sandPoints = new THREE.Points(
+      sandGeo,
+      new THREE.PointsMaterial({ color: 0xfbe8c2, size: 0.22, transparent: true, opacity: 0.65 })
+    );
     scene.add(sandPoints);
 
     window.addEventListener("load", () => {
-      setTimeout(hideSandstorm, 750);
+      setTimeout(() => document.getElementById("sandstorm").classList.add("fade-out"), 700);
     });
 
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
-
       camera.position.x = Math.sin(t * 0.09) * 3.5;
       camera.position.y = 7.5 + Math.cos(t * 0.14) * 0.6;
       camera.lookAt(0, 5.5, -18);
