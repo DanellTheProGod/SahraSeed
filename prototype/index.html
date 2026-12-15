@@ -3,278 +3,207 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SahraSeed — Liwa Reuse, Recycling & Seed Prototype</title>
+  <title>SahraSeed — Tal Moreeb Reuse & Recycling Demo</title>
   <style>
     :root {
-      --panel: rgba(18, 16, 13, 0.86);
-      --panel-soft: rgba(255, 255, 255, 0.05);
-      --border: rgba(255, 255, 255, 0.14);
-      --sand: #f6e8cf;
-      --amber: #f59e0b;
-      --green: #22c55e;
-      --text: #f5f5f4;
-      --muted: #a8a29e;
+      --surface: rgba(17, 14, 11, 0.78);
+      --border: rgba(245, 222, 179, 0.18);
+      --sand: #f4e4c1;
+      --amber: #e59838;
+      --text: #f5f3ef;
+      --muted: #b5aba0;
     }
+
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow-x: hidden; background: #c99255;
+      overflow-x: hidden; background: #c88d4b;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       color: var(--text);
     }
-    #bg-canvas { position: fixed; inset: 0; z-index: 0; }
 
-    .layout {
+    #dune-canvas { position: fixed; inset: 0; z-index: 0; }
+
+    /* Sandstorm Loading Overlay */
+    #sandstorm {
+      position: fixed; inset: 0; z-index: 50;
+      background:
+        radial-gradient(circle at 20% 50%, rgba(226, 173, 108, 0.92), transparent 65%),
+        radial-gradient(circle at 80% 35%, rgba(194, 134, 68, 0.94), transparent 70%),
+        linear-gradient(125deg, #b87836 0%, #dca462 48%, #9e6124 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+      opacity: 1; visibility: visible;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #sandstorm.fade-out {
+      opacity: 0; visibility: hidden; pointer-events: none;
+    }
+    .storm-streaks {
+      position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0.45;
+    }
+    .streak {
+      position: absolute; left: -30%; width: 65%; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255, 244, 214, 0.85), transparent);
+      animation: blow 1.15s linear infinite;
+    }
+    @keyframes blow {
+      0% { transform: translateX(0) translateY(0); }
+      100% { transform: translateX(230%) translateY(-18px); }
+    }
+    .storm-content { position: relative; z-index: 2; max-width: 440px; }
+    .storm-title {
+      font-size: 28px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: #fff7e6;
+      text-shadow: 0 2px 18px rgba(60, 30, 5, 0.45);
+      margin: 0 0 8px;
+    }
+    .storm-sub { font-size: 13px; color: #fff3d6; opacity: 0.92; letter-spacing: 0.04em; }
+
+    /* Main Clean Layout */
+    .shell {
       position: relative; z-index: 2;
-      min-height: 100vh; display: flex; flex-direction: column;
-      justify-content: space-between; padding: 18px 22px 26px;
-      max-width: 1240px; margin: 0 auto;
+      min-height: 100vh; max-width: 1120px; margin: 0 auto;
+      padding: 24px 22px 36px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
     }
 
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; flex-wrap: wrap;
+    .topbar {
+      display: flex; justify-content: space-between; align-items: baseline;
+      flex-wrap: wrap; gap: 12px;
     }
-    .brand {
-      background: var(--panel); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 14px; padding: 11px 16px;
+    .topbar h1 {
+      margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em;
+      color: #fff7e6; text-shadow: 0 2px 14px rgba(45, 22, 4, 0.35);
     }
-    .brand .pill {
-      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
-      text-transform: uppercase; color: #fbbf24; background: rgba(245,158,11,0.16);
-      border: 1px solid rgba(245,158,11,0.35); padding: 2px 8px; border-radius: 999px;
-      margin-bottom: 4px;
-    }
-    .brand h1 { margin: 0; font-size: 20px; color: var(--sand); }
-    .brand small { color: var(--muted); font-size: 12px; }
-
-    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .hud-btn {
-      background: var(--panel); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); color: var(--text);
-      padding: 10px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; transition: border-color 0.2s;
-    }
-    .hud-btn:hover { border-color: var(--amber); }
-
-    .drawer {
-      background: var(--panel); backdrop-filter: blur(18px);
-      border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px 16px; margin-top: 12px; display: none;
-    }
-    .drawer.open { display: block; }
-    .drawer-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    input[type="text"] {
-      flex: 1; min-width: 220px;
-      background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.18);
-      color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 13px;
-      font-family: inherit;
+    .topbar .loc {
+      font-size: 12px; color: #fff3d6; background: rgba(20, 16, 12, 0.55);
+      backdrop-filter: blur(10px); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px;
     }
 
-    .grid {
-      display: grid; grid-template-columns: 1.15fr 0.85fr;
-      gap: 18px; margin-top: 16px; align-items: start;
+    .panel {
+      background: var(--surface); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 22px; box-shadow: 0 24px 55px rgba(15, 10, 5, 0.36);
+      max-width: 660px; width: 100%;
     }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
 
-    .card {
-      background: var(--panel); backdrop-filter: blur(18px);
-      border: 1px solid var(--border); border-radius: 18px;
-      padding: 20px; box-shadow: 0 22px 50px rgba(0,0,0,0.38);
+    .section-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--amber); margin-bottom: 8px;
     }
-    .tag {
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.08em; color: var(--amber);
-    }
-    .card h2 { margin: 4px 0 8px; font-size: 19px; color: #fff; }
-    .card p.desc { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: #d6d3d1; }
 
-    .preset-grid {
+    .items-row {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
     }
-    @media (max-width: 520px) { .preset-grid { grid-template-columns: 1fr; } }
-    .preset-btn {
-      text-align: left; background: var(--panel-soft);
-      border: 1px solid rgba(255,255,255,0.12); color: var(--text);
-      padding: 10px 12px; border-radius: 11px; cursor: pointer; transition: all 0.2s;
-    }
-    .preset-btn:hover, .preset-btn.selected {
-      border-color: var(--amber); background: rgba(245, 158, 11, 0.16);
-    }
-    .preset-btn strong { display: block; font-size: 13px; color: var(--sand); }
-    .preset-btn span { font-size: 11px; color: var(--muted); }
+    @media (max-width: 540px) { .items-row { grid-template-columns: 1fr; } }
 
-    .custom-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .btn-primary {
-      background: var(--amber); color: #14110d; border: none;
-      padding: 11px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
-      cursor: pointer; white-space: nowrap;
+    .item-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text); padding: 10px 12px; border-radius: 12px;
+      text-align: left; cursor: pointer; transition: all 0.2s ease;
     }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-green {
-      background: var(--green); color: #051b0c; border: none;
-      padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
-      cursor: pointer;
+    .item-chip:hover, .item-chip.active {
+      background: rgba(229, 152, 56, 0.2); border-color: var(--amber);
     }
+    .item-chip strong { display: block; font-size: 13px; color: var(--sand); }
+    .item-chip span { font-size: 11px; color: var(--muted); }
 
-    .guide-box {
-      background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 14px; padding: 14px 16px;
+    .query-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .query-bar input {
+      flex: 1; min-width: 210px;
+      background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff; border-radius: 12px; padding: 11px 14px; font-size: 13.5px;
+      outline: none;
     }
-    .guide-header {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; margin-bottom: 10px;
-    }
-    .mode-badge {
-      font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
-      background: rgba(34,197,94,0.16); color: #86efac;
-    }
-    .guide-section { margin-bottom: 10px; font-size: 13px; line-height: 1.52; }
-    .guide-section b {
-      display: block; font-size: 11px; text-transform: uppercase;
-      letter-spacing: 0.06em; color: #fbbf24; margin-bottom: 2px;
-    }
+    .query-bar input:focus { border-color: var(--amber); }
 
-    .seed-status-box {
-      background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+    .run-btn {
+      background: var(--amber); color: #19120b; border: none;
+      border-radius: 12px; padding: 11px 18px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; transition: transform 0.12s ease, opacity 0.2s ease;
     }
-    .progress-track {
-      width: 100%; height: 10px; background: rgba(255,255,255,0.1);
-      border-radius: 999px; overflow: hidden; margin: 10px 0 6px;
-    }
-    .progress-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.4s ease; }
-    .lock-msg { font-size: 12.5px; font-weight: 600; color: #fca5a5; }
-    .lock-msg.unlocked { color: #86efac; }
+    .run-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .run-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .tester-box {
-      border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px; margin-top: 14px;
+    .result-card {
+      background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px; padding: 16px;
     }
-    .tester-log-list {
-      margin-top: 10px; display: flex; flex-direction: column; gap: 8px;
-      max-height: 170px; overflow-y: auto;
+    .result-title { font-size: 15px; font-weight: 700; color: var(--sand); margin: 0 0 12px; }
+    .point { margin-bottom: 11px; font-size: 13.5px; line-height: 1.55; color: #ece8e1; }
+    .point:last-child { margin-bottom: 0; }
+    .point b {
+      display: block; font-size: 10.5px; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--amber); margin-bottom: 2px;
     }
-    .tester-entry {
-      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px; padding: 9px 11px; font-size: 12px; line-height: 1.45;
-    }
-    .tester-entry strong { color: var(--sand); }
   </style>
 </head>
 <body>
-  <canvas id="bg-canvas"></canvas>
+  <!-- SANDSTORM TRANSITION / LOADING SCREEN -->
+  <div id="sandstorm">
+    <div class="storm-streaks" id="stormStreaks"></div>
+    <div class="storm-content">
+      <div class="storm-title" id="stormTitle">SAHRASEED</div>
+      <div class="storm-sub" id="stormSub">Sweeping Tal Moreeb dunes • Liwa, Al Dhafra</div>
+    </div>
+  </div>
 
-  <div class="layout">
-    <div>
-      <header>
-        <div class="brand">
-          <div class="pill">Tatweer Hackathon • Milestone 3 Working Core</div>
-          <h1>SahraSeed — Liwa Reuse & Recycling Guide</h1>
-          <small>Simulated Liwa Field Station (22.9760° N, 53.7860° E • Tal Moreeb)</small>
-        </div>
+  <!-- 3D TAL MOREEB DUNE CANVAS -->
+  <canvas id="dune-canvas"></canvas>
 
-        <div class="header-actions">
-          <button class="hud-btn" onclick="toggleDrawer('judgeGuideDrawer')">🧪 Judge / Tester Guide</button>
-        </div>
-      </header>
-
-      <div class="drawer" id="judgeGuideDrawer">
-        <div class="tag">How Judges & Testers Can Use This Right Away</div>
-        <p style="margin:4px 0 0; font-size:12.5px; color:#d6d3d1; line-height:1.5;">
-          <strong>1.</strong> Click any common Liwa waste item or type any item (e.g., <em>"plastic cup"</em>, <em>"snack wrapper"</em>, <em>"water bottle"</em>) and click <strong>Get Reuse & Recycling Guide</strong>.<br>
-          <strong>2.</strong> Powered live by <strong>Groq AI</strong> (with instant UAE fallback) to show practical reuse ideas, proper UAE recycling prep, and Liwa soil/camel/health impact.<br>
-          <strong>3.</strong> Complete <strong>3 items</strong> to unlock nutrient soil and sprout the Ghaf seed in the 3D desert planter, then log your tester feedback below.
-        </p>
-      </div>
+  <div class="shell">
+    <div class="topbar">
+      <h1>SahraSeed</h1>
+      <div class="loc">Tal Moreeb • 22.9760° N, 53.7860° E</div>
     </div>
 
-    <div class="grid">
-      <div class="card">
-        <div class="tag">Step 1 • Practical Reuse & Recycling Guidance</div>
-        <h2>How Do I Reuse or Recycle This?</h2>
-        <p class="desc">
-          Select a common desert waste item or type any item below so judges and testers can see <strong>practical ways to reuse it</strong>, <strong>how to prep it for UAE recycling</strong>, and <strong>its impact on Liwa soil, wildlife, and health</strong>.
-        </p>
+    <div class="panel">
+      <div class="section-label">Reuse & UAE Recycling Guide</div>
 
-        <div class="preset-grid">
-          <button class="preset-btn selected" id="preset-0" onclick="selectPreset(0)">
-            <strong>500ml PET Water Bottle</strong>
-            <span>Most common Tal Moreeb litter</span>
-          </button>
-          <button class="preset-btn" id="preset-1" onclick="selectPreset(1)">
-            <strong>LDPE Single-Use Plastic Bag</strong>
-            <span>Wind-blown camp drift</span>
-          </button>
-          <button class="preset-btn" id="preset-2" onclick="selectPreset(2)">
-            <strong>PP Takeaway Food Container</strong>
-            <span>Liwa Village food stalls</span>
-          </button>
-          <button class="preset-btn" id="preset-3" onclick="selectPreset(3)">
-            <strong>HDPE Milk / Juice Jug</strong>
-            <span>Family camp supply</span>
-          </button>
-        </div>
-
-        <div class="custom-bar">
-          <input type="text" id="customItemInput" placeholder="Type any item (e.g., plastic cutlery, juice pouch, snack wrapper)..." />
-          <button class="btn-primary" id="analyzeBtn" onclick="analyzeItem()">Get Reuse & Recycling Guide</button>
-        </div>
-
-        <div class="guide-box" id="guideOutput">
-          <div class="guide-header">
-            <strong id="outTitle" style="color:var(--sand); font-size:14px;">500ml PET Water Bottle (#1 PET)</strong>
-            <span class="mode-badge" id="engineBadge">Ready • Groq AI</span>
-          </div>
-          <div class="guide-section">
-            <b>1. How to Reuse It Right Now (Before Recycling)</b>
-            <span id="outReuse">Rinse with spare water and reuse as a drip-irrigation spike for desert saplings (poke 2 pinholes in the cap and bury upside down) or as a dry sand/spice storage bottle for camp.</span>
-          </div>
-          <div class="guide-section">
-            <b>2. How to Recycle It Properly in the UAE</b>
-            <span id="outRecycle">Empty all liquid, crush flat to save transport volume, keep the cap screwed on so small caps don't get lost in sorting machines, and place in the dry plastics bin.</span>
-          </div>
-          <div class="guide-section">
-            <b>3. Degradation & Liwa Soil / Camel Impact</b>
-            <span id="outImpact">Takes ~450 years to fragment in desert UV heat. Breaks into microplastics that contaminate oasis soil and cause fatal digestive blockages if eaten by grazing camels.</span>
-          </div>
-          <div class="guide-section" style="margin-bottom:0;">
-            <b>4. What It Becomes Next</b>
-            <span id="outNext">Shredded into clean PET flakes for recycled polyester fabric, desert trail markers, and shaded nursery planters for Liwa farms.</span>
-          </div>
-        </div>
+      <div class="items-row">
+        <button class="item-chip active" id="chip-0" onclick="pickPreset(0)">
+          <strong>PET Water Bottle</strong>
+          <span>Dune & camp waste</span>
+        </button>
+        <button class="item-chip" id="chip-1" onclick="pickPreset(1)">
+          <strong>LDPE Plastic Bag</strong>
+          <span>Wind-blown film</span>
+        </button>
+        <button class="item-chip" id="chip-2" onclick="pickPreset(2)">
+          <strong>PP Food Container</strong>
+          <span>Takeaway packaging</span>
+        </button>
+        <button class="item-chip" id="chip-3" onclick="pickPreset(3)">
+          <strong>HDPE Jug</strong>
+          <span>Liquid & supply container</span>
+        </button>
       </div>
 
-      <div class="card">
-        <div class="tag">Step 2 • Behavioral Proof & Live Testing</div>
-        <h2>Ghaf Seed Soil Unlock</h2>
-        <p class="desc">
-          Each item you explore for reuse and recycling unlocks progress toward nutrient soil for your native UAE Ghaf seed in the 3D desert planter.
-        </p>
+      <div class="query-bar">
+        <input type="text" id="customInput" placeholder="Enter any plastic or waste item to check reuse & recycling..." />
+        <button class="run-btn" id="runBtn" onclick="runGuide()">Analyze</button>
+      </div>
 
-        <div class="seed-status-box">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong id="seedStageHeadline" style="font-size:15px; color:var(--sand);">Dormant Ghaf Seed</strong>
-            <span id="progressCount" style="font-size:12px; color:var(--muted);">0 / 3 Items Completed</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
-          <div class="lock-msg" id="lockStatusMsg">🔒 Soil Layer Locked — Complete 3 reuse/recycling guides to unlock soil</div>
+      <div class="result-card">
+        <div class="result-title" id="resTitle">PET Water Bottle</div>
+        <div class="point">
+          <b>Reuse</b>
+          <span id="resReuse">Rinse and reuse as a slow-drip watering spike for desert plants (poke two small holes in the cap and invert into the sand) or keep dry for camp supplies.</span>
         </div>
-
-        <div class="tester-box">
-          <div class="tag">Milestone 3 • Judge & External Tester Log</div>
-          <p class="desc" style="margin-top:4px; margin-bottom:8px;">
-            Log your role and feedback as you test the prototype.
-          </p>
-          <div class="drawer-row" style="margin-top:0;">
-            <input type="text" id="testerRole" placeholder="Your role (e.g., Judge, Student, Resident)" />
-          </div>
-          <div class="drawer-row">
-            <input type="text" id="testerNote" placeholder="What worked well or what should we improve?" />
-            <button class="btn-green" onclick="addTesterFeedback()">Log Test</button>
-          </div>
-
-          <div class="tester-log-list" id="testerList"></div>
-          <button class="hud-btn" style="width:100%; margin-top:10px;" onclick="copyTesterReport()">📋 Copy Tester Notes for Submission</button>
+        <div class="point">
+          <b>How to Recycle in UAE</b>
+          <span id="resRecycle">Empty all liquid, crush flat to reduce volume, leave the cap on so it stays with the bottle during sorting, and place in a dry plastics bin.</span>
+        </div>
+        <div class="point">
+          <b>Desert, Soil & Health Impact</b>
+          <span id="resImpact">Takes roughly 450 years to break down in desert heat, fragmenting into microplastics that contaminate soil and harm grazing camels and wildlife.</span>
+        </div>
+        <div class="point">
+          <b>After Recycling</b>
+          <span id="resAfter">Processed into recycled polyester fiber, outdoor utility products, and nursery planters.</span>
         </div>
       </div>
     </div>
@@ -285,97 +214,112 @@
     const GROQ_API_KEY = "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";
     const GROQ_MODEL = "llama-3.3-70b-versatile";
 
+    // Build sandstorm wind streaks
+    const streaksContainer = document.getElementById("stormStreaks");
+    for (let i = 0; i < 24; i++) {
+      const s = document.createElement("div");
+      s.className = "streak";
+      s.style.top = `${Math.random() * 100}%`;
+      s.style.animationDelay = `${(Math.random() * 1.1).toFixed(2)}s`;
+      s.style.animationDuration = `${(0.75 + Math.random() * 0.7).toFixed(2)}s`;
+      streaksContainer.appendChild(s);
+    }
+
+    function showSandstorm(titleText = "SAHRASEED", subText = "Scanning Liwa waste & recycling profile...") {
+      document.getElementById("stormTitle").innerText = titleText;
+      document.getElementById("stormSub").innerText = subText;
+      const el = document.getElementById("sandstorm");
+      el.classList.remove("fade-out");
+      return new Promise((resolve) => setTimeout(resolve, 650));
+    }
+
+    function hideSandstorm() {
+      document.getElementById("sandstorm").classList.add("fade-out");
+    }
+
     const PRESETS = [
       {
-        title: "500ml PET Water Bottle (#1 PET)",
-        reuse: "Rinse and turn into a slow drip-watering spike for desert plants (poke two tiny holes in the cap, fill with water, and invert into soil) or reuse for dry camp storage.",
-        recycle: "Empty completely, crush flat to save bin space, twist the cap back on so it doesn't fall through sorting screens, and place in a clean plastics bin.",
-        impact: "Takes ~450 years to fragment under Liwa UV radiation. Microplastics leach into oasis sand and threaten grazing camels and livestock.",
-        next: "Processed into clean PET flakes for recycled polyester fabric, trail markers, and shaded plant pots for local Liwa farms."
+        title: "PET Water Bottle",
+        reuse: "Rinse and reuse as a slow-drip watering spike for desert plants (poke two small holes in the cap and invert into the sand) or keep dry for camp supplies.",
+        recycle: "Empty all liquid, crush flat to reduce volume, leave the cap on so it stays with the bottle during sorting, and place in a dry plastics bin.",
+        impact: "Takes roughly 450 years to break down in desert heat, fragmenting into microplastics that contaminate soil and harm grazing camels and wildlife.",
+        after: "Processed into recycled polyester fiber, outdoor utility products, and nursery planters."
       },
       {
-        title: "LDPE Single-Use Plastic Bag (#4 LDPE)",
-        reuse: "Fold into a compact pocket pouch for packing out wet or messy camp waste, or reuse as a protective liner for muddy boots and tent pegs.",
-        recycle: "Shake out sand and food crumbs, keep dry, and bundle multiple bags inside one bag so wind doesn't blow them away during collection.",
-        impact: "Takes 20 to 1,000 years to break down; lightweight film blows deep into Rub' al Khali dunes and is frequently mistaken for food by camels.",
-        next: "Melted into composite outdoor benches, desert dune fencing, and heavy-duty agricultural liners."
+        title: "LDPE Plastic Bag",
+        reuse: "Use as a clean pack-out bag for collecting camp litter or as a protective cover for gear and footwear in blowing sand.",
+        recycle: "Shake out sand and debris, keep dry, and bundle bags together inside one outer bag so wind does not scatter them.",
+        impact: "Takes 20 to 1,000 years to degrade; lightweight bags drift across dunes and pose a severe ingestion hazard to camels and desert animals.",
+        after: "Recycled into composite outdoor lumber, benches, and heavy-duty utility sheets."
       },
       {
-        title: "PP Takeaway Food Container (#5 PP)",
-        reuse: "Wash with a small splash of water and reuse as a sturdy organizer for tools, dates, spices, or small camping gear.",
-        recycle: "Scrape out all food residue and oil (grease contaminates recycling batches), rinse briefly, and stack lids and tubs together.",
-        impact: "Takes 20 to 30+ years in high desert heat, shedding chemical additives and microplastics toward shallow oasis groundwater.",
-        next: "Re-molded into reusable date-harvest crates for Liwa farmers and durable utility housings."
+        title: "PP Food Container",
+        reuse: "Clean and reuse for storing dry snacks, nails, cables, or small workshop and camping parts.",
+        recycle: "Wipe or rinse out leftover food and grease so contamination does not ruin a recycling batch, then place in plastics recycling.",
+        impact: "Takes 20 to 30+ years under high desert sun while shedding chemical additives and microplastics into surrounding sand.",
+        after: "Re-manufactured into reusable crates, storage containers, and industrial components."
       },
       {
-        title: "HDPE Milk / Juice Jug (#2 HDPE)",
-        reuse: "Cut the bottom off to make a wind-shield cloche for young desert saplings, or cut an angled scoop for charcoal, sand, or animal feed.",
-        recycle: "Rinse out milk/juice residue so it doesn't spoil other recyclables, flatten slightly, and place in rigid plastics recycling.",
-        impact: "Persists for decades in arid environments, fragmenting into tough microplastic shards that accumulate in grazing soil.",
-        next: "Recycled into drip-irrigation piping, durable outdoor tables, and heavy-duty storage bins."
+        title: "HDPE Jug",
+        reuse: "Cut into a protective wind collar around a young plant or a simple scoop for dry sand or grain.",
+        recycle: "Rinse out remaining liquid so it stays clean, flatten slightly, and drop into a rigid plastics recycling bin.",
+        impact: "Persists for decades in arid conditions, breaking down into microplastic fragments that accumulate in soil.",
+        after: "Recycled into irrigation pipes, outdoor furniture, and durable bins."
       }
     ];
 
-    let selectedPresetIdx = 0;
-    let completedItems = new Set();
+    let activePreset = 0;
 
-    function toggleDrawer(id) {
-      document.getElementById(id).classList.toggle("open");
+    function applyResult(data) {
+      document.getElementById("resTitle").innerText = data.title;
+      document.getElementById("resReuse").innerText = data.reuse;
+      document.getElementById("resRecycle").innerText = data.recycle;
+      document.getElementById("resImpact").innerText = data.impact;
+      document.getElementById("resAfter").innerText = data.after;
     }
 
-    function selectPreset(idx) {
-      selectedPresetIdx = idx;
-      document.getElementById("customItemInput").value = "";
+    async function pickPreset(idx) {
+      activePreset = idx;
+      document.getElementById("customInput").value = "";
       for (let i = 0; i < 4; i++) {
-        document.getElementById("preset-" + i).classList.toggle("selected", i === idx);
+        document.getElementById("chip-" + i).classList.toggle("active", i === idx);
       }
-      renderGuide(PRESETS[idx], "Built-in UAE Dataset");
-      markItemCompleted(PRESETS[idx].title);
+      await showSandstorm("SANDSTORM SHIFT", `Loading ${PRESETS[idx].title} profile...`);
+      applyResult(PRESETS[idx]);
+      hideSandstorm();
     }
 
-    function renderGuide(data, badgeText) {
-      document.getElementById("outTitle").innerText = data.title;
-      document.getElementById("engineBadge").innerText = badgeText;
-      document.getElementById("outReuse").innerText = data.reuse;
-      document.getElementById("outRecycle").innerText = data.recycle;
-      document.getElementById("outImpact").innerText = data.impact;
-      document.getElementById("outNext").innerText = data.next;
-    }
-
-    function fallbackGuide(itemName) {
+    function localFallback(item) {
       return {
-        title: `${itemName} (UAE Practical Guide)`,
-        reuse: `Clean and dry the ${itemName} so it can be reused for organizing camp gear, dry snacks, or packing out waste rather than being abandoned on the dunes.`,
-        recycle: `Remove food or liquid residue, keep it clean and dry, and place it in a recyclable plastics collection bin in the UAE.`,
-        impact: `Single-use plastics take decades to hundreds of years to break down in Liwa heat, fragmenting into microplastics that harm desert soil, camels, and human health.`,
-        next: `Sorted plastic feedstock can be recycled into composite outdoor materials, planters, and utility products.`
+        title: item,
+        reuse: `Clean the ${item} and reuse it for practical dry storage or packing out camp waste rather than discarding it on the dunes.`,
+        recycle: `Remove food or liquid residue, keep it clean and dry, and place it in a recyclable plastics bin.`,
+        impact: `Plastics break down slowly in desert heat, creating microplastics that harm soil, wildlife, and human health.`,
+        after: `Recycled into secondary plastic products, composite materials, or utility items.`
       };
     }
 
-    async function analyzeItem() {
-      const customText = document.getElementById("customItemInput").value.trim();
-      const targetQuery = customText || PRESETS[selectedPresetIdx].title;
-      const btn = document.getElementById("analyzeBtn");
-
-      if (!GROQ_API_KEY || GROQ_API_KEY.startsWith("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")) {
-        const fb = customText ? fallbackGuide(customText) : PRESETS[selectedPresetIdx];
-        renderGuide(fb, "Built-in UAE Dataset");
-        markItemCompleted(fb.title);
-        return;
-      }
+    async function runGuide() {
+      const custom = document.getElementById("customInput").value.trim();
+      const query = custom || PRESETS[activePreset].title;
+      const btn = document.getElementById("runBtn");
 
       btn.disabled = true;
-      btn.innerText = "Asking Groq AI...";
+      await showSandstorm("SANDSTORM SCAN", `Analyzing "${query}" for Liwa reuse & recycling...`);
+
       try {
-        const prompt = `You are a practical environmental, reuse, and recycling assistant for Liwa (Al Dhafra, UAE). Item: "${targetQuery}".
-Respond ONLY with valid JSON using these exact keys:
-{
-  "title": "Item name & likely polymer type",
-  "reuse": "2 practical ways to reuse this item right now at a desert camp or home",
-  "recycle": "How to prep and sort it for UAE recycling",
-  "impact": "Approximate degradation time in desert heat and specific harm to Liwa soil, camels, and human health",
-  "next": "What it gets recycled into"
-}`;
+        if (!GROQ_API_KEY || GROQ_API_KEY.startsWith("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")) {
+          applyResult(custom ? localFallback(custom) : PRESETS[activePreset]);
+          return;
+        }
+
+        const prompt = `Item: "${query}". Context: Liwa desert (UAE).
+Return ONLY valid JSON with keys: "title", "reuse", "recycle", "impact", "after".
+- "title": clean name of the item
+- "reuse": practical ways to reuse it right now
+- "recycle": how to clean/prepare it for recycling
+- "impact": degradation time and harm to desert soil, animals/camels, and health
+- "after": what it becomes after recycling`;
 
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
@@ -388,169 +332,111 @@ Respond ONLY with valid JSON using these exact keys:
             temperature: 0.3,
             response_format: { type: "json_object" },
             messages: [
-              { role: "system", content: "Return strictly valid JSON only." },
+              { role: "system", content: "Respond only with valid JSON." },
               { role: "user", content: prompt }
             ]
           })
         });
 
-        if (!res.ok) throw new Error("Groq HTTP " + res.status);
-        const data = await res.json();
-        const parsed = JSON.parse(data.choices[0].message.content);
-        renderGuide(parsed, `Live Groq (${GROQ_MODEL})`);
-        markItemCompleted(parsed.title || targetQuery);
-      } catch (err) {
-        const fb = customText ? fallbackGuide(customText) : PRESETS[selectedPresetIdx];
-        renderGuide(fb, "Fallback Dataset");
-        markItemCompleted(fb.title);
+        if (!res.ok) throw new Error("API status " + res.status);
+        const json = await res.json();
+        const parsed = JSON.parse(json.choices[0].message.content);
+        applyResult(parsed);
+      } catch (e) {
+        applyResult(custom ? localFallback(custom) : PRESETS[activePreset]);
       } finally {
+        hideSandstorm();
         btn.disabled = false;
-        btn.innerText = "Get Reuse & Recycling Guide";
       }
     }
 
-    function markItemCompleted(label) {
-      completedItems.add(label);
-      const count = Math.min(3, completedItems.size);
-      document.getElementById("progressCount").innerText = `${count} / 3 Items Completed`;
-      document.getElementById("progressBar").style.width = `${(count / 3) * 100}%`;
-
-      const lockMsg = document.getElementById("lockStatusMsg");
-      if (count >= 3) {
-        document.getElementById("seedStageHeadline").innerText = "Living Ghaf Sprout";
-        lockMsg.className = "lock-msg unlocked";
-        lockMsg.innerText = "🔓 Soil Layer Unlocked! Your Ghaf seed sprouted in 3D.";
-        unlock3DSeed();
-      } else {
-        lockMsg.innerText = `🔒 Soil Layer Locked — Complete ${3 - count} more item(s) to unlock soil`;
-      }
-    }
-
-    function loadTesters() {
-      const saved = JSON.parse(localStorage.getItem("sahraseed_testers") || "[]");
-      const list = document.getElementById("testerList");
-      if (saved.length === 0) {
-        list.innerHTML = `<div style="font-size:12px; color:var(--muted);">No tester notes logged in this browser yet.</div>`;
-        return;
-      }
-      list.innerHTML = saved.map((t, i) => `
-        <div class="tester-entry">
-          <strong>Tester ${i + 1} (${t.role}):</strong> ${t.note}
-        </div>
-      `).join("");
-    }
-
-    function addTesterFeedback() {
-      const role = document.getElementById("testerRole").value.trim();
-      const note = document.getElementById("testerNote").value.trim();
-      if (!role || !note) {
-        alert("Please enter both your role and a short observation.");
-        return;
-      }
-      const saved = JSON.parse(localStorage.getItem("sahraseed_testers") || "[]");
-      saved.push({ role, note, time: new Date().toISOString() });
-      localStorage.setItem("sahraseed_testers", JSON.stringify(saved));
-      document.getElementById("testerRole").value = "";
-      document.getElementById("testerNote").value = "";
-      loadTesters();
-    }
-
-    function copyTesterReport() {
-      const saved = JSON.parse(localStorage.getItem("sahraseed_testers") || "[]");
-      if (saved.length === 0) {
-        alert("Log at least 1 tester note first.");
-        return;
-      }
-      const text = saved.map((t, i) => `Tester ${i + 1} (${t.role}): ${t.note}`).join("\n");
-      navigator.clipboard.writeText(text);
-      alert("Copied tester notes to clipboard!");
-    }
-    loadTesters();
-
-    const canvas = document.getElementById("bg-canvas");
+    // --- IMPROVED 3D TAL MOREEB DUNES + DRIFTING SAND ---
+    const canvas = document.getElementById("dune-canvas");
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xd8b07e);
-    scene.fog = new THREE.FogExp2(0xd8b07e, 0.012);
+    scene.background = new THREE.Color(0xdcb482);
+    scene.fog = new THREE.FogExp2(0xdcb482, 0.0095);
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 300);
-    camera.position.set(0, 4.2, 11);
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 400);
+    camera.position.set(0, 7.5, 22);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
 
-    scene.add(new THREE.HemisphereLight(0xfff4db, 0x8c5828, 0.95));
-    const sun = new THREE.DirectionalLight(0xffe9c4, 1.35);
-    sun.position.set(30, 45, 25);
-    scene.add(sun);
+    const hemi = new THREE.HemisphereLight(0xfff5e0, 0x8b5422, 0.9);
+    scene.add(hemi);
 
-    const duneGeo = new THREE.PlaneGeometry(220, 220, 110, 110);
+    const sunLight = new THREE.DirectionalLight(0xffebc4, 1.55);
+    sunLight.position.set(45, 50, 20);
+    sunLight.castShadow = true;
+    scene.add(sunLight);
+
+    // Sculpted Tal Moreeb-style sharp dune ridges + sweeping slipfaces
+    function moreebHeight(x, z) {
+      const mainRidge = Math.exp(-Math.pow((z + 18 - x * 0.25) / 16, 2)) * 11.5;
+      const secondaryWave = Math.sin(x * 0.045) * 3.4 + Math.cos(z * 0.04) * 2.8;
+      const ripple = Math.sin(z * 0.65 + x * 0.18) * 0.16;
+      return mainRidge + secondaryWave + ripple;
+    }
+
+    const duneGeo = new THREE.PlaneGeometry(340, 340, 200, 200);
     duneGeo.rotateX(-Math.PI / 2);
-    const pos = duneGeo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), z = pos.getZ(i);
-      pos.setY(i, Math.sin(x * 0.06) * 2.4 + Math.cos(z * 0.05) * 2.1);
+    const dPos = duneGeo.attributes.position;
+    for (let i = 0; i < dPos.count; i++) {
+      const x = dPos.getX(i);
+      const z = dPos.getZ(i);
+      dPos.setY(i, moreebHeight(x, z));
     }
     duneGeo.computeVertexNormals();
-    const dunes = new THREE.Mesh(
-      duneGeo,
-      new THREE.MeshStandardMaterial({ color: 0xc68647, roughness: 0.92 })
-    );
-    scene.add(dunes);
 
-    const planter = new THREE.Group();
-    planter.position.set(3.4, 0.8, 3.2);
+    const duneMat = new THREE.MeshStandardMaterial({
+      color: 0xc98643,
+      roughness: 0.9,
+      metalness: 0.03,
+      flatShading: false
+    });
+    const duneMesh = new THREE.Mesh(duneGeo, duneMat);
+    duneMesh.receiveShadow = true;
+    scene.add(duneMesh);
 
-    const pot = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.15, 0.85, 1.15, 28),
-      new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.85 })
-    );
-    pot.position.y = 0.55;
-
-    const soilMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 1.0 });
-    const soil = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.06, 0.16, 28), soilMat);
-    soil.position.y = 1.08;
-
-    const seed = new THREE.Mesh(
-      new THREE.SphereGeometry(0.16, 16, 12),
-      new THREE.MeshStandardMaterial({ color: 0x713f12, roughness: 0.7 })
-    );
-    seed.scale.set(1.4, 0.8, 1.0);
-    seed.position.y = 1.2;
-
-    const sprout = new THREE.Group();
-    sprout.position.y = 1.15;
-    sprout.visible = false;
-    const stem = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.035, 0.055, 0.95, 10),
-      new THREE.MeshStandardMaterial({ color: 0x3f6212 })
-    );
-    stem.position.y = 0.45;
-    const leafGeo = new THREE.SphereGeometry(0.26, 12, 8);
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.55 });
-    const l1 = new THREE.Mesh(leafGeo, leafMat);
-    l1.scale.set(1.6, 0.35, 0.7); l1.position.set(0.28, 0.82, 0); l1.rotation.z = 0.32;
-    const l2 = new THREE.Mesh(leafGeo, leafMat);
-    l2.scale.set(1.6, 0.35, 0.7); l2.position.set(-0.28, 0.72, 0); l2.rotation.z = -0.32;
-    sprout.add(stem, l1, l2);
-
-    planter.add(pot, soil, seed, sprout);
-    scene.add(planter);
-
-    function unlock3DSeed() {
-      soilMat.color.setHex(0x3e2723);
-      sprout.visible = true;
+    // Wind-blown sand particles across the dune crest
+    const count = 900;
+    const sandGeo = new THREE.BufferGeometry();
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i += 3) {
+      positions[i] = (Math.random() - 0.5) * 140;
+      positions[i + 1] = Math.random() * 18 + 0.5;
+      positions[i + 2] = (Math.random() - 0.5) * 140;
     }
+    sandGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const sandMat = new THREE.PointsMaterial({
+      color: 0xfbe8c2, size: 0.22, transparent: true, opacity: 0.65
+    });
+    const sandPoints = new THREE.Points(sandGeo, sandMat);
+    scene.add(sandPoints);
 
-    markItemCompleted(PRESETS[0].title);
+    // Fade initial sandstorm after scene mounts
+    window.addEventListener("load", () => {
+      setTimeout(hideSandstorm, 750);
+    });
 
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
-      camera.position.x = Math.sin(t * 0.12) * 1.1;
-      camera.lookAt(1.2, 1.5, 0);
-      planter.rotation.y = t * 0.25;
+
+      camera.position.x = Math.sin(t * 0.09) * 3.5;
+      camera.position.y = 7.5 + Math.cos(t * 0.14) * 0.6;
+      camera.lookAt(0, 5.5, -18);
+
+      const arr = sandGeo.attributes.position.array;
+      for (let i = 0; i < arr.length; i += 3) {
+        arr[i] += 0.12;
+        if (arr[i] > 70) arr[i] = -70;
+      }
+      sandGeo.attributes.position.needsUpdate = true;
+
       renderer.render(scene, camera);
     }
     animate();
