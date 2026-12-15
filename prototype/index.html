@@ -3,45 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SahraSeed — 3D Liwa Craft & Sustainability Studio</title>
+  <title>SahraSeed — 3D Liwa Tree & Vision Craft Studio</title>
   <style>
     :root {
-      --bg-dark: #120e0a;
-      --glass: rgba(18, 15, 12, 0.76);
-      --glass-strong: rgba(24, 20, 16, 0.88);
-      --border: rgba(245, 222, 179, 0.2);
-      --sand: #f4e4c1;
-      --amber: #e09132;
-      --emerald: #2eb872;
+      --glass: rgba(16, 13, 10, 0.78);
+      --border: rgba(245, 222, 179, 0.24);
+      --sand: #f6e7c8;
+      --amber: #e59838;
+      --emerald: #2ec27e;
       --text: #f5f3ef;
-      --muted: #b8afa4;
+      --muted: #c2b8ac;
     }
 
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow-x: hidden; background: #c48847;
+      overflow-x: hidden; background: #22160c;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       color: var(--text);
     }
 
-    #scene-canvas {
-      position: fixed; inset: 0; z-index: 0;
+    #webgl-canvas { position: fixed; inset: 0; z-index: 0; }
+
+    /* Magnificent Intro Overlay */
+    #intro-overlay {
+      position: fixed; inset: 0; z-index: 30;
+      background: radial-gradient(circle at 50% 40%, rgba(45, 28, 12, 0.72), rgba(10, 7, 4, 0.92));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+    #intro-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .intro-title {
+      font-size: clamp(36px, 6vw, 62px);
+      font-weight: 800; letter-spacing: 0.14em; color: var(--sand);
+      margin: 0 0 12px; text-shadow: 0 6px 32px rgba(229, 152, 56, 0.45);
+    }
+    .intro-sub {
+      max-width: 540px; font-size: 14.5px; line-height: 1.65; color: #e7ddd0;
+      margin: 0 0 28px;
     }
 
-    .hud-grid {
+    .btn {
+      background: var(--amber); color: #171008;
+      border: none; border-radius: 12px;
+      padding: 11px 16px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: transform 0.12s ease, opacity 0.18s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.94; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-green { background: var(--emerald); color: #061c11; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.09); color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* 3-Column Layout: Photo & Vision Left | 3D Tree Center | Kids Liwa Craft Right */
+    .studio-grid {
       position: relative; z-index: 2;
-      min-height: 100vh;
-      max-width: 1400px;
-      margin: 0 auto;
+      min-height: 100vh; max-width: 1420px; margin: 0 auto;
       padding: 18px 20px 28px;
       display: grid;
-      grid-template-columns: 315px minmax(340px, 1fr) 375px;
+      grid-template-columns: 350px minmax(320px, 1fr) 365px;
       gap: 18px;
       align-items: center;
     }
     @media (max-width: 1120px) {
-      .hud-grid { grid-template-columns: 1fr; align-items: start; }
+      .studio-grid { grid-template-columns: 1fr; align-items: start; }
     }
 
     .panel {
@@ -51,107 +79,49 @@
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 18px;
-      box-shadow: 0 22px 50px rgba(10, 7, 4, 0.42);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.45);
     }
 
     .kicker {
-      font-size: 10.5px; font-weight: 700; letter-spacing: 0.11em;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em;
       text-transform: uppercase; color: var(--amber); margin-bottom: 6px;
     }
-    h1, h2, h3 { margin: 0 0 8px; }
-    h2 { font-size: 19px; font-weight: 700; color: var(--sand); }
-    p.copy { margin: 0 0 12px; font-size: 13px; line-height: 1.52; color: var(--muted); }
+    h2 { margin: 0 0 8px; font-size: 18.5px; color: var(--sand); }
+    p.copy { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 
-    .stage-nav {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
-    }
-    .stage-tab {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: var(--muted);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .stage-tab.active {
-      background: var(--amber); color: #161009; border-color: var(--amber);
-    }
-    .stage-tab.done {
-      background: rgba(46, 184, 114, 0.18); color: #86efac; border-color: rgba(46, 184, 114, 0.45);
-    }
-
-    .lock-state {
-      padding: 10px 12px; border-radius: 12px;
-      font-size: 12px; font-weight: 600; margin-bottom: 12px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
-    }
-    .lock-state.unlocked {
-      background: rgba(46, 184, 114, 0.16);
-      border-color: rgba(46, 184, 114, 0.45);
-      color: #86efac;
-    }
-
-    /* Center 3D Viewport Frame */
-    .center-frame {
-      min-height: 430px;
+    /* Center 3D Tree Stage */
+    .center-tree-hud {
+      min-height: 440px;
       display: flex; flex-direction: column; justify-content: space-between;
       padding: 16px 18px;
       border-radius: 24px;
-      background: linear-gradient(180deg, rgba(16,13,10,0.42) 0%, rgba(16,13,10,0.12) 45%, rgba(16,13,10,0.62) 100%);
-      border: 1px solid rgba(245, 222, 179, 0.24);
+      background: linear-gradient(180deg, rgba(16,13,10,0.45) 0%, rgba(16,13,10,0.12) 48%, rgba(16,13,10,0.65) 100%);
+      border: 1px solid var(--border);
     }
-    .center-top {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 8px; flex-wrap: wrap;
-    }
-    .center-badge {
-      background: rgba(18, 15, 12, 0.78);
+    .hud-row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(16, 13, 10, 0.8);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 5px 12px;
       font-size: 11.5px; font-weight: 700; color: var(--sand);
     }
-    .center-bottom {
-      background: var(--glass-strong);
+    .tree-caption-box {
+      background: var(--glass);
       backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 12px 14px;
     }
 
-    /* Controls & Inputs */
-    .btn {
-      background: var(--amber); color: #161009;
-      border: none; border-radius: 11px;
-      padding: 10px 14px; font-size: 12.5px; font-weight: 700;
-      cursor: pointer; transition: opacity 0.15s ease, transform 0.1s ease;
+    .photo-preview {
+      width: 100%; max-height: 170px; object-fit: cover;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+      margin-bottom: 10px; display: none;
     }
-    .btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-green { background: var(--emerald); color: #071b10; }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.08); color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-    }
+    .photo-preview.visible { display: block; }
 
-    .craft-builder-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px;
-    }
-    .part-btn {
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
-      color: var(--text); border-radius: 10px; padding: 8px 10px;
-      font-size: 11.5px; font-weight: 600; text-align: left; cursor: pointer;
-    }
-    .part-btn.built {
-      background: rgba(46, 184, 114, 0.2); border-color: var(--emerald); color: #bbf7d0;
-    }
-
-    textarea, select, input[type="text"] {
+    textarea, input[type="text"] {
       width: 100%;
       background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -163,85 +133,93 @@
       margin-bottom: 10px;
       outline: none;
     }
-    textarea { min-height: 76px; resize: vertical; }
-    textarea:focus, select:focus, input[type="text"]:focus { border-color: var(--amber); }
+    textarea { min-height: 70px; resize: vertical; }
+    textarea:focus, input[type="text"]:focus { border-color: var(--amber); }
 
-    .privacy-box {
-      font-size: 11.5px; color: #fde68a;
-      background: rgba(224, 145, 50, 0.14);
-      border: 1px solid rgba(224, 145, 50, 0.38);
-      border-radius: 11px; padding: 8px 10px; margin-bottom: 10px;
-    }
-
-    .output-box {
-      margin-top: 12px;
+    .out-box {
+      margin-top: 10px;
       background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 13px; padding: 12px;
       font-size: 12.5px; line-height: 1.52; color: #ece8e1;
     }
-    .output-box strong { color: var(--amber); display: block; margin-bottom: 3px; }
-    .tts-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .out-box strong { color: var(--amber); display: block; margin-bottom: 3px; }
   </style>
 </head>
 <body>
-  <canvas id="scene-canvas"></canvas>
+  <canvas id="webgl-canvas"></canvas>
 
-  <div class="hud-grid">
-    <!-- LEFT: LEVEL INFORMATION & PROGRESSION -->
+  <!-- MAGNIFICENT INTRO DIVE -->
+  <div id="intro-overlay">
+    <div class="kicker">Liwa, Al Dhafra • 3D Sustainability & Craft</div>
+    <h1 class="intro-title">SAHRASEED</h1>
+    <p class="intro-sub">
+      Dive into the 3D dunes of Liwa around the growing Ghaf tree. Capture a photo of what you collected, let Groq Vision identify and verify it to grow the 3D tree, and let kids ask what memorable crafts to make tied to Liwa.
+    </p>
+    <button class="btn btn-green" style="padding:14px 28px; font-size:14px;" onclick="startIntroDive()">
+      Begin 3D Descent
+    </button>
+  </div>
+
+  <div class="studio-grid">
+    <!-- LEFT: TAKE PHOTO -> GROQ VISION IDENTIFIES & VERIFIES -> GROWS TREE -->
     <div class="panel">
-      <div class="kicker" id="leftKicker">Stage 1 of 5 • Seed</div>
-      <h2 id="leftTitle">Level 1: The Seed & Soil Lock</h2>
-      <p class="copy" id="leftDesc">
-        Start with a dormant seed in the 3D Liwa desert. Because a seed needs soil to survive, this stage is locked until you collect plastic litter in Liwa and type what types of plastics you found.
+      <div class="kicker">1. Capture & Groq Vision Verify</div>
+      <h2>Take a Photo of What You Captured</h2>
+      <p class="copy">
+        Snap a photo with your camera or pick a photo file. Groq Vision identifies what is in the image so you can verify it and grow the 3D tree in the center.
       </p>
 
-      <div class="stage-nav" id="stageNav"></div>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" style="margin-bottom:10px; font-size:12px;" onchange="handlePhotoSelected(event)" />
+      <img id="photoPreview" class="photo-preview" alt="Captured item preview" />
 
-      <div class="lock-state" id="lockBanner">
-        🔒 Soil & Stage Locked — Log collected plastic types to unlock soil and advance.
+      <div class="hud-row" style="margin-bottom:10px;">
+        <button class="btn" id="scanPhotoBtn" disabled onclick="analyzePhotoWithGroq()">Identify Photo (Groq Vision)</button>
+        <button class="btn btn-green" id="verifyGrowBtn" disabled onclick="verifyAndGrowTree()">Verify & Grow Tree</button>
       </div>
 
-      <div class="output-box">
-        <strong>3D Journey & Liwa Impact</strong>
-        <span>Seed (Soil Lock) → Sprout (Culture, Gems & 3D Craft Build) → Plant (Community & TTS) → Little Tree (Planting & Feature ID) → Complete Tree (Reflection, Reward & 1–5 Rating).</span>
+      <div class="out-box">
+        <strong>Groq Vision Identification</strong>
+        <span id="visionResult">Select or take a photo first to identify what you captured.</span>
       </div>
     </div>
 
-    <!-- CENTER: LIVE 3D SCENE VIEWPORT (Dunes, 3D Craft Workbench, 3D Sapling, 3D Ghaf Tree) -->
-    <div class="center-frame">
-      <div class="center-top">
-        <div class="center-badge" id="sceneModeLabel">3D Liwa Dunes • Seed & Soil</div>
-        <div class="center-badge" id="craftModelLabel">Model: Desert Seed & Soil</div>
+    <!-- CENTER: 3D TREE IN THE MIDDLE -->
+    <div class="center-tree-hud">
+      <div class="hud-row">
+        <div class="pill" id="treeStagePill">Tree Growth: Stage 1 (Seedling)</div>
+        <div class="pill" id="verifiedCountPill">Verified Captures: 0</div>
       </div>
 
-      <div class="center-bottom">
-        <p class="copy" style="margin-bottom:8px;" id="centerPrompt">
-          Pick up plastics in Liwa and enter what types of plastics you collected to unlock soil for the seed.
-        </p>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-green" id="advanceBtn" disabled onclick="nextStage()">
-            Advance to Next Stage →
-          </button>
-          <button class="btn btn-ghost" onclick="reset3DCamera()">Reset 3D View</button>
+      <div class="tree-caption-box">
+        <div class="kicker" style="margin-bottom:3px;">Central 3D Tree Status</div>
+        <div id="treeStatusText" style="font-size:13px; line-height:1.45; color:#f5f3ef;">
+          Capture and verify items on the left to nourish the soil and grow the 3D tree in the center.
+        </div>
+        <div style="margin-top:8px;">
+          <button class="btn btn-ghost" style="padding:7px 12px; font-size:11.5px;" onclick="replayDive()">Replay Intro Dive</button>
         </div>
       </div>
     </div>
 
-    <!-- RIGHT: TEXT INPUT, 3D CRAFT BUILDER & TTS -->
+    <!-- RIGHT: KIDS ASK WHAT TO MAKE -> GROQ MEMORABLE LIWA CRAFT IDEAS -->
     <div class="panel">
-      <div class="kicker">Stage Input & 3D Assembly</div>
-      <h2 id="rightTitle">What Types of Plastics Did You Pick Up?</h2>
+      <div class="kicker">2. Kids Craft Studio • Liwa</div>
+      <h2>Ask What to Make With It</h2>
+      <p class="copy">
+        Kids can ask what to make with what was captured—Groq replies with memorable craft ideas tied to Liwa desert life, culture, and keepsakes.
+      </p>
 
-      <div id="rightControls"></div>
+      <input type="text" id="kidName" placeholder="Kid's name or nickname (optional, e.g., Hamad, Salma)" />
+      <textarea id="kidQuestion" placeholder="Ask what to make (e.g., How can we turn these plastic bottles and sand into something memorable for Liwa?)..."></textarea>
 
-      <button class="btn" style="width:100%;" id="submitBtn" onclick="submitStage()">
-        Verify & Unlock Progress
+      <button class="btn" style="width:100%;" id="askCraftBtn" onclick="askGroqKidsCraft()">
+        Ask Groq for Memorable Liwa Craft
       </button>
 
-      <div class="output-box">
-        <strong>SahraSeed Output</strong>
-        <span id="aiOutput">Enter your details above and click "Verify & Unlock Progress".</span>
+      <div class="out-box">
+        <strong>Groq Liwa Craft Guide for Kids</strong>
+        <span id="kidCraftReply">Ask a question above to get step-by-step memorable craft ideas tied to Liwa.</span>
       </div>
     </div>
   </div>
@@ -249,408 +227,254 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     const GROQ_API_KEY = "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";
-    const GROQ_MODEL = "llama-3.3-70b-versatile";
+    const VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+    const TEXT_MODEL = "llama-3.3-70b-versatile";
 
-    const STAGES = [
-      {
-        num: 1,
-        name: "Seed",
-        kicker: "Stage 1 of 5 • Seed",
-        title: "Level 1: The Seed & Soil Lock",
-        desc: "You start with a seed. Since a seed needs soil to survive, this stage stays locked until you pick up plastics in Liwa and type what types of plastics you collected.",
-        centerLabel: "3D Liwa Dunes • Seed & Soil",
-        centerPrompt: "Collect plastic waste in Liwa and type the plastic types you picked up to unlock the soil layer.",
-        rightTitle: "What Types of Plastics Did You Pick Up?",
-        placeholder: "Example: PET water bottles, LDPE bags, PP takeaway containers, HDPE jugs...",
-        craftBuilder: false,
-        tts: false,
-        privacy: false
-      },
-      {
-        num: 2,
-        name: "Sprout",
-        kicker: "Stage 2 of 5 • Sprout",
-        title: "Level 2: Sprout • Culture, Gems & 3D Craft",
-        desc: "Identify Liwa cultural identities and hidden gems, build a 3D craft piece on the workbench (for free visitor keepsakes, Liwa Festival art, or local kids' crafts), and type what you experienced.",
-        centerLabel: "3D Craft Workbench • Sprout",
-        centerPrompt: "Assemble the 4 parts of your 3D craft piece in the center, share Liwa culture/gems & craft experience, and unlock Stage 3: Plant.",
-        rightTitle: "Liwa Culture, Hidden Gems & Craft Experience",
-        placeholder: "Describe Liwa culture/hidden gems and how plastics become free visitor keepsakes, festival art, or kids' crafts...",
-        craftBuilder: true,
-        tts: false,
-        privacy: false
-      },
-      {
-        num: 3,
-        name: "Plant",
-        kicker: "Stage 3 of 5 • Plant",
-        title: "Level 3: Plant • Community & TTS",
-        desc: "Communicate with other users and locals to share Liwa experiences. Use built-in text-to-speech when someone doesn't speak English. Do not enter personal information about others.",
-        centerLabel: "3D Oasis Hub • Plant Stage",
-        centerPrompt: "Communicate with users and locals to build community ties and unlock Stage 4: Little Tree.",
-        rightTitle: "What You Communicated With Users & Locals",
-        placeholder: "Write what you talked about and learned with other users or locals (no personal info about others)...",
-        craftBuilder: false,
-        tts: true,
-        privacy: true
-      },
-      {
-        num: 4,
-        name: "Little Tree",
-        kicker: "Stage 4 of 5 • Little Tree",
-        title: "Level 4: Little Tree • Plant Trees & ID",
-        desc: "Plant real trees in designated Liwa locations to support sustainability and oxygen, then write the plant's features (flowers, leaf reticulation, etc.) so SahraSeed identifies it.",
-        centerLabel: "3D Designated Spot • Little Tree",
-        centerPrompt: "Plant a tree at a designated Liwa spot and describe its flowers, leaf reticulation, or other features for plant ID.",
-        rightTitle: "Designated Spot & Plant Features",
-        placeholder: "Describe the planting spot and features like flowers, color, leaf reticulation/veins, and stem...",
-        craftBuilder: false,
-        tts: false,
-        privacy: false
-      },
-      {
-        num: 5,
-        name: "Complete Tree",
-        kicker: "Stage 5 of 5 • Complete Tree",
-        title: "Level 5: Complete Tree • Reward & Rating",
-        desc: "Reflect on what you did and contributed to the Liwa community to receive your final reward and a 1–5 memorability rating (5 = most memorable).",
-        centerLabel: "3D Full Ghaf Tree • Finale",
-        centerPrompt: "Reflect on your Liwa community contributions to claim your final reward and 1–5 memorability rating.",
-        rightTitle: "Liwa Community Contribution & Reflection",
-        placeholder: "What activities did you do, what did you contribute to Liwa, and what made it memorable?",
-        craftBuilder: false,
-        tts: false,
-        privacy: false
-      }
-    ];
+    let capturedDataUrl = null;
+    let lastIdentifiedLabel = "";
+    let verifiedCount = 0;
 
-    const CRAFT_PARTS = [
-      "1. Cleaned Plastic Base / Core",
-      "2. Sand-Textured Outer Shell",
-      "3. Woven / Sculpted Trim",
-      "4. Festival / Keepsake Finish"
-    ];
-
-    let stageIdx = 1;
-    let maxUnlocked = 1;
-    let completed = new Set();
-    let builtParts = new Set();
-
-    // --- THREE.JS 3D SCENE ---
-    const canvas = document.getElementById("scene-canvas");
+    // --- THREE.JS 3D LIWA DUNES + GROWING TREE IN CENTER ---
+    const canvas = document.getElementById("webgl-canvas");
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xd5a46c);
-    scene.fog = new THREE.FogExp2(0xd5a46c, 0.0085);
+    scene.background = new THREE.Color(0xcfa069);
+    scene.fog = new THREE.FogExp2(0xcfa069, 0.008);
 
-    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 400);
-    camera.position.set(0, 4.8, 12.5);
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 450);
+    // High intro position for dramatic dive
+    let diveActive = false;
+    let diveProgress = 1; // 0 -> 1 during dive
+    camera.position.set(0, 34, 58);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
 
-    scene.add(new THREE.HemisphereLight(0xfff4dc, 0x855020, 0.95));
-    const dirLight = new THREE.DirectionalLight(0xffe7be, 1.55);
-    dirLight.position.set(28, 38, 22);
-    dirLight.castShadow = true;
-    scene.add(dirLight);
+    scene.add(new THREE.HemisphereLight(0xfff4dc, 0x854e1d, 0.95));
+    const sun = new THREE.DirectionalLight(0xffe6ba, 1.6);
+    sun.position.set(35, 48, 25);
+    sun.castShadow = true;
+    scene.add(sun);
 
-    function terrainY(x, z) {
+    function duneY(x, z) {
       return (
-        Math.exp(-Math.pow((z + 16 - x * 0.2) / 15, 2)) * 6.5 +
-        Math.sin(x * 0.05) * 2.2 +
-        Math.cos(z * 0.045) * 1.9
+        Math.exp(-Math.pow((z + 18 - x * 0.22) / 16, 2)) * 8.5 +
+        Math.sin(x * 0.045) * 2.5 +
+        Math.cos(z * 0.04) * 2.1
       );
     }
 
-    const duneGeo = new THREE.PlaneGeometry(280, 280, 150, 150);
+    const duneGeo = new THREE.PlaneGeometry(320, 320, 170, 170);
     duneGeo.rotateX(-Math.PI / 2);
     const dPos = duneGeo.attributes.position;
     for (let i = 0; i < dPos.count; i++) {
-      dPos.setY(i, terrainY(dPos.getX(i), dPos.getZ(i)));
+      dPos.setY(i, duneY(dPos.getX(i), dPos.getZ(i)));
     }
     duneGeo.computeVertexNormals();
-    const duneMesh = new THREE.Mesh(
+    const dunes = new THREE.Mesh(
       duneGeo,
-      new THREE.MeshStandardMaterial({ color: 0xc2803e, roughness: 0.9, metalness: 0.03 })
+      new THREE.MeshStandardMaterial({ color: 0xc27f3d, roughness: 0.9, metalness: 0.03 })
     );
-    duneMesh.receiveShadow = true;
-    scene.add(duneMesh);
+    dunes.receiveShadow = true;
+    scene.add(dunes);
 
-    // Central 3D Hero Group (switches/morphs cleanly by stage)
-    const centerGroup = new THREE.Group();
-    const baseY = terrainY(0, 0);
-    centerGroup.position.set(0, baseY, 0);
-    scene.add(centerGroup);
-
-    // 3D Planter & Soil
-    const planterGroup = new THREE.Group();
-    const pot = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.55, 1.15, 1.45, 32),
-      new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.85 })
-    );
-    pot.position.y = 0.72;
-    pot.castShadow = true;
-
-    const soilMat = new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 1.0 });
-    const soilMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.42, 0.22, 32), soilMat);
-    soilMesh.position.y = 1.42;
-
-    const seedMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.24, 20, 16),
-      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.55 })
-    );
-    seedMesh.scale.set(1.4, 0.85, 1.0);
-    seedMesh.position.y = 1.62;
-    planterGroup.add(pot, soilMesh, seedMesh);
-    centerGroup.add(planterGroup);
-
-    // 3D Craft Bench & Built Parts (Stage 2)
-    const craftGroup = new THREE.Group();
-    craftGroup.visible = false;
-    const bench = new THREE.Mesh(
-      new THREE.BoxGeometry(3.2, 0.25, 2.0),
-      new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.8 })
-    );
-    bench.position.y = 1.4;
-
-    const part1Core = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.62, 0.56, 1.3, 24),
-      new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.75, roughness: 0.25 })
-    );
-    part1Core.position.y = 2.15;
-    part1Core.visible = false;
-
-    const part2SandCoat = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.66, 0.62, 1.1, 24, 1, true),
-      new THREE.MeshStandardMaterial({ color: 0xe2b476, roughness: 0.95, side: THREE.DoubleSide })
-    );
-    part2SandCoat.position.y = 2.1;
-    part2SandCoat.visible = false;
-
-    const part3Trim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.65, 0.06, 12, 32),
-      new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 })
-    );
-    part3Trim.rotation.x = Math.PI / 2;
-    part3Trim.position.y = 2.55;
-    part3Trim.visible = false;
-
-    const part4Glow = new THREE.Mesh(
-      new THREE.SphereGeometry(0.26, 16, 12),
-      new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 1.2 })
-    );
-    part4Glow.position.y = 2.25;
-    part4Glow.visible = false;
-
-    craftGroup.add(bench, part1Core, part2SandCoat, part3Trim, part4Glow);
-    centerGroup.add(craftGroup);
-
-    // 3D Tree / Sapling Group (Stages 3, 4, 5)
-    const treeGroup = new THREE.Group();
-    treeGroup.visible = false;
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3317, roughness: 0.9 });
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x22a858, roughness: 0.72 });
-
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.28, 2.6, 14), trunkMat);
-    trunk.position.y = 2.6;
-    trunk.castShadow = true;
-
-    const canopy1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.35, 1), leafMat);
-    canopy1.position.set(0, 4.1, 0);
-    canopy1.castShadow = true;
-
-    const canopy2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), leafMat);
-    canopy2.position.set(0.95, 3.6, 0.25);
-
-    const canopy3 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 1), leafMat);
-    canopy3.position.set(-0.95, 3.65, -0.2);
-
-    treeGroup.add(trunk, canopy1, canopy2, canopy3);
-    centerGroup.add(treeGroup);
-
-    function sync3DToStage() {
-      const soilUnlocked = completed.has(1) || stageIdx >= 2;
-      soilMat.color.setHex(soilUnlocked ? 0x3b2314 : 0x6b7280);
-      seedMesh.visible = stageIdx === 1;
-
-      craftGroup.visible = stageIdx === 2;
-      part1Core.visible = builtParts.has(0);
-      part2SandCoat.visible = builtParts.has(1);
-      part3Trim.visible = builtParts.has(2);
-      part4Glow.visible = builtParts.has(3);
-
-      treeGroup.visible = stageIdx >= 3;
-      if (stageIdx === 3) {
-        treeGroup.scale.set(0.45, 0.45, 0.45);
-        canopy2.visible = false;
-        canopy3.visible = false;
-      } else if (stageIdx === 4) {
-        treeGroup.scale.set(0.75, 0.75, 0.75);
-        canopy2.visible = true;
-        canopy3.visible = false;
-      } else if (stageIdx >= 5) {
-        treeGroup.scale.set(1.12, 1.12, 1.12);
-        canopy2.visible = true;
-        canopy3.visible = true;
-      }
+    // Drifting golden sand particles
+    const moteCount = 900;
+    const moteGeo = new THREE.BufferGeometry();
+    const moteArr = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount * 3; i += 3) {
+      moteArr[i] = (Math.random() - 0.5) * 120;
+      moteArr[i + 1] = Math.random() * 20 + 1;
+      moteArr[i + 2] = (Math.random() - 0.5) * 120;
     }
+    moteGeo.setAttribute("position", new THREE.BufferAttribute(moteArr, 3));
+    const motes = new THREE.Points(
+      moteGeo,
+      new THREE.PointsMaterial({ color: 0xffe8b5, size: 0.24, transparent: true, opacity: 0.7 })
+    );
+    scene.add(motes);
 
-    function reset3DCamera() {
-      camera.position.set(0, 4.8, 12.5);
-    }
+    // Central 3D Tree Assembly
+    const centerOriginY = duneY(0, 0);
+    const treeRoot = new THREE.Group();
+    treeRoot.position.set(0, centerOriginY, 0);
+    scene.add(treeRoot);
 
-    // --- UI & STAGE LOGIC ---
-    function renderStageNav() {
-      const nav = document.getElementById("stageNav");
-      nav.innerHTML = STAGES.map((s) => {
-        const cls = [
-          "stage-tab",
-          s.num === stageIdx ? "active" : "",
-          completed.has(s.num) ? "done" : ""
-        ].join(" ").trim();
-        return `<button class="${cls}" onclick="selectStage(${s.num})">${s.num}. ${s.name}</button>`;
-      }).join("");
-    }
+    const soilMound = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.6, 2.0, 0.45, 28),
+      new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.95 })
+    );
+    soilMound.position.y = 0.2;
+    soilMound.receiveShadow = true;
+    treeRoot.add(soilMound);
 
-    function selectStage(n) {
-      if (n > maxUnlocked) {
-        document.getElementById("aiOutput").innerText = `Complete Stage ${n - 1} first to unlock Stage ${n}.`;
-        return;
-      }
-      stageIdx = n;
-      renderAll();
-    }
+    const trunkMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.32, 2.8, 16),
+      new THREE.MeshStandardMaterial({ color: 0x5e3416, roughness: 0.88 })
+    );
+    trunkMesh.position.y = 1.5;
+    trunkMesh.castShadow = true;
+    treeRoot.add(trunkMesh);
 
-    function toggleCraftPart(i) {
-      if (builtParts.has(i)) builtParts.delete(i);
-      else builtParts.add(i);
-      sync3DToStage();
-      renderRightControls();
-    }
+    const foliageMat = new THREE.MeshStandardMaterial({ color: 0x26a65b, roughness: 0.72 });
+    const crownMain = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1, 1), foliageMat);
+    crownMain.position.set(0, 3.0, 0);
+    crownMain.castShadow = true;
 
-    function renderRightControls() {
-      const st = STAGES[stageIdx - 1];
-      document.getElementById("rightTitle").innerText = st.rightTitle;
-      let html = "";
+    const crownLeft = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), foliageMat);
+    crownLeft.position.set(-0.95, 2.6, 0.2);
 
-      if (st.craftBuilder) {
-        html += `
-          <div class="craft-builder-grid">
-            ${CRAFT_PARTS.map((label, i) => `
-              <button type="button" class="part-btn ${builtParts.has(i) ? "built" : ""}" onclick="toggleCraftPart(${i})">
-                ${builtParts.has(i) ? "✓ " : "+ "}${label}
-              </button>
-            `).join("")}
-          </div>
-        `;
-      }
+    const crownRight = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), foliageMat);
+    crownRight.position.set(0.95, 2.65, -0.2);
 
-      if (st.tts) {
-        html += `
-          <div class="tts-bar">
-            <select id="ttsLang" style="margin-bottom:0; flex:1;">
-              <option value="ar-SA">Arabic (العربية) — TTS</option>
-              <option value="en-US">English — TTS</option>
-              <option value="hi-IN">Hindi — TTS</option>
-              <option value="ur-PK">Urdu — TTS</option>
-              <option value="fil-PH">Tagalog — TTS</option>
-            </select>
-            <button type="button" class="btn btn-green" onclick="speakText()">🔊 Speak</button>
-          </div>
-        `;
-      }
+    const crownTop = new THREE.Mesh(new THREE.DodecahedronGeometry(0.78, 1), foliageMat);
+    crownTop.position.set(0.1, 3.8, 0.1);
 
-      if (st.privacy) {
-        html += `
-          <div class="privacy-box">
-            ⚠️ Personal information about other people (phone numbers, emails, IDs, or private details) is not allowed.
-          </div>
-        `;
-      }
+    treeRoot.add(crownMain, crownLeft, crownRight, crownTop);
 
-      html += `<textarea id="stageInput" placeholder="${st.placeholder}"></textarea>`;
-      document.getElementById("rightControls").innerHTML = html;
-    }
-
-    function renderAll() {
-      const st = STAGES[stageIdx - 1];
-      document.getElementById("leftKicker").innerText = st.kicker;
-      document.getElementById("leftTitle").innerText = st.title;
-      document.getElementById("leftDesc").innerText = st.desc;
-      document.getElementById("sceneModeLabel").innerText = st.centerLabel;
-      document.getElementById("centerPrompt").innerText = st.centerPrompt;
-
-      const banner = document.getElementById("lockBanner");
-      if (completed.has(st.num)) {
-        banner.className = "lock-state unlocked";
-        banner.innerText = `✓ Stage ${st.num} (${st.name}) Unlocked & Completed`;
+    function apply3DTreeGrowth() {
+      if (verifiedCount === 0) {
+        trunkMesh.scale.set(0.45, 0.22, 0.45);
+        trunkMesh.position.y = 0.65;
+        crownMain.visible = true; crownMain.scale.set(0.32, 0.32, 0.32); crownMain.position.y = 1.05;
+        crownLeft.visible = false;
+        crownRight.visible = false;
+        crownTop.visible = false;
+        document.getElementById("treeStagePill").innerText = "Tree Growth: Stage 1 (Sprout)";
+      } else if (verifiedCount === 1) {
+        trunkMesh.scale.set(0.7, 0.55, 0.7);
+        trunkMesh.position.y = 1.05;
+        crownMain.visible = true; crownMain.scale.set(0.65, 0.65, 0.65); crownMain.position.y = 2.05;
+        crownLeft.visible = true; crownLeft.scale.set(0.55, 0.55, 0.55);
+        crownRight.visible = false;
+        crownTop.visible = false;
+        document.getElementById("treeStagePill").innerText = "Tree Growth: Stage 2 (Young Sapling)";
+      } else if (verifiedCount === 2) {
+        trunkMesh.scale.set(0.9, 0.85, 0.9);
+        trunkMesh.position.y = 1.35;
+        crownMain.visible = true; crownMain.scale.set(0.92, 0.92, 0.92); crownMain.position.y = 2.85;
+        crownLeft.visible = true; crownLeft.scale.set(0.85, 0.85, 0.85);
+        crownRight.visible = true; crownRight.scale.set(0.85, 0.85, 0.85);
+        crownTop.visible = false;
+        document.getElementById("treeStagePill").innerText = "Tree Growth: Stage 3 (Growing Tree)";
       } else {
-        banner.className = "lock-state";
-        banner.innerText = `🔒 Stage ${st.num} (${st.name}) Locked — Complete input to unlock`;
+        trunkMesh.scale.set(1.15, 1.12, 1.15);
+        trunkMesh.position.y = 1.65;
+        crownMain.visible = true; crownMain.scale.set(1.18, 1.18, 1.18); crownMain.position.y = 3.35;
+        crownLeft.visible = true; crownLeft.scale.set(1.08, 1.08, 1.08);
+        crownRight.visible = true; crownRight.scale.set(1.08, 1.08, 1.08);
+        crownTop.visible = true; crownTop.scale.set(1.05, 1.05, 1.05);
+        document.getElementById("treeStagePill").innerText = "Tree Growth: Stage 4+ (Full Ghaf Canopy)";
       }
+      document.getElementById("verifiedCountPill").innerText = `Verified Captures: ${verifiedCount}`;
+    }
+    apply3DTreeGrowth();
 
-      const advBtn = document.getElementById("advanceBtn");
-      if (stageIdx < 5) {
-        advBtn.style.display = "inline-block";
-        advBtn.disabled = !completed.has(stageIdx);
-        advBtn.innerText = completed.has(stageIdx)
-          ? `Advance to Stage ${stageIdx + 1}: ${STAGES[stageIdx].name} →`
-          : `Complete Stage ${stageIdx} to Advance →`;
-      } else {
-        advBtn.style.display = "none";
-      }
-
-      renderStageNav();
-      renderRightControls();
-      sync3DToStage();
+    function startIntroDive() {
+      document.getElementById("intro-overlay").classList.add("hidden");
+      diveActive = true;
+      diveProgress = 0;
+    }
+    function replayDive() {
+      document.getElementById("intro-overlay").classList.remove("hidden");
+      diveActive = false;
+      diveProgress = 1;
+      camera.position.set(0, 34, 58);
     }
 
-    function speakText() {
-      const txt = document.getElementById("stageInput")?.value.trim();
-      const lang = document.getElementById("ttsLang")?.value || "ar-SA";
-      if (!txt) {
-        alert("Type text first so it can be spoken aloud.");
-        return;
-      }
-      if ("speechSynthesis" in window) {
-        const u = new SpeechSynthesisUtterance(txt);
-        u.lang = lang;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-      }
+    // --- PHOTO CAPTURE + GROQ VISION ---
+    function handlePhotoSelected(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        capturedDataUrl = reader.result;
+        const img = document.getElementById("photoPreview");
+        img.src = capturedDataUrl;
+        img.classList.add("visible");
+        document.getElementById("scanPhotoBtn").disabled = false;
+        document.getElementById("verifyGrowBtn").disabled = true;
+        document.getElementById("visionResult").innerText = "Photo loaded. Click 'Identify Photo (Groq Vision)' to analyze it.";
+      };
+      reader.readAsDataURL(file);
     }
 
-    function hasPersonalInfo(s) {
-      return /\+?\d[\d\s\-]{7,}\d/.test(s) || /\S+@\S+\.\S+/.test(s);
-    }
-
-    async function submitStage() {
-      const val = (document.getElementById("stageInput")?.value || "").trim();
-      if (!val) {
-        alert("Please enter your response for this stage.");
-        return;
-      }
-      if (stageIdx === 3 && hasPersonalInfo(val)) {
-        alert("Please remove personal information about other people (phone numbers or emails).");
-        return;
-      }
-
-      const btn = document.getElementById("submitBtn");
+    async function analyzePhotoWithGroq() {
+      if (!capturedDataUrl) return;
+      const btn = document.getElementById("scanPhotoBtn");
       btn.disabled = true;
-      btn.innerText = "Processing...";
+      btn.innerText = "Analyzing Photo...";
+      document.getElementById("visionResult").innerText = "Groq Vision is inspecting your captured photo...";
 
       try {
-        const prompt = `You are SahraSeed for Liwa (Al Dhafra, UAE).
-Stage ${stageIdx} of 5 (${STAGES[stageIdx - 1].name}).
-User entry: "${val}".
-Reply concisely in plain text (max 3 short sentences):
-- Stage 1: Confirm plastic types noted and soil unlocked for the seed.
-- Stage 2: Connect Liwa culture/hidden gems and craft building (free visitor keepsakes, festival art, or kids' crafts) to growing the sprout.
-- Stage 3: Support community connection with locals/users and growing the plant.
-- Stage 4: Identify likely plant from features (flowers, leaf reticulation, etc.) and oxygen/sustainability benefit in Liwa.
-- Stage 5: Grant a final Liwa community reward and a Memorability Rating from 1 to 5 (5 = most memorable) with brief reason.`;
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${GROQ_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: VISION_MODEL,
+            temperature: 0.25,
+            messages: [
+              {
+                role: "user",
+                content: [
+                  {
+                    type: "text",
+                    text: "Identify clearly what object, material, or item is in this photo. State what it is in 1-2 short sentences and note if it can be reused or recycled for Liwa desert sustainability."
+                  },
+                  {
+                    type: "image_url",
+                    image_url: { url: capturedDataUrl }
+                  }
+                ]
+              }
+            ]
+          })
+        });
+
+        if (!res.ok) throw new Error("Vision HTTP " + res.status);
+        const data = await res.json();
+        const reply = data.choices?.[0]?.message?.content?.trim() || "Item captured.";
+        lastIdentifiedLabel = reply;
+        document.getElementById("visionResult").innerText = reply;
+        document.getElementById("verifyGrowBtn").disabled = false;
+      } catch (err) {
+        lastIdentifiedLabel = "Captured desert/household item";
+        document.getElementById("visionResult").innerText =
+          "Could not reach vision API right now; you can still verify this capture to grow the 3D tree.";
+        document.getElementById("verifyGrowBtn").disabled = false;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Identify Photo (Groq Vision)";
+      }
+    }
+
+    function verifyAndGrowTree() {
+      verifiedCount += 1;
+      apply3DTreeGrowth();
+      document.getElementById("treeStatusText").innerText =
+        `Verified capture #${verifiedCount} (${lastIdentifiedLabel.slice(0, 90)}). The 3D tree in Liwa has grown!`;
+      document.getElementById("verifyGrowBtn").disabled = true;
+    }
+
+    // --- KIDS ASK WHAT TO MAKE TIED TO LIWA ---
+    async function askGroqKidsCraft() {
+      const kid = document.getElementById("kidName").value.trim() || "Young Maker";
+      const q = document.getElementById("kidQuestion").value.trim() ||
+        `What memorable craft can I make with ${lastIdentifiedLabel || "collected plastic and desert sand"} connected to Liwa?`;
+
+      const btn = document.getElementById("askCraftBtn");
+      btn.disabled = true;
+      btn.innerText = "Asking Groq...";
+      document.getElementById("kidCraftReply").innerText = "Creating a memorable Liwa craft idea...";
+
+      try {
+        const prompt = `A young kid (${kid}) in Liwa (Al Dhafra, UAE) asks: "${q}".
+Identified item context: "${lastIdentifiedLabel || "captured item"}".
+Give a clear, kid-friendly, memorable arts & crafts idea tied to Liwa culture, dunes, or keepsakes that kids can make (safe steps, no open-flame melting) in plain text (max 4 short sentences).`;
 
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
@@ -659,47 +483,52 @@ Reply concisely in plain text (max 3 short sentences):
             "Authorization": `Bearer ${GROQ_API_KEY}`
           },
           body: JSON.stringify({
-            model: GROQ_MODEL,
-            temperature: 0.4,
+            model: TEXT_MODEL,
+            temperature: 0.45,
             messages: [{ role: "user", content: prompt }]
           })
         });
 
-        let out = "Stage completed! Your action supports sustainability in Liwa.";
-        if (res.ok) {
-          const data = await res.json();
-          out = data.choices?.[0]?.message?.content?.trim() || out;
-        }
-
-        completed.add(stageIdx);
-        if (stageIdx < 5 && maxUnlocked < stageIdx + 1) maxUnlocked = stageIdx + 1;
-        document.getElementById("aiOutput").innerText = out;
-        renderAll();
-      } catch (e) {
-        completed.add(stageIdx);
-        if (stageIdx < 5 && maxUnlocked < stageIdx + 1) maxUnlocked = stageIdx + 1;
-        document.getElementById("aiOutput").innerText = "Stage completed! Progress updated.";
-        renderAll();
+        if (!res.ok) throw new Error("Text HTTP " + res.status);
+        const data = await res.json();
+        document.getElementById("kidCraftReply").innerText =
+          data.choices?.[0]?.message?.content?.trim() || "Try making a sand-textured Liwa keepsake!";
+      } catch (err) {
+        document.getElementById("kidCraftReply").innerText =
+          "Clean the item, decorate it with fine Liwa sand patterns, and craft a desert keepsake to remember Liwa!";
       } finally {
         btn.disabled = false;
-        btn.innerText = "Verify & Unlock Progress";
+        btn.innerText = "Ask Groq for Memorable Liwa Craft";
       }
     }
 
-    function nextStage() {
-      if (stageIdx < 5 && completed.has(stageIdx)) {
-        stageIdx += 1;
-        renderAll();
-      }
-    }
-
+    // --- ANIMATION LOOP ---
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.getElapsedTime();
-      camera.position.x = Math.sin(t * 0.12) * 2.4;
-      camera.lookAt(0, baseY + 2.0, 0);
-      centerGroup.rotation.y = Math.sin(t * 0.25) * 0.18;
+
+      if (diveActive && diveProgress < 1) {
+        diveProgress = Math.min(1, diveProgress + dt * 0.55);
+        const ease = 1 - Math.pow(1 - diveProgress, 3);
+        camera.position.lerpVectors(new THREE.Vector3(0, 34, 58), new THREE.Vector3(0, 5.2, 12.5), ease);
+      } else if (!diveActive && document.getElementById("intro-overlay").classList.contains("hidden")) {
+        camera.position.x = Math.sin(t * 0.14) * 2.2;
+        camera.position.y = 5.2 + Math.sin(t * 0.25) * 0.25;
+        camera.position.z = 12.5;
+      }
+
+      camera.lookAt(0, centerOriginY + 2.0, 0);
+      treeRoot.rotation.y = Math.sin(t * 0.25) * 0.16;
+
+      const arr = moteGeo.attributes.position.array;
+      for (let i = 0; i < arr.length; i += 3) {
+        arr[i] += 0.08;
+        if (arr[i] > 60) arr[i] = -60;
+      }
+      moteGeo.attributes.position.needsUpdate = true;
+
       renderer.render(scene, camera);
     }
     animate();
@@ -709,8 +538,6 @@ Reply concisely in plain text (max 3 short sentences):
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
-
-    renderAll();
   </script>
 </body>
 </html>
