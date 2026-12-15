@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SahraSeed — Tal Moreeb Reuse & Recycling Demo</title>
+  <title>SahraSeed — Liwa Festival Decor & Art Studio</title>
   <style>
     :root {
-      --surface: rgba(17, 14, 11, 0.78);
+      --surface: rgba(17, 14, 11, 0.8);
       --border: rgba(245, 222, 179, 0.18);
       --sand: #f4e4c1;
       --amber: #e59838;
@@ -60,10 +60,10 @@
     }
     .storm-sub { font-size: 13px; color: #fff3d6; opacity: 0.92; letter-spacing: 0.04em; }
 
-    /* Main Clean Layout */
+    /* Main Layout */
     .shell {
       position: relative; z-index: 2;
-      min-height: 100vh; max-width: 1120px; margin: 0 auto;
+      min-height: 100vh; max-width: 1140px; margin: 0 auto;
       padding: 24px 22px 36px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
     }
@@ -86,7 +86,7 @@
       background: var(--surface); backdrop-filter: blur(18px);
       border: 1px solid var(--border); border-radius: 20px;
       padding: 22px; box-shadow: 0 24px 55px rgba(15, 10, 5, 0.36);
-      max-width: 660px; width: 100%;
+      max-width: 740px; width: 100%;
     }
 
     .section-label {
@@ -129,16 +129,32 @@
     .run-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .result-card {
-      background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 14px; padding: 16px;
     }
-    .result-title { font-size: 15px; font-weight: 700; color: var(--sand); margin: 0 0 12px; }
-    .point { margin-bottom: 11px; font-size: 13.5px; line-height: 1.55; color: #ece8e1; }
+    .result-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .result-title { font-size: 16px; font-weight: 700; color: var(--sand); margin: 0; }
+    .art-pill {
+      font-size: 11px; font-weight: 600; color: #fde68a;
+      background: rgba(229, 152, 56, 0.16); border: 1px solid rgba(229, 152, 56, 0.35);
+      padding: 4px 10px; border-radius: 999px;
+    }
+
+    .point { margin-bottom: 12px; font-size: 13.5px; line-height: 1.55; color: #ece8e1; }
     .point:last-child { margin-bottom: 0; }
     .point b {
       display: block; font-size: 10.5px; letter-spacing: 0.09em;
-      text-transform: uppercase; color: var(--amber); margin-bottom: 2px;
+      text-transform: uppercase; color: var(--amber); margin-bottom: 3px;
     }
+
+    .tutorial-steps {
+      margin: 4px 0 0; padding-left: 18px;
+    }
+    .tutorial-steps li { margin-bottom: 5px; }
+    .tutorial-steps li:last-child { margin-bottom: 0; }
   </style>
 </head>
 <body>
@@ -157,53 +173,64 @@
   <div class="shell">
     <div class="topbar">
       <h1>SahraSeed</h1>
-      <div class="loc">Tal Moreeb • 22.9760° N, 53.7860° E</div>
+      <div class="loc">Tal Moreeb • Liwa Festival Craft & Recycling</div>
     </div>
 
     <div class="panel">
-      <div class="section-label">Reuse & UAE Recycling Guide</div>
+      <div class="section-label">Liwa Festival Decor & Art Tutorial</div>
 
       <div class="items-row">
         <button class="item-chip active" id="chip-0" onclick="pickPreset(0)">
           <strong>PET Water Bottle</strong>
-          <span>Dune & camp waste</span>
+          <span>Dune Lantern & Desert Vase</span>
         </button>
         <button class="item-chip" id="chip-1" onclick="pickPreset(1)">
           <strong>LDPE Plastic Bag</strong>
-          <span>Wind-blown film</span>
+          <span>Woven Sadu-Style Wall Art</span>
         </button>
         <button class="item-chip" id="chip-2" onclick="pickPreset(2)">
           <strong>PP Food Container</strong>
-          <span>Takeaway packaging</span>
+          <span>Sand-Textured Majlis Tray</span>
         </button>
         <button class="item-chip" id="chip-3" onclick="pickPreset(3)">
           <strong>HDPE Jug</strong>
-          <span>Liquid & supply container</span>
+          <span>Sculpted Dune Planter & Lamp</span>
         </button>
       </div>
 
       <div class="query-bar">
-        <input type="text" id="customInput" placeholder="Enter any plastic or waste item to check reuse & recycling..." />
-        <button class="run-btn" id="runBtn" onclick="runGuide()">Analyze</button>
+        <input type="text" id="customInput" placeholder="Type any waste item to get a Liwa Festival decor/art tutorial..." />
+        <button class="run-btn" id="runBtn" onclick="runGuide()">Build Tutorial</button>
       </div>
 
       <div class="result-card">
-        <div class="result-title" id="resTitle">PET Water Bottle</div>
-        <div class="point">
-          <b>Reuse</b>
-          <span id="resReuse">Rinse and reuse as a slow-drip watering spike for desert plants (poke two small holes in the cap and invert into the sand) or keep dry for camp supplies.</span>
+        <div class="result-header">
+          <div class="result-title" id="resTitle">PET Water Bottle</div>
+          <div class="art-pill" id="resProduct">Liwa Festival Piece: Warm-Glow Dune Lantern</div>
         </div>
+
+        <div class="point">
+          <b>Home Decor & Liwa Festival Art Tutorial</b>
+          <ol class="tutorial-steps" id="resTutorial">
+            <li>Wash and dry a clear PET bottle cleanly, then cut the lower half to form a smooth cylinder.</li>
+            <li>Coat the exterior lightly with non-toxic craft glue and press fine sifted Liwa sand onto the surface to mimic dune ripples.</li>
+            <li>Wrap natural twine or geometric desert motifs around the rim and place a warm LED tea light inside for a majlis or festival display piece.</li>
+          </ol>
+        </div>
+
         <div class="point">
           <b>How to Recycle in UAE</b>
-          <span id="resRecycle">Empty all liquid, crush flat to reduce volume, leave the cap on so it stays with the bottle during sorting, and place in a dry plastics bin.</span>
+          <span id="resRecycle">Empty all liquid, crush flat to reduce transport volume, keep the cap on so it stays with the bottle in sorting, and place in a dry plastics bin.</span>
         </div>
+
         <div class="point">
           <b>Desert, Soil & Health Impact</b>
           <span id="resImpact">Takes roughly 450 years to break down in desert heat, fragmenting into microplastics that contaminate soil and harm grazing camels and wildlife.</span>
         </div>
+
         <div class="point">
           <b>After Recycling</b>
-          <span id="resAfter">Processed into recycled polyester fiber, outdoor utility products, and nursery planters.</span>
+          <span id="resAfter">Processed into recycled polyester fiber, outdoor utility products, and durable nursery planters.</span>
         </div>
       </div>
     </div>
@@ -214,7 +241,6 @@
     const GROQ_API_KEY = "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";
     const GROQ_MODEL = "llama-3.3-70b-versatile";
 
-    // Build sandstorm wind streaks
     const streaksContainer = document.getElementById("stormStreaks");
     for (let i = 0; i < 24; i++) {
       const s = document.createElement("div");
@@ -225,7 +251,7 @@
       streaksContainer.appendChild(s);
     }
 
-    function showSandstorm(titleText = "SAHRASEED", subText = "Scanning Liwa waste & recycling profile...") {
+    function showSandstorm(titleText = "SAHRASEED", subText = "Preparing Liwa Festival craft & recycling guide...") {
       document.getElementById("stormTitle").innerText = titleText;
       document.getElementById("stormSub").innerText = subText;
       const el = document.getElementById("sandstorm");
@@ -240,28 +266,48 @@
     const PRESETS = [
       {
         title: "PET Water Bottle",
-        reuse: "Rinse and reuse as a slow-drip watering spike for desert plants (poke two small holes in the cap and invert into the sand) or keep dry for camp supplies.",
-        recycle: "Empty all liquid, crush flat to reduce volume, leave the cap on so it stays with the bottle during sorting, and place in a dry plastics bin.",
+        product: "Liwa Festival Piece: Warm-Glow Dune Lantern",
+        tutorial: [
+          "Wash and dry a clear PET bottle cleanly, then cut the lower half to form a smooth cylinder.",
+          "Coat the exterior lightly with non-toxic craft glue and press fine sifted Liwa sand onto the surface to mimic dune ripples.",
+          "Wrap natural twine or geometric desert motifs around the rim and place a warm LED tea light inside for a majlis or festival display piece."
+        ],
+        recycle: "Empty all liquid, crush flat to reduce transport volume, keep the cap on so it stays with the bottle in sorting, and place in a dry plastics bin.",
         impact: "Takes roughly 450 years to break down in desert heat, fragmenting into microplastics that contaminate soil and harm grazing camels and wildlife.",
-        after: "Processed into recycled polyester fiber, outdoor utility products, and nursery planters."
+        after: "Processed into recycled polyester fiber, outdoor utility products, and durable nursery planters."
       },
       {
         title: "LDPE Plastic Bag",
-        reuse: "Use as a clean pack-out bag for collecting camp litter or as a protective cover for gear and footwear in blowing sand.",
+        product: "Liwa Festival Piece: Woven Desert Tapestry Art",
+        tutorial: [
+          "Flatten clean LDPE bags, cut them into 2 cm strips, and join strips neatly to make long craft yarn strands.",
+          "Braid or weave the strands across a wooden frame using simple over-under patterns inspired by desert horizon lines.",
+          "Mount the finished woven panel on a wooden dowel to sell as a lightweight home wall hanging or festival art piece."
+        ],
         recycle: "Shake out sand and debris, keep dry, and bundle bags together inside one outer bag so wind does not scatter them.",
         impact: "Takes 20 to 1,000 years to degrade; lightweight bags drift across dunes and pose a severe ingestion hazard to camels and desert animals.",
         after: "Recycled into composite outdoor lumber, benches, and heavy-duty utility sheets."
       },
       {
         title: "PP Food Container",
-        reuse: "Clean and reuse for storing dry snacks, nails, cables, or small workshop and camping parts.",
+        product: "Liwa Festival Piece: Sand-Textured Majlis Bowl / Tray",
+        tutorial: [
+          "Degrease and thoroughly wash the PP container so no oil residue remains on the surface.",
+          "Apply a textured sand-and-acrylic paste coat around the outside wall for a tactile desert stone finish.",
+          "Finish the rim with a warm earth pigment band so it works as a decorative catchall tray for keys, dates, or incense cones."
+        ],
         recycle: "Wipe or rinse out leftover food and grease so contamination does not ruin a recycling batch, then place in plastics recycling.",
         impact: "Takes 20 to 30+ years under high desert sun while shedding chemical additives and microplastics into surrounding sand.",
         after: "Re-manufactured into reusable crates, storage containers, and industrial components."
       },
       {
         title: "HDPE Jug",
-        reuse: "Cut into a protective wind collar around a young plant or a simple scoop for dry sand or grain.",
+        product: "Liwa Festival Piece: Sculpted Dune Vessel & Planter",
+        tutorial: [
+          "Clean the HDPE jug completely and mark a sweeping wave-like cut line around the upper body.",
+          "Sand rough edges smooth and finish the outside with matte desert-tone paint or pressed sand texture.",
+          "Add a drainage layer at the bottom for a small succulent/desert plant or display it empty as a sculptural home vessel."
+        ],
         recycle: "Rinse out remaining liquid so it stays clean, flatten slightly, and drop into a rigid plastics recycling bin.",
         impact: "Persists for decades in arid conditions, breaking down into microplastic fragments that accumulate in soil.",
         after: "Recycled into irrigation pipes, outdoor furniture, and durable bins."
@@ -272,7 +318,12 @@
 
     function applyResult(data) {
       document.getElementById("resTitle").innerText = data.title;
-      document.getElementById("resReuse").innerText = data.reuse;
+      document.getElementById("resProduct").innerText = data.product || "Liwa Festival Decor & Art Piece";
+      const listEl = document.getElementById("resTutorial");
+      const steps = Array.isArray(data.tutorial) && data.tutorial.length > 0
+        ? data.tutorial
+        : [String(data.tutorial || "Clean the material, shape it safely for desert decor, and finish with natural textures.")];
+      listEl.innerHTML = steps.map((s) => `<li>${s}</li>`).join("");
       document.getElementById("resRecycle").innerText = data.recycle;
       document.getElementById("resImpact").innerText = data.impact;
       document.getElementById("resAfter").innerText = data.after;
@@ -284,7 +335,7 @@
       for (let i = 0; i < 4; i++) {
         document.getElementById("chip-" + i).classList.toggle("active", i === idx);
       }
-      await showSandstorm("SANDSTORM SHIFT", `Loading ${PRESETS[idx].title} profile...`);
+      await showSandstorm("SANDSTORM SHIFT", `Loading ${PRESETS[idx].title} festival tutorial...`);
       applyResult(PRESETS[idx]);
       hideSandstorm();
     }
@@ -292,7 +343,12 @@
     function localFallback(item) {
       return {
         title: item,
-        reuse: `Clean the ${item} and reuse it for practical dry storage or packing out camp waste rather than discarding it on the dunes.`,
+        product: `Liwa Festival Piece: Handcrafted ${item} Decor`,
+        tutorial: [
+          `Clean and dry the ${item} thoroughly so it is safe and clean to craft with.`,
+          `Shape or layer the material carefully using cold/safe craft techniques (no open melting of toxic fumes) and add desert sand or natural cord accents.`,
+          `Display as a home decor piece or sellable desert art item at Liwa Festival.`
+        ],
         recycle: `Remove food or liquid residue, keep it clean and dry, and place it in a recyclable plastics bin.`,
         impact: `Plastics break down slowly in desert heat, creating microplastics that harm soil, wildlife, and human health.`,
         after: `Recycled into secondary plastic products, composite materials, or utility items.`
@@ -305,21 +361,20 @@
       const btn = document.getElementById("runBtn");
 
       btn.disabled = true;
-      await showSandstorm("SANDSTORM SCAN", `Analyzing "${query}" for Liwa reuse & recycling...`);
+      await showSandstorm("SANDSTORM SCAN", `Crafting Liwa Festival tutorial for "${query}"...`);
 
       try {
-        if (!GROQ_API_KEY || GROQ_API_KEY.startsWith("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")) {
-          applyResult(custom ? localFallback(custom) : PRESETS[activePreset]);
-          return;
-        }
-
-        const prompt = `Item: "${query}". Context: Liwa desert (UAE).
-Return ONLY valid JSON with keys: "title", "reuse", "recycle", "impact", "after".
-- "title": clean name of the item
-- "reuse": practical ways to reuse it right now
-- "recycle": how to clean/prepare it for recycling
-- "impact": degradation time and harm to desert soil, animals/camels, and health
-- "after": what it becomes after recycling`;
+        const prompt = `Item: "${query}". Context: Liwa Festival (Al Dhafra, UAE), turning waste into home decor or art pieces people can make and sell at Liwa Festival, plus UAE recycling and desert impact.
+Return ONLY valid JSON with these exact keys:
+{
+  "title": "Clean name of the item",
+  "product": "Liwa Festival Piece: <short name of home decor or art item>",
+  "tutorial": ["Step 1...", "Step 2...", "Step 3..."],
+  "recycle": "How to clean/prepare it for UAE recycling",
+  "impact": "Degradation time and harm to desert soil, animals/camels, and health",
+  "after": "What it becomes after recycling"
+}
+Keep craft steps safe and practical (avoid dangerous open-flame melting instructions).`;
 
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
@@ -329,7 +384,7 @@ Return ONLY valid JSON with keys: "title", "reuse", "recycle", "impact", "after"
           },
           body: JSON.stringify({
             model: GROQ_MODEL,
-            temperature: 0.3,
+            temperature: 0.35,
             response_format: { type: "json_object" },
             messages: [
               { role: "system", content: "Respond only with valid JSON." },
@@ -350,7 +405,7 @@ Return ONLY valid JSON with keys: "title", "reuse", "recycle", "impact", "after"
       }
     }
 
-    // --- IMPROVED 3D TAL MOREEB DUNES + DRIFTING SAND ---
+    // --- 3D TAL MOREEB DUNES + DRIFTING SAND ---
     const canvas = document.getElementById("dune-canvas");
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xdcb482);
@@ -372,7 +427,6 @@ Return ONLY valid JSON with keys: "title", "reuse", "recycle", "impact", "after"
     sunLight.castShadow = true;
     scene.add(sunLight);
 
-    // Sculpted Tal Moreeb-style sharp dune ridges + sweeping slipfaces
     function moreebHeight(x, z) {
       const mainRidge = Math.exp(-Math.pow((z + 18 - x * 0.25) / 16, 2)) * 11.5;
       const secondaryWave = Math.sin(x * 0.045) * 3.4 + Math.cos(z * 0.04) * 2.8;
@@ -393,14 +447,12 @@ Return ONLY valid JSON with keys: "title", "reuse", "recycle", "impact", "after"
     const duneMat = new THREE.MeshStandardMaterial({
       color: 0xc98643,
       roughness: 0.9,
-      metalness: 0.03,
-      flatShading: false
+      metalness: 0.03
     });
     const duneMesh = new THREE.Mesh(duneGeo, duneMat);
     duneMesh.receiveShadow = true;
     scene.add(duneMesh);
 
-    // Wind-blown sand particles across the dune crest
     const count = 900;
     const sandGeo = new THREE.BufferGeometry();
     const positions = new Float32Array(count * 3);
@@ -416,7 +468,6 @@ Return ONLY valid JSON with keys: "title", "reuse", "recycle", "impact", "after"
     const sandPoints = new THREE.Points(sandGeo, sandMat);
     scene.add(sandPoints);
 
-    // Fade initial sandstorm after scene mounts
     window.addEventListener("load", () => {
       setTimeout(hideSandstorm, 750);
     });
