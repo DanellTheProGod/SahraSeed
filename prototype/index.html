@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SahraSeed — Interactive Liwa Reuse, Recycling & Seed Prototype</title>
+  <title>SahraSeed — Liwa Reuse, Recycling & Seed Prototype</title>
   <style>
     :root {
       --panel: rgba(18, 16, 13, 0.86);
@@ -12,7 +12,6 @@
       --sand: #f6e8cf;
       --amber: #f59e0b;
       --green: #22c55e;
-      --red: #ef4444;
       --text: #f5f5f4;
       --muted: #a8a29e;
     }
@@ -32,7 +31,6 @@
       max-width: 1240px; margin: 0 auto;
     }
 
-    /* Top Bar */
     header {
       display: flex; justify-content: space-between; align-items: center;
       gap: 12px; flex-wrap: wrap;
@@ -58,9 +56,7 @@
       cursor: pointer; transition: border-color 0.2s;
     }
     .hud-btn:hover { border-color: var(--amber); }
-    .hud-btn.connected { border-color: var(--green); color: #86efac; }
 
-    /* Drawer for API Key or Judge Tester Log */
     .drawer {
       background: var(--panel); backdrop-filter: blur(18px);
       border: 1px solid var(--border); border-radius: 14px;
@@ -68,14 +64,13 @@
     }
     .drawer.open { display: block; }
     .drawer-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    input[type="text"], input[type="password"], textarea {
+    input[type="text"] {
+      flex: 1; min-width: 220px;
       background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.18);
       color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 13px;
       font-family: inherit;
     }
-    input[type="text"], input[type="password"] { flex: 1; min-width: 220px; }
 
-    /* Main 2-Column Workspace */
     .grid {
       display: grid; grid-template-columns: 1.15fr 0.85fr;
       gap: 18px; margin-top: 16px; align-items: start;
@@ -94,7 +89,6 @@
     .card h2 { margin: 4px 0 8px; font-size: 19px; color: #fff; }
     .card p.desc { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: #d6d3d1; }
 
-    /* Quick Waste Chips for Judges/Testers */
     .preset-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
     }
@@ -123,13 +117,12 @@
       cursor: pointer;
     }
 
-    /* AI Reuse & Recycling Guide Output */
     .guide-box {
       background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.1);
       border-radius: 14px; padding: 14px 16px;
     }
     .guide-header {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; margin-bottom: 10px;
     }
     .mode-badge {
@@ -142,7 +135,6 @@
       letter-spacing: 0.06em; color: #fbbf24; margin-bottom: 2px;
     }
 
-    /* Right Panel: Seed Progress & Judge Tester Pad */
     .seed-status-box {
       background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.1);
       border-radius: 14px; padding: 14px; margin-bottom: 14px;
@@ -182,42 +174,26 @@
         </div>
 
         <div class="header-actions">
-          <button class="hud-btn" id="apiKeyBtn" onclick="toggleDrawer('apiDrawer')">🔑 Gemini API Key (Optional)</button>
           <button class="hud-btn" onclick="toggleDrawer('judgeGuideDrawer')">🧪 Judge / Tester Guide</button>
         </div>
       </header>
 
-      <!-- OPTIONAL GEMINI API KEY DRAWER -->
-      <div class="drawer" id="apiDrawer">
-        <div class="tag">Live Gemini AI Reuse & Recycling Engine</div>
-        <p style="margin:4px 0 8px; font-size:12.5px; color:#d6d3d1;">
-          Enter a Gemini API key to generate live, custom reuse & UAE recycling instructions for any item. Stored only in your browser (never committed to GitHub). Without a key, the built-in UAE dataset runs automatically.
-        </p>
-        <div class="drawer-row">
-          <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API key (AIza...)" />
-          <button class="btn-green" onclick="saveApiKey()">Save Key</button>
-          <button class="hud-btn" onclick="clearApiKey()">Clear</button>
-        </div>
-      </div>
-
-      <!-- JUDGE / TESTER QUICK WALKTHROUGH -->
       <div class="drawer" id="judgeGuideDrawer">
-        <div class="tag">How to Test SahraSeed in 45 Seconds</div>
+        <div class="tag">How Judges & Testers Can Use This Right Away</div>
         <p style="margin:4px 0 0; font-size:12.5px; color:#d6d3d1; line-height:1.5;">
-          <strong>1.</strong> Pick any Liwa festival waste item below (or type your own item like <em>"iced coffee cup"</em> or <em>"snack wrapper"</em>) and click <strong>Get Reuse & Recycling Guide</strong>.<br>
-          <strong>2.</strong> Review the practical reuse steps, UAE recycling preparation, and desert/camel health impact—watch the 3D desert dunes & Ghaf seed planter respond.<br>
-          <strong>3.</strong> Analyze <strong>3 items</strong> to unlock the nutrient soil layer and sprout the Ghaf seed, then record your tester feedback on the right!
+          <strong>1.</strong> Click any common Liwa waste item or type any item (e.g., <em>"plastic cup"</em>, <em>"snack wrapper"</em>, <em>"water bottle"</em>) and click <strong>Get Reuse & Recycling Guide</strong>.<br>
+          <strong>2.</strong> Powered live by <strong>Groq AI</strong> (with instant UAE fallback) to show practical reuse ideas, proper UAE recycling prep, and Liwa soil/camel/health impact.<br>
+          <strong>3.</strong> Complete <strong>3 items</strong> to unlock nutrient soil and sprout the Ghaf seed in the 3D desert planter, then log your tester feedback below.
         </p>
       </div>
     </div>
 
     <div class="grid">
-      <!-- LEFT: PRACTICAL REUSE & RECYCLING ASSISTANT -->
       <div class="card">
-        <div class="tag">Step 1 • Practical Action Over Passive Bins</div>
+        <div class="tag">Step 1 • Practical Reuse & Recycling Guidance</div>
         <h2>How Do I Reuse or Recycle This?</h2>
         <p class="desc">
-          Instead of guessing at generic bins in Liwa, select a common desert litter item or type any plastic item below to see <strong>how to reuse it immediately</strong>, <strong>how to prep it for UAE recycling</strong>, and <strong>what happens if left in the sand</strong>.
+          Select a common desert waste item or type any item below so judges and testers can see <strong>practical ways to reuse it</strong>, <strong>how to prep it for UAE recycling</strong>, and <strong>its impact on Liwa soil, wildlife, and health</strong>.
         </p>
 
         <div class="preset-grid">
@@ -240,14 +216,14 @@
         </div>
 
         <div class="custom-bar">
-          <input type="text" id="customItemInput" placeholder="Or type any item (e.g., plastic cutlery, juice pouch, snack wrapper)..." />
+          <input type="text" id="customItemInput" placeholder="Type any item (e.g., plastic cutlery, juice pouch, snack wrapper)..." />
           <button class="btn-primary" id="analyzeBtn" onclick="analyzeItem()">Get Reuse & Recycling Guide</button>
         </div>
 
         <div class="guide-box" id="guideOutput">
           <div class="guide-header">
             <strong id="outTitle" style="color:var(--sand); font-size:14px;">500ml PET Water Bottle (#1 PET)</strong>
-            <span class="mode-badge" id="engineBadge">Built-in UAE Dataset</span>
+            <span class="mode-badge" id="engineBadge">Ready • Groq AI</span>
           </div>
           <div class="guide-section">
             <b>1. How to Reuse It Right Now (Before Recycling)</b>
@@ -255,7 +231,7 @@
           </div>
           <div class="guide-section">
             <b>2. How to Recycle It Properly in the UAE</b>
-            <span id="outRecycle">Empty all liquid, crush flat to save transport volume, keep the cap screwed on (so small caps don't get lost in sorting machines), and place in the dry plastics bin.</span>
+            <span id="outRecycle">Empty all liquid, crush flat to save transport volume, keep the cap screwed on so small caps don't get lost in sorting machines, and place in the dry plastics bin.</span>
           </div>
           <div class="guide-section">
             <b>3. Degradation & Liwa Soil / Camel Impact</b>
@@ -268,12 +244,11 @@
         </div>
       </div>
 
-      <!-- RIGHT: SEED UNLOCK & LIVE TESTER FEEDBACK LOG -->
       <div class="card">
         <div class="tag">Step 2 • Behavioral Proof & Live Testing</div>
         <h2>Ghaf Seed Soil Unlock</h2>
         <p class="desc">
-          Each verified item you learn to reuse or recycle adds points toward unlocking nutrient soil for your native UAE Ghaf seed (watch the 3D planter in the desert scene).
+          Each item you explore for reuse and recycling unlocks progress toward nutrient soil for your native UAE Ghaf seed in the 3D desert planter.
         </p>
 
         <div class="seed-status-box">
@@ -285,11 +260,10 @@
           <div class="lock-msg" id="lockStatusMsg">🔒 Soil Layer Locked — Complete 3 reuse/recycling guides to unlock soil</div>
         </div>
 
-        <!-- LIVE TESTER / JUDGE FEEDBACK RECORDER -->
         <div class="tester-box">
           <div class="tag">Milestone 3 • Judge & External Tester Log</div>
           <p class="desc" style="margin-top:4px; margin-bottom:8px;">
-            Tested this prototype? Add your role and honest feedback below (stored locally and copyable for Milestone 3 submission).
+            Log your role and feedback as you test the prototype.
           </p>
           <div class="drawer-row" style="margin-top:0;">
             <input type="text" id="testerRole" placeholder="Your role (e.g., Judge, Student, Resident)" />
@@ -308,7 +282,9 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    // --- BUILT-IN UAE REUSE & RECYCLING PRESETS ---
+    const GROQ_API_KEY = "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";
+    const GROQ_MODEL = "llama-3.3-70b-versatile";
+
     const PRESETS = [
       {
         title: "500ml PET Water Bottle (#1 PET)",
@@ -343,40 +319,10 @@
     let selectedPresetIdx = 0;
     let completedItems = new Set();
 
-    // --- DRAWERS & API KEY STORAGE ---
     function toggleDrawer(id) {
-      const el = document.getElementById(id);
-      el.classList.toggle("open");
+      document.getElementById(id).classList.toggle("open");
     }
 
-    function saveApiKey() {
-      const val = document.getElementById("geminiKeyInput").value.trim();
-      if (!val) return;
-      localStorage.setItem("sahraseed_gemini_key", val);
-      updateApiKeyBadge();
-      document.getElementById("apiDrawer").classList.remove("open");
-    }
-
-    function clearApiKey() {
-      localStorage.removeItem("sahraseed_gemini_key");
-      document.getElementById("geminiKeyInput").value = "";
-      updateApiKeyBadge();
-    }
-
-    function updateApiKeyBadge() {
-      const key = localStorage.getItem("sahraseed_gemini_key");
-      const btn = document.getElementById("apiKeyBtn");
-      if (key) {
-        btn.classList.add("connected");
-        btn.innerText = "🔑 Gemini API: Connected";
-      } else {
-        btn.classList.remove("connected");
-        btn.innerText = "🔑 Gemini API Key (Optional)";
-      }
-    }
-    updateApiKeyBadge();
-
-    // --- PRESET & GEMINI ANALYSIS ---
     function selectPreset(idx) {
       selectedPresetIdx = idx;
       document.getElementById("customItemInput").value = "";
@@ -396,67 +342,67 @@
       document.getElementById("outNext").innerText = data.next;
     }
 
+    function fallbackGuide(itemName) {
+      return {
+        title: `${itemName} (UAE Practical Guide)`,
+        reuse: `Clean and dry the ${itemName} so it can be reused for organizing camp gear, dry snacks, or packing out waste rather than being abandoned on the dunes.`,
+        recycle: `Remove food or liquid residue, keep it clean and dry, and place it in a recyclable plastics collection bin in the UAE.`,
+        impact: `Single-use plastics take decades to hundreds of years to break down in Liwa heat, fragmenting into microplastics that harm desert soil, camels, and human health.`,
+        next: `Sorted plastic feedstock can be recycled into composite outdoor materials, planters, and utility products.`
+      };
+    }
+
     async function analyzeItem() {
       const customText = document.getElementById("customItemInput").value.trim();
       const targetQuery = customText || PRESETS[selectedPresetIdx].title;
-      const apiKey = localStorage.getItem("sahraseed_gemini_key");
       const btn = document.getElementById("analyzeBtn");
 
-      if (!apiKey) {
-        // Fallback mode when no API key is set
-        if (!customText) {
-          renderGuide(PRESETS[selectedPresetIdx], "Built-in UAE Dataset");
-          markItemCompleted(PRESETS[selectedPresetIdx].title);
-        } else {
-          const fallback = {
-            title: `${customText} (General Plastic Guidance)`,
-            reuse: `Clean and dry the ${customText} so it can be reused for organizing camp gear, dry snacks, or trash pack-out before disposal.`,
-            recycle: `Remove food/liquid residue, separate mixed materials (paper/foil vs. plastic), and place clean dry plastic in a UAE recyclable plastics bin.`,
-            impact: `Most single-use plastics take 20–500+ years to fragment in Liwa desert heat, creating microplastics that harm soil and grazing camels.`,
-            next: `Clean sorted polymers can be pelletized into composite lumber, outdoor furniture, or agricultural crates. (Add a Gemini API key at the top for item-specific AI analysis!)`
-          };
-          renderGuide(fallback, "Built-in Fallback");
-          markItemCompleted(customText);
-        }
+      if (!GROQ_API_KEY || GROQ_API_KEY.startsWith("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")) {
+        const fb = customText ? fallbackGuide(customText) : PRESETS[selectedPresetIdx];
+        renderGuide(fb, "Built-in UAE Dataset");
+        markItemCompleted(fb.title);
         return;
       }
 
-      // Live Gemini API call
       btn.disabled = true;
-      btn.innerText = "Asking Gemini AI...";
+      btn.innerText = "Asking Groq AI...";
       try {
-        const prompt = `You are an environmental & practical reuse assistant for Liwa (Al Dhafra, UAE). A user has this waste item: "${targetQuery}".
-Return ONLY valid JSON with these exact 5 keys (no markdown fences):
+        const prompt = `You are a practical environmental, reuse, and recycling assistant for Liwa (Al Dhafra, UAE). Item: "${targetQuery}".
+Respond ONLY with valid JSON using these exact keys:
 {
-  "title": "Item name & likely polymer code",
-  "reuse": "2 practical, realistic ways to reuse this item immediately at a desert camp or home",
-  "recycle": "How to clean/prepare it properly for UAE recycling bins",
+  "title": "Item name & likely polymer type",
+  "reuse": "2 practical ways to reuse this item right now at a desert camp or home",
+  "recycle": "How to prep and sort it for UAE recycling",
   "impact": "Approximate degradation time in desert heat and specific harm to Liwa soil, camels, and human health",
-  "next": "What recycled products it gets manufactured into"
+  "next": "What it gets recycled into"
 }`;
 
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: "application/json" }
-            })
-          }
-        );
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${GROQ_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: GROQ_MODEL,
+            temperature: 0.3,
+            response_format: { type: "json_object" },
+            messages: [
+              { role: "system", content: "Return strictly valid JSON only." },
+              { role: "user", content: prompt }
+            ]
+          })
+        });
 
-        if (!res.ok) throw new Error("API error " + res.status);
-        const json = await res.json();
-        const rawText = json.candidates[0].content.parts[0].text;
-        const parsed = JSON.parse(rawText);
-
-        renderGuide(parsed, "Live Gemini 2.5 Flash");
+        if (!res.ok) throw new Error("Groq HTTP " + res.status);
+        const data = await res.json();
+        const parsed = JSON.parse(data.choices[0].message.content);
+        renderGuide(parsed, `Live Groq (${GROQ_MODEL})`);
         markItemCompleted(parsed.title || targetQuery);
       } catch (err) {
-        alert("Gemini API request failed (check your key or quota). Falling back to built-in UAE dataset.");
-        renderGuide(PRESETS[selectedPresetIdx], "Fallback Dataset");
+        const fb = customText ? fallbackGuide(customText) : PRESETS[selectedPresetIdx];
+        renderGuide(fb, "Fallback Dataset");
+        markItemCompleted(fb.title);
       } finally {
         btn.disabled = false;
         btn.innerText = "Get Reuse & Recycling Guide";
@@ -480,7 +426,6 @@ Return ONLY valid JSON with these exact 5 keys (no markdown fences):
       }
     }
 
-    // --- TESTER / JUDGE FEEDBACK LOG ---
     function loadTesters() {
       const saved = JSON.parse(localStorage.getItem("sahraseed_testers") || "[]");
       const list = document.getElementById("testerList");
@@ -522,7 +467,6 @@ Return ONLY valid JSON with these exact 5 keys (no markdown fences):
     }
     loadTesters();
 
-    // --- THREE.JS REALISTIC DESERT & 3D GHAF PLANTER ---
     const canvas = document.getElementById("bg-canvas");
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xd8b07e);
@@ -554,7 +498,6 @@ Return ONLY valid JSON with these exact 5 keys (no markdown fences):
     );
     scene.add(dunes);
 
-    // 3D Terracotta Planter & Ghaf Seed positioned in lower-right foreground
     const planter = new THREE.Group();
     planter.position.set(3.4, 0.8, 3.2);
 
@@ -599,7 +542,6 @@ Return ONLY valid JSON with these exact 5 keys (no markdown fences):
       sprout.visible = true;
     }
 
-    // Initialize first item view
     markItemCompleted(PRESETS[0].title);
 
     const clock = new THREE.Clock();
