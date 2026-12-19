@@ -216,7 +216,7 @@
     </div>
   </section>
 
-  <!-- 4. MAIN APP SHELL (CENTER-STAGE MAP + 7 TABS + BOTTOM DOCK) -->
+  <!-- 4. MAIN APP SHELL (CENTER-STAGE MAP + 8 TABS + BOTTOM DOCK) -->
   <div id="app-shell" class="hidden fixed inset-0 z-10 pointer-events-none">
 
     <!-- Top HUD Bar (Always visible on Map, adapts on sub-tabs) -->
@@ -281,14 +281,14 @@
       </button>
     </div>
 
-    <!-- CONTENT CONTAINER FOR FEED / ONLINE / WHISPERS / AI / SATCHEL / VOICE -->
+    <!-- CONTENT CONTAINER FOR FEED / ONLINE / WHISPERS / AI / SATCHEL / CRAFTS / VOICE -->
     <main id="tab-content-container" class="hidden fixed top-28 bottom-24 left-0 right-0 z-10 overflow-y-auto hud-scroll px-4 pointer-events-auto">
       <div id="tab-content-inner" class="max-w-2xl mx-auto space-y-4 pb-6"></div>
     </main>
 
-    <!-- BOTTOM DOCK (MATCHING OASISDOCK: 7 TABS) -->
+    <!-- BOTTOM DOCK (8 TABS: INCLUDES CRAFTS) -->
     <nav class="fixed bottom-3 left-3 right-3 z-20 flex justify-center pointer-events-none">
-      <div class="oasis-glass rounded-[22px] p-1.5 flex items-center gap-1 w-full max-w-xl pointer-events-auto">
+      <div class="oasis-glass rounded-[22px] p-1.5 flex items-center gap-1 w-full max-w-2xl pointer-events-auto">
         <button data-tab="map" onclick="switchTab('map')" class="dock-btn flex-1 py-2 rounded-[14px] flex flex-col items-center gap-0.5 text-[#f2e0b2] text-[9px] font-semibold transition dock-item-active">
           <span class="text-sm leading-none">🗺</span><span>Map</span>
         </button>
@@ -306,6 +306,9 @@
         </button>
         <button data-tab="satchel" onclick="switchTab('satchel')" class="dock-btn flex-1 py-2 rounded-[14px] flex flex-col items-center gap-0.5 text-[#f2e0b2] text-[9px] font-semibold transition">
           <span class="text-sm leading-none">▣</span><span>Satchel</span>
+        </button>
+        <button data-tab="crafts" onclick="switchTab('crafts')" class="dock-btn flex-1 py-2 rounded-[14px] flex flex-col items-center gap-0.5 text-[#f2e0b2] text-[9px] font-semibold transition">
+          <span class="text-sm leading-none">🏺</span><span>Crafts</span>
         </button>
         <button data-tab="voice" onclick="switchTab('voice')" class="dock-btn flex-1 py-2 rounded-[14px] flex flex-col items-center gap-0.5 text-[#f2e0b2] text-[9px] font-semibold transition">
           <span class="text-sm leading-none">🔊</span><span>Voice</span>
@@ -329,7 +332,7 @@
   <div id="tutorial-banner" class="hidden fixed bottom-24 left-3 right-3 z-30 flex justify-center pointer-events-none">
     <div class="oasis-glass rounded-[24px] max-w-lg w-full p-4 space-y-2.5 pointer-events-auto">
       <div class="flex items-center justify-between">
-        <span id="tut-step-label" class="font-mono-tech text-[10px] font-bold tracking-[0.18em] text-[#e0ad57]">GUIDE · 1/7</span>
+        <span id="tut-step-label" class="font-mono-tech text-[10px] font-bold tracking-[0.18em] text-[#e0ad57]">GUIDE · 1/8</span>
         <button onclick="endTutorial()" class="text-[11px] font-bold text-[#b3c4bc]">Skip</button>
       </div>
       <div id="tut-title" class="font-semibold text-sm text-[#f2e0b2]">Interactive Sanctuary Map</div>
@@ -350,11 +353,11 @@
 
   <script>
     /* =========================================================================
-       1. PERSISTENT STATE & STAGE SPECIFICATIONS
+1. PERSISTENT STATE & STAGE SPECIFICATIONS
        ========================================================================= */
     const STORAGE_KEY = "SahraSeed.LiveMesh.v15";
 
-    const TABS = ["map", "feed", "online", "whispers", "ai", "satchel", "voice"];
+    const TABS = ["map", "feed", "online", "whispers", "ai", "satchel", "crafts", "voice"];
 
     const TAB_META = {
       map: {
@@ -393,6 +396,12 @@
         tutTitle: "Your Shareable Satchel",
         tutDetail: "Add gear you have available to share (gloves, PET bottles, watering cans). It appears on your profile and in Whispers."
       },
+      crafts: {
+        title: "AI Crafts Studio",
+        line: "Enter collected materials to get step-by-step Liwa craft instructions (+12 Seeds).",
+        tutTitle: "AI-Assisted Crafts",
+        tutDetail: "List what you have (PET bottles, HDPE caps, palm fronds, cardboard, etc.) and the AI generates tailored instructions for local Liwa-inspired crafts."
+      },
       voice: {
         title: "Voice & Translation",
         line: "Dictate in English, translate, and speak aloud.",
@@ -400,6 +409,27 @@
         tutDetail: "Type or speak in English, translate into Arabic, Hindi, Urdu, Malayalam, Japanese, Chinese, or Korean, and play aloud."
       }
     };
+
+    const CRAFT_GUIDES = [
+      {
+        title: "PET Drip-Irrigation Planter",
+        material: "PET Bottle · Twine",
+        difficulty: "Easy",
+        steps: "Cut a clean 1.5L PET bottle in half, invert the top spout into the base with a cotton wick, and fill with Liwa soil for slow root watering."
+      },
+      {
+        title: "HDPE Cap Mosaic Coaster",
+        material: "HDPE Caps · Tray",
+        difficulty: "Medium",
+        steps: "Sort rinsed bottle caps by desert hue (sand, amber, emerald), arrange them tightly on a metal tray, and press into a heat-safe mat."
+      },
+      {
+        title: "Woven Date-Palm Seed Pouch",
+        material: "Palm Fronds · Cord",
+        difficulty: "Traditional",
+        steps: "Soften fallen palm strips in cool water, plait into a flat ribbon (khoos style), and stitch the edges to store collected Ghaf seeds."
+      }
+    ];
 
     const STAGE_SPECS = [
       {
@@ -473,6 +503,8 @@
       currentUserId: null,
       users: [],
       posts: [],
+      crafts: [],
+      lastCraftPlan: null,
       notifications: [],
       messages: {},
       readWatermarks: {},
@@ -498,6 +530,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           store = { ...store, ...parsed };
+          if (!Array.isArray(store.crafts)) store.crafts = [];
         }
       } catch (_) {}
     }
@@ -508,6 +541,7 @@
           currentUserId: store.currentUserId,
           users: store.users,
           posts: store.posts,
+          crafts: store.crafts,
           notifications: store.notifications,
           messages: store.messages,
           readWatermarks: store.readWatermarks,
@@ -555,7 +589,7 @@
     }
 
     /* =========================================================================
-       2. AI VALIDATORS & STEWARD ASSISTANT
+2. AI VALIDATORS & STEWARD ASSISTANT
        ========================================================================= */
     function validatePost(text) {
       const trimmed = (text || "").trim();
@@ -576,6 +610,17 @@
       return { ok: true, reason: "" };
     }
 
+    function validateSatchelItem(raw) {
+      const trimmed = (raw || "").trim().toLowerCase();
+      if (trimmed.length < 2 || /^\d+$/.test(trimmed)) {
+        return { ok: false, reason: "Enter a real item name (e.g., gloves, PET bottles, watering can)." };
+      }
+      if (trimmed.length < 3 || trimmed.includes("asdf") || trimmed.includes("qwerty")) {
+        return { ok: false, reason: "Add a specific, shareable item name rather than random text." };
+      }
+      return { ok: true, reason: "" };
+    }
+
     function aiReply(prompt) {
       const u = currentUser() || { stage: 1, seeds: 20, items: [] };
       const q = prompt.toLowerCase();
@@ -587,13 +632,122 @@
         return "Sort PET (#1 clear bottles) and HDPE (#2 jugs) separately from soft films. Clean, dry items are easiest for Local Guides to accept.";
       }
       if (q.includes("seed") || q.includes("point") || q.includes("earn")) {
-        return `You have ${u.seeds} Seeds. Earn +10 for meaningful posts, +2 for likes, +5 for replies, and +15 to +25 when unlocking Grove stages.`;
+        return `You have ${u.seeds} Seeds. Earn +10 for meaningful posts, +2 for likes, +5 for replies, +12 for crafts, and +15 to +25 when unlocking Grove stages.`;
       }
       return `I can coach your Stage ${u.stage}/5 Grove unlock, check plastic sorting, review your ${(u.items || []).length} satchel item(s), or help phrase a Whisper.`;
     }
 
+    function generateLiwaCraftPlan(rawMaterials) {
+      const text = (rawMaterials || "").trim();
+      const q = text.toLowerCase();
+
+      if (/(pet|bottle|jug|plastic)/.test(q) && /(cap|lid|hdpe)/.test(q)) {
+        return {
+          title: "Liwa Oasis Self-Watering Planter & Cap Mosaic",
+          materials: text,
+          difficulty: "Easy · 25 min",
+          inspiration: "Inspired by traditional Liwa falaj irrigation and desert mosaic colors.",
+          steps: [
+            "Rinse the PET bottle and HDPE caps thoroughly and dry them in the sun.",
+            "Cut the PET bottle horizontally about one-third down from the cap.",
+            "Poke 2–3 small drainage holes in the cap, screw it on lightly, and invert the top half into the bottom base.",
+            "Fill the bottom base with water, fill the top funnel with Liwa sand/soil mix, and plant a date pit or herb seed.",
+            "Arrange the colored HDPE caps around the rim (use twine or glue) to mimic geometric Al Sadu / desert dune bands."
+          ]
+        };
+      }
+      if (/(pet|bottle|jug)/.test(q)) {
+        return {
+          title: "Falaj-Inspired Drip-Irrigation Planter",
+          materials: text,
+          difficulty: "Easy · 15 min",
+          inspiration: "Modeled after Liwa's slow-release underground falaj water channels.",
+          steps: [
+            "Clean and dry your PET bottle(s) completely, removing loose labels.",
+            "Cut the bottle in half. Flip the spout half upside down into the lower reservoir.",
+            "Thread a strip of cotton cloth, twine, or shoelace through the cap hole as a moisture wick.",
+            "Pour water into the lower reservoir and fill the upper funnel with soil and a sapling or seed.",
+            "Place in partial shade near a window or patio; the wick draws water slowly just like oasis soil."
+          ]
+        };
+      }
+      if (/(cap|lid|hdpe)/.test(q)) {
+        return {
+          title: "Al Sadu Geometric Cap Coaster / Wall Tile",
+          materials: text,
+          difficulty: "Medium · 30 min",
+          inspiration: "Inspired by traditional UAE Al Sadu weaving diamonds and Liwa sunset tones.",
+          steps: [
+            "Wash and sort your HDPE caps by color (reds, golds, creams, greens, blacks).",
+            "Sketch a diamond or chevron Al Sadu pattern on a flat piece of cardboard or metal tray.",
+            "Arrange the caps tightly edge-to-edge following your dune/diamond pattern.",
+            "Glue each cap down securely (or press them neatly into a shallow tray rim for a no-glue mosaic).",
+            "Use it as a heat-safe tea/gahwa coaster or hang it as a Liwa heritage wall accent."
+          ]
+        };
+      }
+      if (/(palm|frond|leaf|leaves|fiber|rope|twine)/.test(q)) {
+        return {
+          title: "Khoos-Style Seed Pouch & Bookmark",
+          materials: text,
+          difficulty: "Traditional · 35 min",
+          inspiration: "Inspired by Liwa's heritage khoos (date-palm frond) weaving craft.",
+          steps: [
+            "Soak fallen date-palm strips in cool water for 10 minutes until pliable.",
+            "Trim edges evenly into thin flat ribbons of equal width.",
+            "Plait 3–5 strips tightly in an over-under weave to create a sturdy mat strip.",
+            "Fold the woven strip into a pocket and lace the sides together using twine or palm fiber.",
+            "Store collected Ghaf or date seeds inside, ready for planting."
+          ]
+        };
+      }
+      if (/(cardboard|box|paper|carton)/.test(q)) {
+        return {
+          title: "Liwa Watchtower & Dune Lantern",
+          materials: text,
+          difficulty: "Medium · 30 min",
+          inspiration: "Inspired by the mud-brick watchtowers of Liwa Oasis.",
+          steps: [
+            "Rinse and flatten your cardboard or carton panels.",
+            "Draw and cut four slightly tapered walls with triangular crenellations at the top like a Liwa fort.",
+            "Cut small diamond or palm-tree windows out of each wall for light to shine through.",
+            "Tape or glue the walls into a square tower and add a base flap.",
+            "Place a battery-operated LED tealight inside to cast warm oasis shadows at night."
+          ]
+        };
+      }
+      if (/(tin|can|metal|jar|glass)/.test(q)) {
+        return {
+          title: "Desert Starlight Pierced Lantern",
+          materials: text,
+          difficulty: "Medium · 25 min",
+          inspiration: "Inspired by night skies over the Rub' al Khali dunes near Liwa.",
+          steps: [
+            "Wash and dry the can or glass jar carefully; smooth any sharp edges with tape.",
+            "Sketch a crescent moon, Ghaf leaf, or geometric stars on paper and wrap it around the container.",
+            "For a tin can: gently mark the dots along your pattern (or paint the pattern directly on a glass jar).",
+            "Wrap natural twine or fabric scraps around the top rim as a hanger.",
+            "Drop in an LED light to illuminate your space with desert star patterns."
+          ]
+        };
+      }
+      return {
+        title: `Liwa Upcycled Heritage Piece (${text.slice(0, 26)}${text.length > 26 ? "…" : ""})`,
+        materials: text,
+        difficulty: "Creative · 20–30 min",
+        inspiration: "Inspired by the resourceful spirit of Liwa oasis communities.",
+        steps: [
+          `Sort and clean your collected items (${text}) so they are dry and safe to handle.`,
+          "Separate structural pieces (bottles, cans, cardboard) from decorative elements (caps, twine, fabric, palm strips).",
+          "Build a sturdy base inspired by Liwa dune curves, a fort wall, or a planter pot.",
+          "Layer colors in repeating horizontal bands to echo Al Sadu textiles and layered desert sand.",
+          "Give it a practical purpose—such as a seed starter, desk organizer, or shade marker—and log it below for +12 Seeds."
+        ]
+      };
+    }
+
     /* =========================================================================
-       3. AUTH & ACCOUNT FLOW
+3. AUTH & ACCOUNT FLOW
        ========================================================================= */
     function setAuthMode(isSignUp) {
       store.authModeSignUp = isSignUp;
@@ -689,7 +843,7 @@
     }
 
     /* =========================================================================
-       4. HUD, TABS & CHANNEL-DRAWN AWAKENING PER PAGE
+4. HUD, TABS & CHANNEL-DRAWN AWAKENING PER PAGE
        ========================================================================= */
     let channelStart = 0;
 
@@ -722,6 +876,7 @@
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
+      // Subtle living ambient glow behind the active page focal point
       const glow = ctx.createRadialGradient(focalX, focalY, 20, focalX, focalY, Math.min(w, h) * 0.48);
       glow.addColorStop(0, `rgba(224, 173, 87, ${(0.06 * p).toFixed(3)})`);
       glow.addColorStop(1, "rgba(0, 0, 0, 0)");
@@ -730,6 +885,7 @@
 
       const tab = store.activeTab;
       if (tab === "map") {
+        // 5 gently undulating dune crests drawn progressively
         for (let layer = 0; layer < 5; layer++) {
           const baseY = h * (0.64 + layer * 0.068);
           const phase = t * (layer % 2 === 0 ? 0.8 : -0.6) + layer * 0.9;
@@ -745,11 +901,13 @@
           }
           ctx.stroke();
         }
+        // Astrolabe arc around the 3D specimen
         ctx.strokeStyle = `rgba(242, 224, 178, ${(settle * 0.52).toFixed(3)})`;
         ctx.lineWidth = 1.0;
         ctx.beginPath();
         ctx.arc(focalX, focalY, Math.min(w, h) * 0.26, -Math.PI * 0.85, -Math.PI * 0.85 + Math.PI * 1.35 * p);
         ctx.stroke();
+        // Radial conduits to the 5 beacons
         const beacons = [[0.19, 0.27], [0.81, 0.27], [0.17, 0.61], [0.83, 0.61], [0.50, 0.70]];
         ctx.strokeStyle = `rgba(242, 224, 178, ${(settle * 0.42).toFixed(3)})`;
         ctx.lineWidth = 1.0;
@@ -762,6 +920,7 @@
           ctx.stroke();
         });
       } else if (tab === "feed") {
+        // 7 staggered horizontal dispatch rules
         for (let i = 0; i < 7; i++) {
           const lp = Math.max(0, Math.min(1, (p * 1.35) - i * 0.06));
           if (lp <= 0) continue;
@@ -774,6 +933,7 @@
           ctx.stroke();
         }
       } else if (tab === "online") {
+        // 4 concentric meridian arcs in cyan/teal
         ctx.strokeStyle = `rgba(107, 224, 214, ${(settle * 0.62).toFixed(3)})`;
         ctx.lineWidth = 1.15;
         for (let i = 1; i <= 4; i++) {
@@ -783,6 +943,7 @@
           ctx.stroke();
         }
       } else if (tab === "whispers") {
+        // 5 paired diagonal signal ribbons drawn edge-to-edge
         for (let i = 0; i < 5; i++) {
           const y = 120 + i * 48;
           ctx.strokeStyle = `rgba(242, 224, 178, ${(settle * 0.56).toFixed(3)})`;
@@ -800,6 +961,7 @@
           ctx.stroke();
         }
       } else if (tab === "ai") {
+        // 4 nested sacred diamond lattices drawn progressively along all 4 sides
         ctx.strokeStyle = `rgba(224, 173, 87, ${(settle * 0.64).toFixed(3)})`;
         ctx.lineWidth = 1.05;
         for (let i = 1; i <= 4; i++) {
@@ -819,7 +981,8 @@
           }
           ctx.stroke();
         }
-      } else if (tab === "satchel") {
+      } else if (tab === "satchel" || tab === "crafts") {
+        // 4 nested rounded inventory brackets drawn with dash offset
         ctx.strokeStyle = `rgba(224, 173, 87, ${(settle * 0.56).toFixed(3)})`;
         ctx.lineWidth = 1.05;
         for (let i = 0; i < 4; i++) {
@@ -836,6 +999,7 @@
           ctx.restore();
         }
       } else if (tab === "voice") {
+        // 5 oscillating harmonic sine waves in seafoam teal
         ctx.strokeStyle = `rgba(112, 230, 210, ${(settle * 0.70).toFixed(3)})`;
         ctx.lineWidth = 1.2;
         for (let i = 0; i < 5; i++) {
@@ -872,6 +1036,7 @@
       document.getElementById("map-stage-pill-icon").textContent = u.stage === 1 ? "🔒" : "🌿";
       document.getElementById("map-stage-pill-text").textContent = `Stage ${spec.stage} · ${spec.name} — ${spec.subtitle}`;
 
+      // Unread Whispers badge on bottom dock
       const whisperUnread = totalUnreadWhispers();
       const whisperBtn = document.querySelector('.dock-btn[data-tab="whispers"]');
       if (whisperBtn) {
@@ -1047,6 +1212,57 @@
             </div>
           `).join("")}
         `;
+      } else if (store.activeTab === "crafts") {
+        const plan = store.lastCraftPlan;
+        const satchelList = u.items || [];
+        const myCrafts = store.crafts || [];
+        inner.innerHTML = header + `
+          <div class="oasis-glass rounded-[22px] p-4 space-y-3">
+            <div class="text-xs font-bold text-[#f2e0b2]">AI Craft Assistant</div>
+            <p class="text-[11px] text-[#b3c4bc]">List the materials you collected and the AI will give you detailed instructions to make a local Liwa-inspired craft.</p>
+            <textarea id="craft-materials-input" rows="2" placeholder="e.g. PET bottles, HDPE caps, twine, palm fronds..." class="oasis-input w-full rounded-2xl p-3 text-xs">${plan ? plan.materials : ''}</textarea>
+            <div class="flex flex-wrap gap-1.5">
+              ${satchelList.length > 0 ? `<button onclick="useSatchelForCraft()" class="px-3 py-1 rounded-full bg-white/10 border border-[#e0ad57]/30 text-[10px] font-semibold text-[#f2e0b2]">Use my Satchel (${satchelList.length})</button>` : ''}
+              <button onclick="quickFillCraft('PET bottles, HDPE caps')" class="px-3 py-1 rounded-full bg-white/5 border border-[#e0ad57]/20 text-[10px] text-[#b3c4bc]">PET bottles + caps</button>
+              <button onclick="quickFillCraft('Date palm fronds, twine')" class="px-3 py-1 rounded-full bg-white/5 border border-[#e0ad57]/20 text-[10px] text-[#b3c4bc]">Palm fronds</button>
+              <button onclick="quickFillCraft('Cardboard box, paper')" class="px-3 py-1 rounded-full bg-white/5 border border-[#e0ad57]/20 text-[10px] text-[#b3c4bc]">Cardboard</button>
+            </div>
+            <div id="craft-err" class="hidden text-xs text-[#ffb873]"></div>
+            <button onclick="askAICraft()" class="gold-cta w-full py-2.5 rounded-full text-xs font-bold">✦ Generate Liwa Craft Instructions</button>
+          </div>
+
+          ${plan ? `
+            <div class="oasis-glass rounded-[22px] p-4 space-y-3 border border-[#e0ad57]/50">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-[#f2e0b2]">${plan.title}</div>
+                  <div class="text-[10px] font-mono-tech text-[#e0ad57] mt-0.5">${plan.materials}</div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-[9px] font-semibold text-[#f5f7f5] shrink-0">${plan.difficulty}</span>
+              </div>
+              <div class="text-[11px] text-[#b3c4bc] italic">${plan.inspiration}</div>
+              <div class="p-3 rounded-2xl bg-black/30 space-y-2">
+                ${plan.steps.map((s, i) => `<div class="flex gap-2 text-xs leading-relaxed"><span class="text-[#e0ad57] font-bold shrink-0">${i + 1}.</span><span class="text-[#f5f7f5]/95">${s}</span></div>`).join("")}
+              </div>
+              <button onclick="saveCurrentCraft()" class="gold-cta w-full py-2.5 rounded-full text-xs font-bold">Save This Craft to Log (+12 Seeds)</button>
+            </div>
+          ` : ''}
+
+          <div class="space-y-2.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#e0ad57] px-1">Saved Craft Log</div>
+            ${myCrafts.length === 0
+              ? `<div class="oasis-glass rounded-[18px] p-5 text-center text-xs text-[#b3c4bc]">No crafts saved yet. Ask the AI above to build your first Liwa-inspired craft.</div>`
+              : myCrafts.map(c => `
+                <div class="oasis-glass rounded-[18px] p-4 space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-[#f5f7f5]">${c.title} <span class="text-[#f2e0b2] font-normal">· ${c.authorName}</span></span>
+                    <span class="text-[10px] text-[#b3c4bc]">${new Date(c.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                  </div>
+                  <div class="text-[10px] font-mono-tech text-[#e0ad57]">${c.materials}</div>
+                </div>
+              `).join("")}
+          </div>
+        `;
       } else if (store.activeTab === "voice") {
         const langObj = TARGET_LANGUAGES.find(l => l.id === store.voiceLang) || TARGET_LANGUAGES[0];
         inner.innerHTML = header + `
@@ -1075,7 +1291,7 @@
     }
 
     /* =========================================================================
-       5. INTERACTIVE ACTIONS (POSTS, SATCHEL, AI, VOICE, WHISPERS, GROVE)
+5. INTERACTIVE ACTIONS (POSTS, SATCHEL, CRAFTS, AI, VOICE, WHISPERS, GROVE)
        ========================================================================= */
     function publishPost() {
       const txt = document.getElementById("feed-post-text").value;
@@ -1093,6 +1309,30 @@
         content: txt.trim(), timestamp: Date.now(), likedBy: [], comments: []
       });
       awardSeeds(10, `Published a ${tag} post.`);
+      renderActiveTab();
+    }
+
+    function addCraft() {
+      const title = (document.getElementById("craft-title")?.value || "").trim();
+      const material = (document.getElementById("craft-material")?.value || "").trim();
+      const notes = (document.getElementById("craft-notes")?.value || "").trim();
+      const errEl = document.getElementById("craft-err");
+      if (title.length < 3 || material.length < 3) {
+        if (errEl) errEl.textContent = "Enter a craft name and materials used.";
+        return;
+      }
+      const u = currentUser();
+      store.crafts = store.crafts || [];
+      store.crafts.unshift({
+        id: "c_" + Date.now(),
+        authorId: u.id,
+        authorName: u.name,
+        title,
+        material,
+        notes: notes || "Upcycled in Liwa Oasis.",
+        timestamp: Date.now()
+      });
+      awardSeeds(12, `Logged craft: ${title}.`);
       renderActiveTab();
     }
 
@@ -1149,6 +1389,48 @@
       const u = currentUser();
       u.items = (u.items || []).filter(i => i !== item);
       saveStore();
+      renderActiveTab();
+    }
+
+    function quickFillCraft(sample) {
+      const el = document.getElementById("craft-materials-input");
+      if (el) el.value = sample;
+    }
+
+    function useSatchelForCraft() {
+      const u = currentUser();
+      if (!u || !(u.items || []).length) return;
+      quickFillCraft(u.items.join(", "));
+    }
+
+    function askAICraft() {
+      const raw = (document.getElementById("craft-materials-input")?.value || "").trim();
+      const errEl = document.getElementById("craft-err");
+      if (raw.length < 2) {
+        if (errEl) {
+          errEl.textContent = "Enter at least one material (e.g. PET bottles, caps, palm fronds).";
+          errEl.classList.remove("hidden");
+        }
+        return;
+      }
+      store.lastCraftPlan = generateLiwaCraftPlan(raw);
+      renderActiveTab();
+    }
+
+    function saveCurrentCraft() {
+      const plan = store.lastCraftPlan;
+      const u = currentUser();
+      if (!plan || !u) return;
+      store.crafts = store.crafts || [];
+      store.crafts.unshift({
+        id: "c_" + Date.now(),
+        authorId: u.id,
+        authorName: u.name,
+        title: plan.title,
+        materials: plan.materials,
+        timestamp: Date.now()
+      });
+      awardSeeds(12, `Saved Liwa craft: ${plan.title}.`);
       renderActiveTab();
     }
 
@@ -1403,7 +1685,7 @@
     }
 
     /* =========================================================================
-       7. AUTO-GUIDED TUTORIAL
+7. AUTO-GUIDED TUTORIAL
        ========================================================================= */
     function startTutorial() {
       store.tutorialActive = true;
@@ -1446,7 +1728,7 @@
     }
 
     /* =========================================================================
-       8. INTRO & THREE.JS 3D LIWA WORLD
+8. INTRO & THREE.JS 3D LIWA WORLD
        ========================================================================= */
     let introDone = false;
     function runIntroCanvas() {
