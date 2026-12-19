@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SahraSeed — 3D Liwa Desert &amp; Ghaf Sustainability World</title>
+  <title>SahraSeed — Liwa Sustainability Sanctuary</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Three.js r128 & OrbitControls -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -15,18 +15,19 @@
 
   <style>
     :root {
-      --sand: #f4e4c1;
-      --amber: #e09132;
-      --leaf: #2eb872;
-      --slate-grey: rgba(36, 39, 44, 0.86);
-      --slate-tile: rgba(48, 52, 58, 0.72);
-      --hairline: rgba(244, 228, 193, 0.16);
+      --obsidian: #080b0b;
+      --deep-canopy: #0c1b17;
+      --emerald: #198f63;
+      --teal: #146b7a;
+      --golden-amber: #e0ad57;
+      --warm-sand: #f2e0b2;
+      --glass-dark: rgba(11, 19, 19, 0.80);
+      --stroke-gold: rgba(224, 173, 87, 0.30);
+      --ink-light: #f5f7f5;
+      --ink-muted: #b3c4bc;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -34,1969 +35,1761 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #0b0704;
-      color: var(--sand);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--obsidian);
+      color: var(--ink-light);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
-    .font-display { font-family: 'Cinzel', Georgia, serif; }
+    .font-serif-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
     .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
 
-    /* Fullscreen 3D Viewport — Central Tree Completely Unobstructed */
+    /* Live 3D Backdrop + Mesh Gradient */
     #scene-viewport {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      z-index: 0;
-      cursor: grab;
+      z-index: 1;
+      pointer-events: none;
     }
-    #scene-viewport:active { cursor: grabbing; }
     #scene-viewport canvas {
       display: block;
       width: 100% !important;
       height: 100% !important;
     }
 
-    #edge-vignette {
+    #ambient-mesh-overlay {
       position: fixed;
       inset: 0;
+      z-index: 0;
       pointer-events: none;
-      z-index: 1;
-      background: radial-gradient(circle at 50% 50%, transparent 62%, rgba(8, 6, 4, 0.42) 100%);
+      background:
+        radial-gradient(circle at 18% 22%, rgba(16, 48, 42, 0.72), transparent 56%),
+        radial-gradient(circle at 82% 78%, rgba(92, 64, 25, 0.56), transparent 56%),
+        radial-gradient(circle at 50% 44%, rgba(18, 66, 51, 0.42), rgba(5, 8, 8, 0.96) 100%);
+      transition: opacity 0.6s ease;
     }
 
-    /* Subtle Grey Backdrop Tint When Info Drawer Is Open */
-    #grey-info-backdrop {
+    #channel-canvas {
       position: fixed;
       inset: 0;
-      z-index: 14;
-      pointer-events: none;
-      opacity: 0;
-      background: rgba(34, 37, 42, 0.28);
-      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #grey-info-backdrop.active {
-      opacity: 1;
-    }
-
-    /* Glass Pill & Grey Info Drawer Styling */
-    .glass-pill {
-      background: rgba(16, 13, 10, 0.72);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--hairline);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
-    }
-
-    /* Grey Background & Smoothly Rounded Corners for Info Panel */
-    .grey-info-panel {
-      background: var(--slate-grey);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 30px;
-      box-shadow:
-        0 26px 60px rgba(0, 0, 0, 0.62),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-    }
-    .grey-info-panel.panel-hidden {
-      transform: translateX(110%) scale(0.97);
-      opacity: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
       pointer-events: none;
     }
 
-    .grey-subcard {
-      background: var(--slate-tile);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      border-radius: 22px;
-      transition: all 0.22s ease;
-    }
-    .grey-subcard:hover {
-      background: rgba(58, 62, 70, 0.84);
-      border-color: rgba(224, 145, 50, 0.45);
+    /* Glassmorphism Cards matching SwiftUI OasisGlassCard */
+    .oasis-glass {
+      background: var(--glass-dark);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--stroke-gold);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
     }
 
-    /* Side Dock Buttons */
-    .side-action-btn {
-      background: rgba(18, 15, 12, 0.76);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(244, 228, 193, 0.16);
-      border-radius: 20px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    .oasis-input {
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--stroke-gold);
+      color: var(--ink-light);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .side-action-btn:hover {
-      transform: translateX(-3px);
-      border-color: rgba(224, 145, 50, 0.55);
-      background: rgba(36, 39, 44, 0.9);
+    .oasis-input:focus {
+      outline: none;
+      border-color: var(--warm-sand);
+      box-shadow: 0 0 0 2px rgba(224, 173, 87, 0.20);
     }
-    .side-action-btn.active {
-      background: rgba(46, 50, 56, 0.95);
-      border-color: #e09132;
-      box-shadow: 0 12px 32px rgba(224, 145, 50, 0.28);
+
+    .gold-cta {
+      background: linear-gradient(135deg, var(--warm-sand), var(--golden-amber));
+      color: var(--obsidian);
+      box-shadow: 0 6px 20px rgba(224, 173, 87, 0.32);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .gold-cta:hover { filter: brightness(1.06); }
+    .gold-cta:active { transform: scale(0.98); }
+
+    .beacon-btn {
+      background: rgba(11, 19, 19, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--stroke-gold);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    }
+    .beacon-btn:hover {
+      transform: scale(1.08);
+      border-color: var(--warm-sand);
+    }
+
+    .dock-item-active {
+      background: var(--warm-sand);
+      color: var(--obsidian) !important;
     }
 
     .hud-scroll::-webkit-scrollbar { width: 4px; }
     .hud-scroll::-webkit-scrollbar-track { background: transparent; }
     .hud-scroll::-webkit-scrollbar-thumb {
-      background: rgba(244, 228, 193, 0.28);
+      background: rgba(242, 224, 178, 0.28);
       border-radius: 999px;
     }
 
-    /* Laser Scan & Audio Waveforms */
-    @keyframes laserSweep {
-      0% { top: 4%; }
-      50% { top: 90%; }
-      100% { top: 4%; }
+    @keyframes bobFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
     }
-    .vision-laser {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, #2eb872, #f4e4c1, #2eb872, transparent);
-      box-shadow: 0 0 14px #2eb872;
-      animation: laserSweep 1.5s ease-in-out infinite;
-    }
+    .float-bob { animation: bobFloat 3.6s ease-in-out infinite; }
 
-    @keyframes wavePulse {
-      0%, 100% { height: 4px; }
-      50% { height: 15px; }
+    @keyframes shimmerFade {
+      0% { opacity: 0; transform: translateY(-10px); }
+      15% { opacity: 1; transform: translateY(0); }
+      85% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-8px); }
     }
-    .wave-bars span {
-      display: inline-block;
-      width: 2.5px;
-      height: 4px;
-      border-radius: 999px;
-      background: #2eb872;
-    }
-    .wave-bars.speaking span:nth-child(1) { animation: wavePulse 0.45s infinite 0.00s; }
-    .wave-bars.speaking span:nth-child(2) { animation: wavePulse 0.45s infinite 0.12s; }
-    .wave-bars.speaking span:nth-child(3) { animation: wavePulse 0.45s infinite 0.24s; }
-    .wave-bars.speaking span:nth-child(4) { animation: wavePulse 0.45s infinite 0.08s; }
-
-    /* Widescreen Letterbox Bars for the Opening Short Film */
-    .film-letterbox {
-      position: fixed;
-      left: 0;
-      right: 0;
-      height: 54px;
-      background: #060403;
-      z-index: 38;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .film-letterbox.top { top: 0; border-bottom: 1px solid rgba(244, 228, 193, 0.14); }
-    .film-letterbox.bottom { bottom: 0; border-top: 1px solid rgba(244, 228, 193, 0.14); }
-    .film-letterbox.hidden-bar.top { transform: translateY(-100%); }
-    .film-letterbox.hidden-bar.bottom { transform: translateY(100%); }
+    .seed-toast-anim { animation: shimmerFade 2.2s ease forwards; }
   </style>
 </head>
 <body class="select-none">
 
-  <!-- =========================================================================
-       1. FULLSCREEN 3D WORLD (CENTRAL TREE & STAGE UNLOCKING IN THE MIDDLE)
-       ========================================================================= -->
-  <div id="scene-viewport" aria-label="3D Liwa Desert & Central Stage-Unlocking Ghaf Tree"></div>
-  <div id="edge-vignette"></div>
-  <div id="grey-info-backdrop" onclick="closeInfoPanel()"></div>
+  <!-- 1. FULLSCREEN 3D LIWA WORLD (CENTRAL STAGE-UNLOCKING TREE) -->
+  <div id="scene-viewport" aria-label="3D Liwa Desert & SahraSeed Tree"></div>
+  <div id="ambient-mesh-overlay"></div>
+  <canvas id="channel-canvas"></canvas>
 
-  <!-- =========================================================================
-       1B. OPENING 5-ACT SHORT FILM OVERLAY (PLAYS BEFORE START GATE)
-       ========================================================================= -->
-  <div id="film-bar-top" class="film-letterbox top flex items-center justify-between px-4 sm:px-8">
-    <div class="flex items-center gap-2.5">
-      <span class="w-2 h-2 rounded-full bg-[#e09132] animate-pulse"></span>
-      <span class="font-mono-tech text-[10px] sm:text-xs uppercase tracking-widest text-[#f4e4c1]/85">
-        SahraSeed Prologue · Liwa, Al Dhafra
-      </span>
+  <!-- 2. GOLD CHANNEL OPENING INTRO -->
+  <div id="intro-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#060909]">
+    <canvas id="intro-gold-canvas" class="absolute inset-0 w-full h-full"></canvas>
+    <div class="relative z-10 text-center space-y-3 pointer-events-none px-6 mt-56">
+      <div class="font-mono-tech text-[11px] uppercase tracking-[0.35em] text-[#e0ad57]">Liwa · Al Dhafra · UAE</div>
+      <div class="text-xs sm:text-sm text-[#b3c4bc] tracking-wide">
+        Unlock soil · Protect Liwa · Grow a living sanctuary
+      </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button id="film-voice-btn" onclick="toggleFilmVoice()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-mono-tech text-[10px] text-[#f4e4c1] transition">
-        🔊 Narrator: Off
-      </button>
-      <button onclick="finishShortFilm()" class="px-3.5 py-1 rounded-full bg-[#e09132] text-[#100b07] font-bold text-xs hover:brightness-110 transition">
-        Skip Film →
-      </button>
-    </div>
+    <button onclick="skipIntro()" class="fixed top-5 right-5 z-20 px-4 py-2 rounded-full bg-black/55 border border-[#e0ad57]/40 text-xs font-semibold text-[#f2e0b2] hover:bg-black/80 transition">
+      Skip →
+    </button>
   </div>
 
-  <div id="short-film-overlay" class="fixed inset-0 z-35 pointer-events-none flex flex-col justify-between py-16 px-4 sm:px-10">
-    <!-- Top Act Progress Strip -->
-    <div class="max-w-xl mx-auto w-full space-y-1.5">
-      <div class="flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-wider text-[#e09132]">
-        <span id="film-act-tag">Act I · Al Dhafra &amp; Tal Moreeb</span>
-        <span id="film-timer-label">00:00 / 00:30</span>
-      </div>
-      <div class="w-full h-1 rounded-full bg-white/15 overflow-hidden">
-        <div id="film-progress-fill" class="h-full bg-gradient-to-r from-[#e09132] to-[#2eb872] transition-all duration-200" style="width: 0%;"></div>
-      </div>
-    </div>
-
-    <!-- Center 3D Emblem Title Card (Revealed in Act V) -->
-    <div id="film-logo-card" class="opacity-0 scale-95 transition-all duration-700 text-center my-auto">
-      <div class="inline-block px-5 py-2.5 rounded-full bg-black/55 backdrop-blur-md border border-[#e09132]/45">
-        <div class="font-display text-3xl sm:text-5xl font-extrabold tracking-[0.22em] text-[#f4e4c1]">
-          SAHRA<span class="text-[#2eb872]">SEED</span>
+  <!-- 3. AUTH SCREEN (MATCHING OASISAUTHVIEW) -->
+  <section id="auth-screen" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="oasis-glass rounded-[28px] max-w-md w-full p-6 sm:p-7 space-y-5 my-auto">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 mx-auto rounded-full border border-[#e0ad57]/45 bg-[#198f63]/20 flex items-center justify-center text-[#f2e0b2] text-xl">
+          ✦
         </div>
-        <div class="font-mono-tech text-[10px] sm:text-xs uppercase tracking-widest text-[#e09132] mt-1">
-          Unlock Soil · Protect Liwa · Grow Life
+        <h1 class="font-serif-editorial text-3xl font-medium text-[#f2e0b2] tracking-wide">SahraSeed</h1>
+        <p class="text-xs text-[#b3c4bc]">Desert-to-oasis sustainability sanctuary</p>
+      </div>
+
+      <!-- Mode Switch -->
+      <div class="flex gap-1.5 p-1 rounded-full bg-black/35 border border-[#e0ad57]/25">
+        <button id="auth-tab-signup" onclick="setAuthMode(true)" class="flex-1 py-2 rounded-full text-xs font-bold transition dock-item-active">Create Account</button>
+        <button id="auth-tab-signin" onclick="setAuthMode(false)" class="flex-1 py-2 rounded-full text-xs font-bold transition text-[#f2e0b2]">Sign In</button>
+      </div>
+
+      <!-- Role Selection (Sign Up Only) -->
+      <div id="auth-role-row" class="grid grid-cols-2 gap-2.5">
+        <button id="role-btn-visitor" onclick="setAuthRole('Visitor')" class="py-2.5 rounded-2xl text-xs font-bold border border-[#e0ad57]/35 bg-[#f2e0b2] text-[#080b0b] transition">
+          Visitor
+        </button>
+        <button id="role-btn-guide" onclick="setAuthRole('Local Guide')" class="py-2.5 rounded-2xl text-xs font-bold border border-[#e0ad57]/30 bg-white/5 text-[#f2e0b2] transition">
+          Local Guide
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <input id="auth-name" type="text" placeholder="Your display name" class="oasis-input w-full rounded-2xl px-4 py-3 text-xs" />
+        <input id="auth-email" type="email" placeholder="Email address" class="oasis-input w-full rounded-2xl px-4 py-3 text-xs" />
+        <input id="auth-password" type="password" placeholder="Password (4+ chars)" class="oasis-input w-full rounded-2xl px-4 py-3 text-xs" />
+        <div id="auth-extra-fields" class="space-y-3">
+          <input id="auth-area" type="text" placeholder="Area (e.g. Liwa)" class="oasis-input w-full rounded-2xl px-4 py-3 text-xs" />
+          <input id="auth-bio" type="text" placeholder="Short bio" class="oasis-input w-full rounded-2xl px-4 py-3 text-xs" />
+          <input id="auth-items" type="text" placeholder="Items to share (comma-separated)" class="oasis-input w-full rounded-2xl px-4 py-3 text-xs" />
         </div>
       </div>
-    </div>
 
-    <!-- Bottom Cinema Caption Card -->
-    <div class="max-w-2xl mx-auto w-full text-center">
-      <div class="inline-block bg-black/65 backdrop-blur-md border border-white/15 rounded-3xl px-5 py-3.5 shadow-2xl">
-        <h2 id="film-headline" class="font-display text-base sm:text-xl font-bold text-[#f4e4c1]">
-          The Golden Dunes of Liwa &amp; Tal Moreeb
-        </h2>
-        <p id="film-caption" class="text-xs sm:text-sm text-[#f4e4c1]/85 mt-1 leading-relaxed">
-          Every winter, thousands gather in Al Dhafra for thrilling 4x4 dune climbs, desert camps, and Bedouin hospitality.
-        </p>
+      <div id="auth-error" class="hidden text-xs text-[#ffb873] px-1"></div>
+
+      <button onclick="submitAuth()" class="gold-cta w-full py-3 rounded-full text-sm font-bold">
+        Create Account &amp; Enter
+      </button>
+    </div>
+  </section>
+
+  <!-- 4. MAIN APP SHELL (CENTER-STAGE MAP + 7 TABS + BOTTOM DOCK) -->
+  <div id="app-shell" class="hidden fixed inset-0 z-10 pointer-events-none">
+
+    <!-- Top HUD Bar (Always visible on Map, adapts on sub-tabs) -->
+    <header class="fixed top-3 left-3 right-3 sm:left-6 sm:right-6 z-20 flex flex-col items-center pointer-events-none">
+      <div class="oasis-glass rounded-[20px] w-full max-w-4xl px-3.5 py-2.5 flex items-center gap-3 pointer-events-auto">
+        <div id="hud-avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#198f63] to-[#e0ad57] border border-[#f2e0b2]/50 flex items-center justify-center text-[#080b0b] font-extrabold text-sm shrink-0">
+          M
+        </div>
+        <div class="min-w-0">
+          <div id="hud-name" class="text-xs sm:text-sm font-bold text-[#f5f7f5] truncate">Member</div>
+          <div id="hud-meta" class="font-mono-tech text-[10px] text-[#f2e0b2]">Stage 1/5 · 20 Seeds</div>
+        </div>
+
+        <div class="ml-auto flex items-center gap-2">
+          <button onclick="startTutorial()" title="Start Guided Tour" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#f2e0b2] text-xs font-bold flex items-center justify-center transition">?</button>
+          <button onclick="toggleNotifications()" title="Notifications" class="relative w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#e0ad57] text-xs font-bold flex items-center justify-center transition">
+            <span>🔔</span>
+            <span id="notif-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#e0ad57] text-[#080b0b] text-[9px] font-black flex items-center justify-center">0</span>
+          </button>
+          <button onclick="openSettings()" title="User Settings" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#f2e0b2] text-xs font-bold flex items-center justify-center transition">⚙</button>
+        </div>
       </div>
+
+      <!-- Subtle Liwa Coordinate Detail Pill -->
+      <div class="mt-2 px-3 py-1 rounded-full bg-black/35 border border-[#e0ad57]/25 flex items-center gap-2 font-mono-tech text-[9px] tracking-wider">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#4de69e]"></span>
+        <span class="text-[#f2e0b2]/85">23°08'N · 53°46'E</span>
+        <span class="text-[#b3c4bc] tracking-[0.18em]">LIWA OASIS</span>
+      </div>
+    </header>
+
+    <!-- MAP VIEW: FLOATING QUICK-ACTION BEACONS AROUND THE LARGE 3D TREE -->
+    <div id="tab-map" class="fixed inset-0 pointer-events-none">
+      <button onclick="openQuickAction('quickPost')" style="left: 19%; top: 27%;" class="float-bob fixed pointer-events-auto -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1">
+        <span class="beacon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#f2e0b2] text-sm">✎</span>
+        <span class="px-2 py-0.5 rounded-full bg-[#0b1313]/85 border border-[#e0ad57]/30 text-[9px] font-semibold">Quick Post</span>
+      </button>
+
+      <button onclick="openQuickAction('whoOnline')" style="left: 81%; top: 27%; animation-delay:0.4s;" class="float-bob fixed pointer-events-auto -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1">
+        <span class="beacon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#f2e0b2] text-sm">◉</span>
+        <span class="px-2 py-0.5 rounded-full bg-[#0b1313]/85 border border-[#e0ad57]/30 text-[9px] font-semibold">Who's Online</span>
+      </button>
+
+      <button onclick="openQuickAction('aiCoach')" style="left: 17%; top: 61%;" class="float-bob fixed pointer-events-auto -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1">
+        <span class="beacon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#f2e0b2] text-sm">✦</span>
+        <span class="px-2 py-0.5 rounded-full bg-[#0b1313]/85 border border-[#e0ad57]/30 text-[9px] font-semibold">AI Coach</span>
+      </button>
+
+      <button onclick="openQuickAction('fastWhisper')" style="left: 83%; top: 61%;" class="float-bob fixed pointer-events-auto -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1">
+        <span class="beacon-btn w-11 h-11 rounded-full flex items-center justify-center text-[#f2e0b2] text-sm">✉</span>
+        <span class="px-2 py-0.5 rounded-full bg-[#0b1313]/85 border border-[#e0ad57]/30 text-[9px] font-semibold">Fast Whisper</span>
+      </button>
+
+      <button onclick="openQuickAction('tutorial')" style="left: 50%; top: 70%;" class="float-bob fixed pointer-events-auto -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1">
+        <span class="beacon-btn w-10 h-10 rounded-full flex items-center justify-center text-[#f2e0b2] text-xs">📖</span>
+        <span class="px-2 py-0.5 rounded-full bg-[#0b1313]/85 border border-[#e0ad57]/30 text-[9px] font-semibold">Guide</span>
+      </button>
+
+      <button onclick="openQuickAction('grove')" style="left: 50%; top: 80%;" class="fixed pointer-events-auto -translate-x-1/2 -translate-y-1/2 px-4 py-2 rounded-full oasis-glass flex items-center gap-2 text-[11px] font-bold text-[#f2e0b2] hover:border-[#f2e0b2] transition">
+        <span id="map-stage-pill-icon">🔒</span>
+        <span id="map-stage-pill-text">Stage 1 · Seed — Locked · Needs Soil</span>
+      </button>
+    </div>
+
+    <!-- CONTENT CONTAINER FOR FEED / ONLINE / WHISPERS / AI / SATCHEL / VOICE -->
+    <main id="tab-content-container" class="hidden fixed top-28 bottom-24 left-0 right-0 z-10 overflow-y-auto hud-scroll px-4 pointer-events-auto">
+      <div id="tab-content-inner" class="max-w-2xl mx-auto space-y-4 pb-6"></div>
+    </main>
+
+    <!-- BOTTOM DOCK (MATCHING OASISDOCK: 7 TABS) -->
+    <nav class="fixed bottom-3 left-3 right-3 z-20 flex justify-center pointer-events-none">
+      <div class="oasis-glass rounded-[22px] p-1.5 flex items-center gap-1 w-full max-w-xl pointer-events-auto">
+        <button data-tab="map" onclick="switchTab('map')" class="dock-btn flex-1 py-2 rounded-[14px] flex flex-col items-center gap-0.5 text-[#f2e0b2] text-[9px] font-semibold transition dock-item-active">
+          <span class="text-sm leading-none">🗺</span><span>Map</span>
+        </button>
+        <button data-tab="feed" onclick="switchTab('feed')" class="dock-btn flex-1 py-2 rounded-[14px] flex flex-col items-center gap-0.5 text-[#f2e0b2] text-[9px] font-semibold transition">
+          <span class="text-sm leading-none">▤</span><span>Feed</span>
+        </button>
+        <button data-tab="online" onclick="switchTab('online')" class="dock-btn flex-1 py-2 rounded-[14px] flex flex-col items-center gap-0.5 text-[#f2e0b2] text-[9px] font-semibold transition">
+          <span class="text-sm leading-none">👥</span><span>Online</span>
+        </button>
+        <button data-tab="whispers" onclick="switchTab('whispers')" class="dock-btn relative flex-1 py-2 rounded-[14px] flex flex-col items-center gap-0.5 text-[#f2e0b2] text-[9px] font-semibold transition">
+          <span class="text-sm leading-none">💬</span><span>Whispers</span>
+        </button>
+        <button data-tab="ai" onclick="switchTab('ai')" class="dock-btn flex-1 py-2 rounded-[14px] flex flex-col items-center gap-0.5 text-[#f2e0b2] text-[9px] font-semibold transition">
+          <span class="text-sm leading-none">✦</span><span>AI</span>
+        </button>
+        <button data-tab="satchel" onclick="switchTab('satchel')" class="dock-btn flex-1 py-2 rounded-[14px] flex flex-col items-center gap-0.5 text-[#f2e0b2] text-[9px] font-semibold transition">
+          <span class="text-sm leading-none">▣</span><span>Satchel</span>
+        </button>
+        <button data-tab="voice" onclick="switchTab('voice')" class="dock-btn flex-1 py-2 rounded-[14px] flex flex-col items-center gap-0.5 text-[#f2e0b2] text-[9px] font-semibold transition">
+          <span class="text-sm leading-none">🔊</span><span>Voice</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- 5. QUICK ACTION / GROVE / SETTINGS / NOTIFICATIONS / CHAT MODALS -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+    <div id="modal-card" class="oasis-glass rounded-[26px] max-w-lg w-full max-h-[84vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#e0ad57]/20 flex items-center justify-between">
+        <h2 id="modal-title" class="font-serif-editorial text-2xl text-[#f2e0b2]">Grove</h2>
+        <button onclick="closeModal()" class="text-xs font-bold text-[#b3c4bc] hover:text-[#f2e0b2]">Close</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto hud-scroll space-y-4 text-xs"></div>
     </div>
   </div>
 
-  <div id="film-bar-bottom" class="film-letterbox bottom flex items-center justify-center px-4">
-    <div class="flex items-center gap-2">
-      <span id="film-dot-0" class="w-2.5 h-2.5 rounded-full bg-[#e09132]"></span>
-      <span id="film-dot-1" class="w-2.5 h-2.5 rounded-full bg-white/25"></span>
-      <span id="film-dot-2" class="w-2.5 h-2.5 rounded-full bg-white/25"></span>
-      <span id="film-dot-3" class="w-2.5 h-2.5 rounded-full bg-white/25"></span>
-      <span id="film-dot-4" class="w-2.5 h-2.5 rounded-full bg-white/25"></span>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       2. START GATE OVER LIVE 3D DESERT: VISITOR OR LOCAL (HIDDEN UNTIL FILM ENDS)
-       ========================================================================= -->
-  <section id="start-gate" class="hidden opacity-0 fixed inset-0 z-30 flex items-center justify-center p-4 sm:p-8 bg-black/45 backdrop-blur-[3px] transition-opacity duration-500">
-    <div class="grey-info-panel max-w-2xl w-full p-6 sm:p-8 text-center space-y-6">
+  <!-- 6. AUTO-GUIDED MULTI-PAGE TUTORIAL BANNER -->
+  <div id="tutorial-banner" class="hidden fixed bottom-24 left-3 right-3 z-30 flex justify-center pointer-events-none">
+    <div class="oasis-glass rounded-[24px] max-w-lg w-full p-4 space-y-2.5 pointer-events-auto">
       <div class="flex items-center justify-between">
-        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/35 border border-[#f4e4c1]/15 font-mono-tech text-[11px] uppercase tracking-widest text-[#e09132]">
-          <span class="w-2 h-2 rounded-full bg-[#2eb872]"></span>
-          <span>Liwa · Al Dhafra · UAE</span>
-        </span>
-        <button onclick="replayShortFilm()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-mono-tech text-[10px] text-[#f4e4c1] transition">
-          ▶ Replay Story Film
-        </button>
+        <span id="tut-step-label" class="font-mono-tech text-[10px] font-bold tracking-[0.18em] text-[#e0ad57]">GUIDE · 1/7</span>
+        <button onclick="endTutorial()" class="text-[11px] font-bold text-[#b3c4bc]">Skip</button>
       </div>
-
-      <div>
-        <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-wider text-[#f4e4c1]">
-          SAHRA<span class="text-[#2eb872]">SEED</span>
-        </h1>
-        <p class="text-xs sm:text-sm text-[#f4e4c1]/85 max-w-lg mx-auto mt-2.5 leading-relaxed">
-          Help Liwa stay sustainable. Begin with <strong class="text-[#e09132]">only a bare seed</strong>—unlock soil by clearing desert plastics, discover Liwa's culture, connect with locals via voice translation, plant real trees, and grow a complete Ghaf tree.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left">
-        <button onclick="enterSahraSeed('visitor')" class="grey-subcard p-4 sm:p-5 group hover:border-[#e09132] focus:outline-none">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-mono-tech text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#e09132]/20 text-[#e09132] font-bold">Visitor</span>
-            <span class="text-[#e09132] text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
-          </div>
-          <div class="font-display text-lg font-bold text-[#f4e4c1]">Liwa Explorer</div>
-          <p class="text-xs text-[#f4e4c1]/75 mt-1 leading-relaxed">
-            Unlock soil, explore Al Dhafra culture &amp; hidden gems, craft free plastic keepsakes, and grow your 3D tree.
-          </p>
-        </button>
-
-        <button onclick="enterSahraSeed('local')" class="grey-subcard p-4 sm:p-5 group hover:border-[#2eb872] focus:outline-none">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-mono-tech text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#2eb872]/20 text-[#2eb872] font-bold">Local</span>
-            <span class="text-[#2eb872] text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
-          </div>
-          <div class="font-display text-lg font-bold text-[#f4e4c1]">Al Dhafra Steward</div>
-          <p class="text-xs text-[#f4e4c1]/75 mt-1 leading-relaxed">
-            Lead plastic recovery, share Liwa heritage, create kid-safe upcycling crafts, and plant native trees.
-          </p>
-        </button>
+      <div id="tut-title" class="font-semibold text-sm text-[#f2e0b2]">Interactive Sanctuary Map</div>
+      <p id="tut-detail" class="text-xs text-[#f5f7f5]/90 leading-relaxed"></p>
+      <div class="flex gap-2 pt-1">
+        <button id="tut-back-btn" onclick="prevTutorial()" class="hidden px-4 py-2 rounded-full bg-white/10 text-xs font-bold text-[#f2e0b2]">Back</button>
+        <button id="tut-next-btn" onclick="nextTutorial()" class="gold-cta flex-1 py-2 rounded-full text-xs font-bold">Next Page →</button>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- =========================================================================
-       3. MINIMAL TOP BRAND & STAGE PILL (CENTER 3D TREE REMAINS COMPLETELY CLEAR)
-       ========================================================================= -->
-  <header id="minimal-top-bar" class="hidden fixed top-4 left-4 z-20 flex items-center gap-2.5">
-    <div class="glass-pill rounded-full px-4 py-2 flex items-center gap-3">
-      <span class="w-2.5 h-2.5 rounded-full bg-[#2eb872]"></span>
-      <span class="font-display font-bold text-sm tracking-wide text-[#f4e4c1]">SAHRASEED</span>
-      <span class="text-[#f4e4c1]/25">|</span>
-      <span id="top-stage-indicator" class="font-mono-tech text-xs font-bold text-[#e09132]">Stage 1: Seed (No Soil)</span>
-    </div>
-    <button onclick="replayShortFilm()" class="glass-pill rounded-full px-3 py-2 text-xs font-semibold text-[#f4e4c1]/85 hover:text-[#2eb872] transition" title="Replay Opening Film">
-      ▶ Film
-    </button>
-    <button onclick="switchUserRole()" id="role-switch-pill" class="glass-pill rounded-full px-3.5 py-2 text-xs font-semibold text-[#f4e4c1]/85 hover:text-[#e09132] transition">
-      Visitor · Switch
-    </button>
-  </header>
-
-  <!-- =========================================================================
-       4. SIDE BUTTONS FOR ALL INFORMATION & ACTIONS (RIGHT EDGE)
-       ========================================================================= -->
-  <aside id="side-buttons-rail" class="hidden fixed right-4 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-2.5 w-14 sm:w-48">
-    <button id="side-btn-quest" onclick="toggleInfoPanel('quest')" class="side-action-btn px-3.5 py-3 flex items-center gap-3 text-left w-full">
-      <span class="w-8 h-8 rounded-2xl bg-[#e09132]/20 text-[#e09132] flex items-center justify-center shrink-0">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22V10M12 10C12 6 8 3 4 3c0 4 3 7 8 7zm0 0c0-4 4-7 8-7 0 4-3 7-8 7z"/></svg>
-      </span>
-      <div class="hidden sm:block pr-1">
-        <div class="text-xs font-bold text-[#f4e4c1]">Stage Quest</div>
-        <div id="side-quest-sub" class="font-mono-tech text-[10px] text-[#e09132]">1/5 · Unlock Soil</div>
-      </div>
-    </button>
-
-    <button id="side-btn-vision" onclick="toggleInfoPanel('vision')" class="side-action-btn px-3.5 py-3 flex items-center gap-3 text-left">
-      <span class="w-8 h-8 rounded-2xl bg-[#2eb872]/20 text-[#2eb872] flex items-center justify-center shrink-0">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-      </span>
-      <div class="hidden sm:block pr-1">
-        <div class="text-xs font-bold text-[#f4e4c1]">AI Scanner</div>
-        <div class="font-mono-tech text-[10px] text-[#2eb872]">Photo &amp; Verify</div>
-      </div>
-    </button>
-
-    <button id="side-btn-culture" onclick="toggleInfoPanel('culture')" class="side-action-btn px-3.5 py-3 flex items-center gap-3 text-left">
-      <span class="w-8 h-8 rounded-2xl bg-[#f4e4c1]/15 text-[#f4e4c1] flex items-center justify-center shrink-0">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-      </span>
-      <div class="hidden sm:block pr-1">
-        <div id="side-culture-label" class="text-xs font-bold text-[#f4e4c1]">Liwa Gems</div>
-        <div class="font-mono-tech text-[10px] text-[#f4e4c1]/65">Culture &amp; Spots</div>
-      </div>
-    </button>
-
-    <button id="side-btn-craft" onclick="toggleInfoPanel('craft')" class="side-action-btn px-3.5 py-3 flex items-center gap-3 text-left">
-      <span class="w-8 h-8 rounded-2xl bg-[#e09132]/20 text-[#e09132] flex items-center justify-center shrink-0">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg>
-      </span>
-      <div class="hidden sm:block pr-1">
-        <div class="text-xs font-bold text-[#f4e4c1]">Plastic-to-Art</div>
-        <div class="font-mono-tech text-[10px] text-[#e09132]">Keepsakes &amp; Kids</div>
-      </div>
-    </button>
-
-    <button id="side-btn-translate" onclick="toggleInfoPanel('translate')" class="side-action-btn px-3.5 py-3 flex items-center gap-3 text-left">
-      <span class="w-8 h-8 rounded-2xl bg-[#2eb872]/20 text-[#2eb872] flex items-center justify-center shrink-0">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
-      </span>
-      <div class="hidden sm:block pr-1">
-        <div class="text-xs font-bold text-[#f4e4c1]">TTS Translate</div>
-        <div class="font-mono-tech text-[10px] text-[#2eb872]">AR · HI · UR · ML · JA · ZH · KO</div>
-      </div>
-    </button>
-  </aside>
-
-  <!-- =========================================================================
-       5. SMOOTH-CORNERED GREY INFO PANEL (FILLS PAGE WITH TOP/BOTTOM/SIDE GAPS)
-       ========================================================================= -->
-  <section id="grey-info-card" class="grey-info-panel panel-hidden fixed top-16 bottom-6 left-4 right-[5.25rem] sm:right-[13.75rem] z-25 flex flex-col overflow-hidden">
-    <div class="px-5 pt-4 pb-3 border-b border-white/10 flex items-center justify-between">
-      <div>
-        <span id="info-panel-kicker" class="font-mono-tech text-[10px] uppercase tracking-widest text-[#e09132]">SahraSeed Level</span>
-        <h2 id="info-panel-title" class="font-display text-base sm:text-lg font-bold text-[#f4e4c1]">Stage 1: Seed</h2>
-      </div>
-      <button onclick="closeInfoPanel()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-[#f4e4c1] text-xs font-bold transition" title="Close Info Panel">
-        ✕
-      </button>
-    </div>
-
-    <div id="info-panel-body" class="p-4 sm:p-5 overflow-y-auto hud-scroll space-y-3.5 text-xs">
-      <!-- Dynamically populated when a side button is clicked -->
-    </div>
-  </section>
-
-  <!-- Non-Intrusive Toast Notification -->
-  <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
-    <div id="toast-inner" class="glass-pill rounded-full px-4 py-2 text-xs font-semibold text-[#f4e4c1] flex items-center gap-2 border border-[#2eb872]/60">
-      <span id="toast-dot" class="w-2 h-2 rounded-full bg-[#2eb872]"></span>
-      <span id="toast-text">Ready</span>
+  <!-- 7. FLOATING +SEEDS TOAST -->
+  <div id="seed-toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
+    <div class="gold-cta px-5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+      <span>✦</span><span id="seed-toast-text">+10 Seeds</span>
     </div>
   </div>
 
   <script>
     /* =========================================================================
-       1. GROQ API CONFIGURATION & PRIVACY SHIELD
+       1. PERSISTENT STATE & STAGE SPECIFICATIONS
        ========================================================================= */
-    const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-    const GROQ_API_KEY = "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";
-    const GROQ_VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
-    const GROQ_TEXT_MODEL = "llama-3.3-70b-versatile";
+    const STORAGE_KEY = "SahraSeed.LiveMesh.v15";
 
-    async function callGroqAPI({ model, messages, temperature = 0.35, max_tokens = 300 }) {
-      const res = await fetch(GROQ_API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${GROQ_API_KEY}`
-        },
-        body: JSON.stringify({ model, messages, temperature, max_tokens })
-      });
-      if (!res.ok) {
-        let detail = `HTTP ${res.status}`;
-        try {
-          const err = await res.json();
-          if (err?.error?.message) detail = err.error.message;
-        } catch (_) {}
-        throw new Error(detail);
-      }
-      const data = await res.json();
-      return data?.choices?.[0]?.message?.content || "";
-    }
+    const TABS = ["map", "feed", "online", "whispers", "ai", "satchel", "voice"];
 
-    function checkPrivacyViolation(text) {
-      if (!text) return null;
-      const emailRe = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-      const phoneRe = /(\+?\d{1,3}[\s.-]?)?(\(?\d{2,4}\)?[\s.-]?)\d{3,4}[\s.-]?\d{3,4}/;
-      const idRe = /784[-\s]?\d{4}[-\s]?\d{7}[-\s]?\d/;
-      const contactCueRe = /\b(phone|whatsapp|call me|text me|my number|his number|her number|contact me|home address|instagram|snapchat|telegram)\b/i;
-
-      if (idRe.test(text)) return "Privacy Rule: National ID numbers are not allowed.";
-      if (emailRe.test(text)) return "Privacy Rule: Email addresses are not allowed.";
-      if (phoneRe.test(text)) return "Privacy Rule: Phone numbers are not allowed.";
-      if (contactCueRe.test(text)) return "Privacy Rule: Personal contact info about others is not allowed.";
-      return null;
-    }
-
-    function showToast(msg, isWarn = false) {
-      const banner = document.getElementById("toast-banner");
-      const inner = document.getElementById("toast-inner");
-      const dot = document.getElementById("toast-dot");
-      document.getElementById("toast-text").textContent = msg;
-      inner.style.borderColor = isWarn ? "rgba(224,145,50,0.85)" : "rgba(46,184,114,0.75)";
-      dot.style.backgroundColor = isWarn ? "#e09132" : "#2eb872";
-      banner.classList.remove("opacity-0", "translate-y-2");
-      banner.classList.add("opacity-100", "translate-y-0");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        banner.classList.add("opacity-0", "translate-y-2");
-        banner.classList.remove("opacity-100", "translate-y-0");
-      }, 3400);
-    }
-
-    /* =========================================================================
-       2. APP STATE & 5-STAGE SUSTAINABILITY PROGRESSION DATA
-       ========================================================================= */
-    const STAGE_META = [
-      { id: 0, short: "1·Seed", label: "Stage 1: Seed (No Soil)" },
-      { id: 1, short: "2·Sprout", label: "Stage 2: Sprout (Soil Unlocked)" },
-      { id: 2, short: "3·Plant", label: "Stage 3: Plant" },
-      { id: 3, short: "4·Little Tree", label: "Stage 4: Little Tree" },
-      { id: 4, short: "5·Complete Tree", label: "Stage 5: Complete Tree" }
-    ];
-
-    const DESIGNATED_SITES = [
-      { name: "Mezaira'a Oasis Eco-Belt", coords: "23.133° N, 53.781° E", focus: "Ghaf & Sidr Oasis Buffer" },
-      { name: "Tal Moreeb North Windbreak", coords: "22.978° N, 53.786° E", focus: "Dune Stabilization Belt" },
-      { name: "Qasr Al Sarab Heritage Pocket", coords: "22.891° N, 54.332° E", focus: "Deep Aquifer Native Grove" }
-    ];
-
-    const LIWA_GEMS = [
-      {
-        title: "Tal Moreeb Megadune",
-        tag: "Al Dhafra Landmark",
-        desc: "Rising over 300 meters in the Rub' al Khali, uniting desert motorsport, stargazing, and zero-litter dune stewardship.",
-        camera: [14, 11, 22],
-        lookAt: [12, 8, -26]
+    const TAB_META = {
+      map: {
+        title: "Liwa Sanctuary Map",
+        line: "Follow the 5 stages from bare seed to living Ghaf canopy.",
+        tutTitle: "Interactive Sanctuary Map",
+        tutDetail: "Your evolving 3D plant sits at the center. Tap the floating beacons for quick actions, or open Settings (⚙) to edit your profile."
       },
-      {
-        title: "Mezaira'a Oasis & Ancient Wells",
-        tag: "Hidden Gem",
-        desc: "Lush sunken date groves fed by hand-dug Tawi aquifers and protected by centuries-old Ghaf trees.",
-        camera: [-10, 6, 14],
-        lookAt: [0, 2, 0]
+      feed: {
+        title: "Field Dispatches",
+        line: "Verified cleanups, plantings, and field notes (+10 Seeds).",
+        tutTitle: "Community Feed (+10 Seeds)",
+        tutDetail: "Share real cleanups, plantings, or water tips. AI validation keeps posts genuine. Earn +10 Seeds per post, +2 per like, and +5 per reply."
       },
-      {
-        title: "Liwa Heritage Majlis & Al Sadu",
-        tag: "Cultural Identity",
-        desc: "Bedouin hospitality with cardamom Gahwa coffee, Nabati poetry, and geometric Al Sadu weaving.",
-        camera: [-12, 5.5, 11],
-        lookAt: [-9, 1.5, 2]
-      }
-    ];
-
-    const CRAFT_ITEMS = [
-      {
-        id: "lantern",
-        title: "Tal Moreeb Solar Lantern",
-        plastic: "PET Bottle (#1)",
-        desc: "Star-punched PET lantern wrapped in palm twine with a cool battery LED.",
-        steps: [
-          "Rinse and dry a clean PET water bottle.",
-          "Cut oasis star vents with blunt safety scissors.",
-          "Wrap natural jute twine around the neck and base.",
-          "Place a cool battery LED inside for evening glow."
-        ]
+      online: {
+        title: "Oasis Roster",
+        line: "Real members and Local Guides active across Liwa.",
+        tutTitle: "Online Members Directory",
+        tutDetail: "Browse real signed-up members, filter by Online Only, check their satchel gear, and start a Whisper directly."
       },
-      {
-        id: "chime",
-        title: "Ghaf Leaf Wind Chime",
-        plastic: "HDPE Jug (#2)",
-        desc: "Free take-home keepsake cut into swaying Ghaf leaves from reclaimed HDPE.",
-        steps: [
-          "Clean and flatten panels from an HDPE jug.",
-          "Trace and snip 5 Ghaf leaf shapes with safety scissors.",
-          "Thread onto cotton cord with small wooden beads.",
-          "Hang from a fallen Liwa palm twig."
-        ]
+      whispers: {
+        title: "Direct Whispers",
+        line: "Coordinate routes and attach satchel gear to messages.",
+        tutTitle: "Direct Whispers",
+        tutDetail: "Send direct messages to other members and attach your shareable satchel items to any message."
       },
-      {
-        id: "coaster",
-        title: "Sadu Gahwa Coaster",
-        plastic: "LDPE Bag (#4)",
-        desc: "Traditional Al Sadu geometric pattern plaited from colorful reclaimed strips.",
-        steps: [
-          "Cut clean LDPE bags into 2cm wide strips.",
-          "Weave 6 vertical and 6 horizontal strips in Sadu pattern.",
-          "Fold and tuck edges tightly without any heat or glue.",
-          "Use as a reusable coaster for Arabic Gahwa."
-        ]
-      }
-    ];
-
-    const appState = {
-      role: "visitor",
-      stage: 0, // 0=Seed (no soil), 1=Sprout (soil unlocked), 2=Plant, 3=Little Tree, 4=Complete Tree
-      activePanel: null, // 'quest' | 'vision' | 'culture' | 'craft' | 'translate' | null
-      plasticsText: "",
-      cultureText: "",
-      communityText: "",
-      selectedSite: DESIGNATED_SITES[0].name,
-      botanyFeaturesText: "",
-      identifiedPlantResult: "",
-      reflectionText: "",
-      memorableRating: 0,
-      rewardTitle: "",
-      rewardNote: "",
-      photoDataUrl: null,
-      visionResult: null,
-      selectedCraftId: "lantern",
-      kidsCraftOutput: "",
-      translation: {
-        source: "Welcome to Liwa! Let's keep the dunes clean together.",
-        lang: "ar",
-        translated: "أهلاً بكم في ليوا! دعونا نحافظ على نظافة الكثبان الرملية معاً."
+      ai: {
+        title: "Steward Counsel",
+        line: "Plastic sorting, stage coaching, and stewardship rules.",
+        tutTitle: "AI Steward Coach",
+        tutDetail: "Ask for Stage unlock hints, plastic sorting advice (PET vs HDPE), or ways to earn more Seeds."
+      },
+      satchel: {
+        title: "Shared Satchel",
+        line: "Tools, water gear, and supplies ready to share.",
+        tutTitle: "Your Shareable Satchel",
+        tutDetail: "Add gear you have available to share (gloves, PET bottles, watering cans). It appears on your profile and in Whispers."
+      },
+      voice: {
+        title: "Voice & Translation",
+        line: "Dictate in English, translate, and speak aloud.",
+        tutTitle: "English → Voice Translator",
+        tutDetail: "Type or speak in English, translate into Arabic, Hindi, Urdu, Malayalam, Japanese, Chinese, or Korean, and play aloud."
       }
     };
 
-    /* =========================================================================
-       3. SIDE BUTTON & GREY INFO PANEL CONTROLS + OPENING 5-ACT SHORT FILM
-       ========================================================================= */
-    const SHORT_FILM_ACTS = [
+    const STAGE_SPECS = [
       {
-        start: 0,
-        end: 6,
-        tag: "Act I · Al Dhafra & Tal Moreeb",
-        headline: "The Golden Dunes of Liwa & Tal Moreeb",
-        caption: "Thousands gather in Al Dhafra for thrilling 4x4 dune climbs, desert camps, and Bedouin hospitality.",
-        camPos: [18, 9.5, 24],
-        lookAt: [12, 7.5, -24],
-        treeStage: 0,
-        litterCleanup: 0,
-        showLogo: false
+        stage: 1, name: "Seed", subtitle: "Locked — Needs Soil",
+        soilStatus: "No soil yet · Plastics unlock Stage 2",
+        instructions: [
+          "Pick up litter and plastics around Liwa dunes or trails.",
+          "Type the polymer types or items you collected (PET, HDPE, LDPE, PP, bottles, caps, bags).",
+          "Unlock soil to sprout Stage 2 and earn +15 Seeds."
+        ],
+        placeholder: "e.g. PET bottles, HDPE cap, LDPE bag...",
+        reward: 15
       },
       {
-        start: 6,
-        end: 13,
-        tag: "Act II · The Hidden Challenge",
-        headline: "Plastic Litter & Language Barriers in the Sand",
-        caption: "Behind the 4x4 tracks and festival camps, discarded bottles and wrappers smother the desert floor—while visitors and locals struggle across languages.",
-        camPos: [-6.5, 3.2, 8.5],
-        lookAt: [-2.0, 0.8, 1.5],
-        treeStage: 0,
-        litterCleanup: 0,
-        showLogo: false
+        stage: 2, name: "Sprout", subtitle: "Liwa Culture & Hidden Gems",
+        soilStatus: "Soil active · Cultural discovery",
+        instructions: [
+          "Explore Liwa's cultural identities, heritage forts, palm farms, and hidden gems.",
+          "Write what you experienced in your own words (2+ words).",
+          "Advance to Stage 3 (Plant) and earn +15 Seeds."
+        ],
+        placeholder: "e.g. Visited Liwa date farms, old watchtower, sand ridges...",
+        reward: 15
       },
       {
-        start: 13,
-        end: 20,
-        tag: "Act III · The SahraSeed Solution",
-        headline: "Clear Plastics to Unlock Soil · Connect Across Languages",
-        caption: "SahraSeed turns plastic cleanup into unlocked soil, bridges Arabic, English, Hindi & Urdu with live TTS translation, and upcycles waste into art.",
-        camPos: [6.0, 4.0, 9.5],
-        lookAt: [0, 1.4, 0],
-        treeStage: 2,
-        litterCleanup: 0.75,
-        showLogo: false
+        stage: 3, name: "Plant", subtitle: "Community & Local Voices",
+        soilStatus: "Rooted · Safe exchange only",
+        instructions: [
+          "Talk with other users and Liwa locals about what they experienced.",
+          "Use Voice & Translation if they do not speak English.",
+          "Log what you discussed without phone numbers, emails, or handles (+20 Seeds)."
+        ],
+        placeholder: "e.g. Spoke with locals about falaj irrigation & shade...",
+        reward: 20
       },
       {
-        start: 20,
-        end: 25,
-        tag: "Act IV · Planting Real Oxygen",
-        headline: "Plant Native Trees & Grow a Complete Ghaf Canopy",
-        caption: "From bare seed to sprout, plant, little tree, and complete Ghaf tree—every verified action restores Al Dhafra's living ecosystem.",
-        camPos: [0, 5.2, 12.0],
-        lookAt: [0, 2.6, 0],
-        treeStage: 4,
-        litterCleanup: 1.0,
-        showLogo: false
+        stage: 4, name: "Little Tree", subtitle: "Plant & Identify Flora",
+        soilStatus: "Canopy forming · Botanical ID",
+        instructions: [
+          "Head to a designated Liwa planting zone and plant a real tree.",
+          "Describe plant traits: leaves, venation/reticulation, bark, roots, or blossoms.",
+          "Unlock Stage 5 (Complete Tree) and earn +25 Seeds."
+        ],
+        placeholder: "e.g. Ghaf sapling, fine pinnate leaves, deep roots, pale blooms...",
+        reward: 25
       },
       {
-        start: 25,
-        end: 30,
-        tag: "Act V · Begin Your Journey",
-        headline: "Welcome to SahraSeed",
-        caption: "Your seed starts on bare sand with no soil. Clear plastics, explore Liwa, and grow your tree.",
-        camPos: [0, 6.2, 14.5],
-        lookAt: [0, 4.4, 0],
-        treeStage: 4,
-        litterCleanup: 1.0,
-        showLogo: true
+        stage: 5, name: "Complete Tree", subtitle: "Reflection & Final Rating",
+        soilStatus: "Full canopy · Stewardship complete",
+        instructions: [
+          "Reflect on every cleanup, conversation, and tree you contributed to Liwa.",
+          "Rate how memorable the journey was from 1 to 5 (5 = most memorable).",
+          "Review your logged stage notes below."
+        ],
+        placeholder: "",
+        reward: 0
       }
     ];
 
-    const shortFilmState = {
-      active: true,
-      elapsed: 0,
-      duration: 30,
-      actIndex: -1,
-      voiceOn: false
+    const TARGET_LANGUAGES = [
+      { id: "ar", name: "Arabic", native: "العربية", code: "ar-SA", sample: "مرحباً بك في ليوا، كيف حالك؟" },
+      { id: "hi", name: "Hindi", native: "हिन्दी", code: "hi-IN", sample: "लीवा में आपका स्वागत है, आप कैसे हैं?" },
+      { id: "ur", name: "Urdu", native: "اردو", code: "ur-PK", sample: "لیوا میں خوش آمدید، آپ کیسے ہیں؟" },
+      { id: "ml", name: "Malayalam", native: "മലയാളം", code: "ml-IN", sample: "ലിവയിലേക്ക് സ്വാഗതം, സുഖമാണോ?" },
+      { id: "ja", name: "Japanese", native: "日本語", code: "ja-JP", sample: "リワへようこそ、お元気ですか？" },
+      { id: "zh-CN", name: "Chinese", native: "中文", code: "zh-CN", sample: "欢迎来到利瓦，你好吗？" },
+      { id: "ko", name: "Korean", native: "한국어", code: "ko-KR", sample: "리와에 오신 것을 환영합니다!" }
+    ];
+
+    let store = {
+      currentUserId: null,
+      users: [],
+      posts: [],
+      notifications: [],
+      messages: {},
+      readWatermarks: {},
+      aiTurns: [
+        { isUser: false, text: "Ask me how to unlock your next Grove stage, sort PET/HDPE plastics, or prepare a Whisper." }
+      ],
+      activeTab: "map",
+      authModeSignUp: true,
+      authRole: "Visitor",
+      onlineOnly: false,
+      voiceLang: "ar",
+      englishDraft: "Welcome to SahraSeed, let us protect the oasis together.",
+      translatedOut: "مرحباً بك في صحراسيد، لنحمِ الواحة معاً.",
+      isRecording: false,
+      attachSatchelInChat: true,
+      tutorialActive: false,
+      tutorialStep: 0
     };
 
-    function toggleFilmVoice() {
-      shortFilmState.voiceOn = !shortFilmState.voiceOn;
-      const btn = document.getElementById("film-voice-btn");
-      if (btn) btn.textContent = shortFilmState.voiceOn ? "🔊 Narrator: On" : "🔊 Narrator: Off";
-      if (!shortFilmState.voiceOn && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      } else if (shortFilmState.voiceOn && shortFilmState.actIndex >= 0) {
-        const act = SHORT_FILM_ACTS[shortFilmState.actIndex];
-        speakText(`${act.headline}. ${act.caption}`, "en");
-      }
-    }
-
-    function applyShortFilmAct(idx) {
-      if (idx === shortFilmState.actIndex || !SHORT_FILM_ACTS[idx]) return;
-      shortFilmState.actIndex = idx;
-      const act = SHORT_FILM_ACTS[idx];
-
-      document.getElementById("film-act-tag").textContent = act.tag;
-      document.getElementById("film-headline").textContent = act.headline;
-      document.getElementById("film-caption").textContent = act.caption;
-
-      for (let i = 0; i < 5; i++) {
-        const dot = document.getElementById(`film-dot-${i}`);
-        if (dot) {
-          dot.className = i === idx
-            ? "w-2.5 h-2.5 rounded-full bg-[#e09132]"
-            : i < idx
-            ? "w-2.5 h-2.5 rounded-full bg-[#2eb872]"
-            : "w-2.5 h-2.5 rounded-full bg-white/25";
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          store = { ...store, ...parsed };
         }
-      }
-
-      const logoCard = document.getElementById("film-logo-card");
-      if (logoCard) {
-        logoCard.style.opacity = act.showLogo ? "1" : "0";
-        logoCard.style.transform = act.showLogo ? "scale(1)" : "scale(0.95)";
-      }
-
-      if (window.update3DTreeStage) {
-        window.update3DTreeStage(act.treeStage);
-      }
-      if (sahraSeedEmblemGroup) {
-        sahraSeedEmblemGroup.visible = act.showLogo;
-      }
-      updateBackgroundLitterVisibility(act.litterCleanup);
-
-      flyToSpot(act.camPos, act.lookAt, null);
-
-      if (shortFilmState.voiceOn) {
-        speakText(`${act.headline}. ${act.caption}`, "en");
-      }
+      } catch (_) {}
     }
 
-    function finishShortFilm() {
-      shortFilmState.active = false;
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-
-      document.getElementById("film-bar-top")?.classList.add("hidden-bar");
-      document.getElementById("film-bar-bottom")?.classList.add("hidden-bar");
-      const overlay = document.getElementById("short-film-overlay");
-      if (overlay) {
-        overlay.style.opacity = "0";
-        setTimeout(() => overlay.classList.add("hidden"), 450);
-      }
-
-      if (sahraSeedEmblemGroup) sahraSeedEmblemGroup.visible = false;
-
-      if (window.update3DTreeStage) {
-        window.update3DTreeStage(appState.stage);
-      }
-      updateBackgroundLitterVisibility(appState.stage >= 1 ? 1.0 : 0.0);
-      flyToSpot([0, 4.2, 10.5], [0, 1.4, 0], null);
-
-      if (!appState.hasEntered) {
-        const gate = document.getElementById("start-gate");
-        gate.classList.remove("hidden");
-        requestAnimationFrame(() => { gate.style.opacity = "1"; });
-      } else {
-        document.getElementById("minimal-top-bar").classList.remove("hidden");
-        document.getElementById("side-buttons-rail").classList.remove("hidden");
-      }
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentUserId: store.currentUserId,
+          users: store.users,
+          posts: store.posts,
+          notifications: store.notifications,
+          messages: store.messages,
+          readWatermarks: store.readWatermarks,
+          aiTurns: store.aiTurns
+        }));
+      } catch (_) {}
     }
 
-    function replayShortFilm() {
-      shortFilmState.active = true;
-      shortFilmState.elapsed = 0;
-      shortFilmState.actIndex = -1;
-
-      closeInfoPanel();
-      document.getElementById("start-gate")?.classList.add("hidden");
-      document.getElementById("minimal-top-bar")?.classList.add("hidden");
-      document.getElementById("side-buttons-rail")?.classList.add("hidden");
-
-      document.getElementById("film-bar-top")?.classList.remove("hidden-bar");
-      document.getElementById("film-bar-bottom")?.classList.remove("hidden-bar");
-      const overlay = document.getElementById("short-film-overlay");
-      if (overlay) {
-        overlay.classList.remove("hidden");
-        overlay.style.opacity = "1";
-      }
-      applyShortFilmAct(0);
+    function currentUser() {
+      return store.users.find(u => u.id === store.currentUserId) || null;
     }
 
-    function enterSahraSeed(role) {
-      appState.role = role;
-      appState.hasEntered = true;
-      const gate = document.getElementById("start-gate");
-      gate.style.opacity = "0";
-      setTimeout(() => gate.classList.add("hidden"), 450);
-
-      document.getElementById("minimal-top-bar").classList.remove("hidden");
-      document.getElementById("side-buttons-rail").classList.remove("hidden");
-      syncHeaderAndButtons();
-
-      openInfoPanel("quest");
+    function otherUsers() {
+      return store.users.filter(u => u.id !== store.currentUserId);
     }
 
-    function switchUserRole() {
-      appState.role = appState.role === "visitor" ? "local" : "visitor";
-      syncHeaderAndButtons();
-      if (appState.activePanel) renderInfoPanel();
-      showToast(`Switched to ${appState.role === "visitor" ? "Visitor" : "Local Steward"} mode`);
+    function showSeedToast(msg) {
+      const el = document.getElementById("seed-toast");
+      const txt = document.getElementById("seed-toast-text");
+      txt.textContent = msg;
+      el.classList.remove("hidden");
+      el.classList.remove("seed-toast-anim");
+      void el.offsetWidth;
+      el.classList.add("seed-toast-anim");
+      setTimeout(() => el.classList.add("hidden"), 2300);
     }
 
-    function syncHeaderAndButtons() {
-      const meta = STAGE_META[appState.stage];
-      document.getElementById("top-stage-indicator").textContent = meta.label;
-      document.getElementById("role-switch-pill").textContent = `${appState.role === "visitor" ? "Visitor" : "Local"} · Switch`;
-      document.getElementById("side-quest-sub").textContent =
-        appState.stage === 0 ? "1/5 · Unlock Soil" : `${appState.stage + 1}/5 · ${meta.short}`;
-      document.getElementById("side-culture-label").textContent =
-        appState.role === "visitor" ? "Liwa Gems" : "Al Dhafra History";
-
-      ["quest", "vision", "culture", "craft", "translate"].forEach(id => {
-        const btn = document.getElementById(`side-btn-${id}`);
-        if (btn) btn.classList.toggle("active", appState.activePanel === id);
+    function pushNotification(title, body) {
+      store.notifications.unshift({
+        id: Date.now().toString() + Math.random(),
+        title, body, timestamp: Date.now(), isRead: false
       });
+      saveStore();
+      syncHUD();
     }
 
-    function toggleInfoPanel(panelId) {
-      if (appState.activePanel === panelId) {
-        closeInfoPanel();
-      } else {
-        openInfoPanel(panelId);
-      }
-    }
-
-    function openInfoPanel(panelId) {
-      appState.activePanel = panelId;
-      document.getElementById("grey-info-card").classList.remove("panel-hidden");
-      document.getElementById("grey-info-backdrop").classList.add("active");
-      syncHeaderAndButtons();
-      renderInfoPanel();
-    }
-
-    function closeInfoPanel() {
-      appState.activePanel = null;
-      document.getElementById("grey-info-card").classList.add("panel-hidden");
-      document.getElementById("grey-info-backdrop").classList.remove("active");
-      syncHeaderAndButtons();
-    }
-
-    function setTreeStage(newStage) {
-      appState.stage = Math.max(0, Math.min(4, newStage));
-      if (window.update3DTreeStage) {
-        window.update3DTreeStage(appState.stage);
-      }
-      if (typeof triggerGoldenParticles === "function") {
-        triggerGoldenParticles();
-      }
-      syncHeaderAndButtons();
-      if (appState.activePanel === "quest") renderInfoPanel();
+    function awardSeeds(amount, reason) {
+      const u = currentUser();
+      if (!u) return;
+      u.seeds += amount;
+      pushNotification(`+${amount} Seeds`, reason);
+      showSeedToast(`+${amount} Seeds`);
+      saveStore();
+      syncHUD();
     }
 
     /* =========================================================================
-       4. 5-STAGE QUEST HANDLERS (SOIL LOCK -> SPROUT -> PLANT -> LITTLE -> COMPLETE)
+       2. AI VALIDATORS & STEWARD ASSISTANT
        ========================================================================= */
-    const VALID_PLASTIC_KEYWORDS = [
-      "pet", "hdpe", "ldpe", "pp", "pvc", "ps", "polyethylene", "polypropylene",
-      "bottle", "bottles", "bag", "bags", "wrapper", "wrappers", "cap", "caps",
-      "cup", "cups", "straw", "straws", "container", "containers", "jug", "jugs",
-      "can", "cans", "packaging", "nylon", "microplastic", "plastic", "plastics"
-    ];
-
-    function hasValidPlasticKeyword(text) {
-      const lower = text.toLowerCase();
-      return VALID_PLASTIC_KEYWORDS.some(kw => new RegExp(`\\b${kw}\\b`, "i").test(lower));
+    function validatePost(text) {
+      const trimmed = (text || "").trim();
+      const words = trimmed.split(/\s+/).filter(Boolean);
+      if (trimmed.length < 12 || words.length < 3) {
+        return { ok: false, reason: "Write a meaningful update (at least 3 words) so the community can act on it." };
+      }
+      const lower = trimmed.toLowerCase();
+      const letters = (lower.match(/[a-z]/g) || []).length;
+      const vowels = (lower.match(/[aeiou]/g) || []).length;
+      if (letters >= 10 && vowels / letters < 0.14) {
+        return { ok: false, reason: "That looks like random characters. Share a real cleanup, planting, or water tip." };
+      }
+      const blocked = ["http://", "https://", "free crypto", "dm me for"];
+      if (blocked.some(b => lower.includes(b))) {
+        return { ok: false, reason: "Links and promotional spam are blocked in community posts." };
+      }
+      return { ok: true, reason: "" };
     }
 
-    function handleStage1UnlockSoil() {
-      const val = (document.getElementById("input-stage1")?.value || "").trim();
-      if (val.length < 4 || !hasValidPlasticKeyword(val)) {
-        showToast("Specify real plastic types you picked up (e.g., PET bottles, LDPE bags, HDPE caps).", true);
-        return;
-      }
-      const priv = checkPrivacyViolation(val);
-      if (priv) { showToast(priv, true); return; }
-
-      appState.plasticsText = val;
-      setTreeStage(1);
-      updateBackgroundLitterVisibility(1.0);
-      showToast("Soil Unlocked! Your seed sprouted into Stage 2: Sprout.");
+    function validateSatchelItem(item) {
+      const trimmed = (item || "").trim();
+      if (trimmed.length < 2) return { ok: false, reason: "Enter a satchel item name." };
+      return { ok: true, reason: "" };
     }
 
-    function handleStage2Culture() {
-      const val = (document.getElementById("input-stage2")?.value || "").trim();
-      const cultureKeywords = /\b(liwa|moreeb|oasis|mezaira|sadu|gahwa|majlis|date|dates|palm|falcon|camel|bedouin|dhafra|dune|dunes|well|wells|tawi|heritage|culture|gem|gems|fort|mosque|poetry|nabati)\b/i;
-      if (val.length < 6 || !cultureKeywords.test(val)) {
-        showToast("Describe a Liwa cultural identity or hidden gem you experienced (e.g., Tal Moreeb, Al Sadu, Mezaira'a Oasis).", true);
-        return;
+    function aiReply(prompt) {
+      const u = currentUser() || { stage: 1, seeds: 20, items: [] };
+      const q = prompt.toLowerCase();
+      if (q.includes("stage") || q.includes("soil") || q.includes("grow")) {
+        const spec = STAGE_SPECS[u.stage - 1] || STAGE_SPECS[0];
+        return `Stage ${spec.stage} (${spec.name}): ${spec.instructions.join(" ")}`;
       }
-      const priv = checkPrivacyViolation(val);
-      if (priv) { showToast(priv, true); return; }
-
-      appState.cultureText = val;
-      setTreeStage(2);
-      showToast("Stage 3 Unlocked: Plant! Now connect with locals & visitors.");
-    }
-
-    function handleStage3Community() {
-      const val = (document.getElementById("input-stage3")?.value || "").trim();
-      if (val.length < 8 || val.split(/\s+/).length < 2) {
-        showToast("Share what you talked about with other users or locals in Liwa (at least a short sentence).", true);
-        return;
+      if (q.includes("plastic") || q.includes("pet") || q.includes("hdpe") || q.includes("sort")) {
+        return "Sort PET (#1 clear bottles) and HDPE (#2 jugs) separately from soft films. Clean, dry items are easiest for Local Guides to accept.";
       }
-      const priv = checkPrivacyViolation(val);
-      if (priv) { showToast(priv, true); return; }
-
-      appState.communityText = val;
-      setTreeStage(3);
-      showToast("Stage 4 Unlocked: Little Tree! Ready to plant a real tree.");
-    }
-
-    async function handleStage4PlantIdentify() {
-      const site = document.getElementById("select-stage4-site")?.value || DESIGNATED_SITES[0].name;
-      const features = (document.getElementById("input-stage4-features")?.value || "").trim();
-      const botanyKeywords = /\b(flower|flowers|petal|petals|blossom|spike|yellow|white|leaf|leaves|leaflet|reticulation|reticulate|vein|veins|netted|bipinnate|thorns|bark|pod|pods|seed|branch|green|oval)\b/i;
-      if (features.length < 6 || !botanyKeywords.test(features)) {
-        showToast("Describe the plant's flowers or leaf reticulation (e.g., yellow flower spikes, netted bipinnate leaves).", true);
-        return;
+      if (q.includes("seed") || q.includes("point") || q.includes("earn")) {
+        return `You have ${u.seeds} Seeds. Earn +10 for meaningful posts, +2 for likes, +5 for replies, and +15 to +25 when unlocking Grove stages.`;
       }
-      const priv = checkPrivacyViolation(features);
-      if (priv) { showToast(priv, true); return; }
-
-      appState.selectedSite = site;
-      appState.botanyFeaturesText = features;
-
-      const btn = document.getElementById("btn-stage4-identify");
-      if (btn) { btn.disabled = true; btn.textContent = "SahraSeed Identifying Plant..."; }
-
-      try {
-        const reply = await callGroqAPI({
-          model: GROQ_TEXT_MODEL,
-          messages: [
-            {
-              role: "system",
-              content: "You are SahraSeed's Liwa Desert Botanist. Based on the user's description of flowers and leaf reticulation at a Liwa planting site, identify the likely native UAE desert tree/plant (such as Ghaf / Prosopis cineraria, Sidr / Ziziphus spina-christi, or Arak) and note its oxygen and desert ecosystem benefit in 2 concise sentences."
-            },
-            {
-              role: "user",
-              content: `Designated Site: ${site}. Observed flower & leaf reticulation features: ${features}`
-            }
-          ],
-          max_tokens: 150
-        });
-        appState.identifiedPlantResult = reply.trim();
-      } catch (_) {
-        appState.identifiedPlantResult = `Identified as Native Liwa Ghaf (Prosopis cineraria) at ${site} — bipinnate reticulate leaflets and golden-yellow flower spikes that enrich desert soil and produce vital oxygen.`;
-      }
-
-      setTreeStage(4);
-      showToast("Plant Identified! Stage 5 Unlocked: Complete Tree.");
-    }
-
-    function setUserMemorableRating(stars) {
-      appState.memorableRating = Math.min(5, Math.max(1, Number(stars) || 1));
-      renderInfoPanel();
-    }
-
-    async function handleStage5Reflection() {
-      const val = (document.getElementById("input-stage5")?.value || "").trim();
-      if (val.length < 8 || val.split(/\s+/).length < 2) {
-        showToast("Write a brief reflection on your activities & contributions to Liwa.", true);
-        return;
-      }
-      if (!appState.memorableRating || appState.memorableRating < 1) {
-        showToast("Tap 1 to 5 stars to rate how memorable your Liwa experience was!", true);
-        return;
-      }
-      const priv = checkPrivacyViolation(val);
-      if (priv) { showToast(priv, true); return; }
-
-      appState.reflectionText = val;
-      const btn = document.getElementById("btn-stage5-finish");
-      if (btn) { btn.disabled = true; btn.textContent = "Generating Final Reward..."; }
-
-      try {
-        const raw = await callGroqAPI({
-          model: GROQ_TEXT_MODEL,
-          messages: [
-            {
-              role: "system",
-              content: "You are SahraSeed. Acknowledge the user's Liwa sustainability journey and return ONLY a JSON object with keys: \"rewardTitle\" (e.g. \"Guardian of the Liwa Ghaf Canopy\") and \"rewardNote\" (1 warm sentence summarizing their impact in Liwa)."
-            },
-            {
-              role: "user",
-              content: `Plastics collected: ${appState.plasticsText}. Culture/Gems: ${appState.cultureText}. Community chat: ${appState.communityText}. Planted at: ${appState.selectedSite} (${appState.identifiedPlantResult}). Final Reflection: ${val}. User Rating: ${appState.memorableRating}/5.`
-            }
-          ],
-          temperature: 0.25,
-          max_tokens: 180
-        });
-        const match = raw.match(/\{[\s\S]*\}/);
-        const parsed = match ? JSON.parse(match[0]) : null;
-        appState.rewardTitle = parsed?.rewardTitle || "Guardian of the Liwa Ghaf Canopy";
-        appState.rewardNote = parsed?.rewardNote || "Your plastic cleanup, cultural curiosity, community dialogue, and tree planting leave Liwa greener for generations.";
-      } catch (_) {
-        appState.rewardTitle = "Guardian of the Liwa Ghaf Canopy";
-        appState.rewardNote = "Every stage—from unlocking clean soil to planting native trees—helped Liwa stay vibrant and sustainable.";
-      }
-
-      if (typeof triggerGoldenParticles === "function") triggerGoldenParticles();
-      renderInfoPanel();
-      showToast(`Final Reward Unlocked! Your Rating: ${appState.memorableRating}/5 ★`);
+      return `I can coach your Stage ${u.stage}/5 Grove unlock, check plastic sorting, review your ${(u.items || []).length} satchel item(s), or help phrase a Whisper.`;
     }
 
     /* =========================================================================
-       5. VISION SCANNER, TEXT-TO-SPEECH TRANSLATION & KIDS CRAFT GENERATOR
+       3. AUTH & ACCOUNT FLOW
        ========================================================================= */
-    function handleVisionFile(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        appState.photoDataUrl = e.target.result;
-        appState.visionResult = null;
-        renderInfoPanel();
-      };
-      reader.readAsDataURL(file);
+    function setAuthMode(isSignUp) {
+      store.authModeSignUp = isSignUp;
+      document.getElementById("auth-tab-signup").classList.toggle("dock-item-active", isSignUp);
+      document.getElementById("auth-tab-signin").classList.toggle("dock-item-active", !isSignUp);
+      document.getElementById("auth-role-row").classList.toggle("hidden", !isSignUp);
+      document.getElementById("auth-name").classList.toggle("hidden", !isSignUp);
+      document.getElementById("auth-extra-fields").classList.toggle("hidden", !isSignUp);
+      document.getElementById("auth-error").classList.add("hidden");
+      const btn = document.querySelector("#auth-screen .gold-cta");
+      if (btn) btn.textContent = isSignUp ? "Create Account & Enter" : "Sign In";
     }
 
-    function loadSampleSpecimen(kind) {
-      const c = document.createElement("canvas");
-      c.width = 400;
-      c.height = 240;
-      const ctx = c.getContext("2d");
-      const g = ctx.createLinearGradient(0, 0, 400, 240);
-      g.addColorStop(0, "#d99b52");
-      g.addColorStop(1, "#8c5322");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 400, 240);
-
-      if (kind === "plastic") {
-        ctx.fillStyle = "rgba(180,235,255,0.85)";
-        ctx.fillRect(150, 75, 100, 95);
-        ctx.fillStyle = "#2eb872";
-        ctx.fillRect(175, 58, 50, 17);
-      } else {
-        ctx.strokeStyle = "#4a2e16";
-        ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.moveTo(200, 210); ctx.lineTo(200, 110); ctx.stroke();
-        ctx.fillStyle = "#2eb872";
-        ctx.beginPath(); ctx.ellipse(200, 95, 75, 34, 0, 0, Math.PI * 2); ctx.fill();
-      }
-      appState.photoDataUrl = c.toDataURL("image/jpeg", 0.85);
-      appState.visionResult = null;
-      renderInfoPanel();
+    function setAuthRole(role) {
+      store.authRole = role;
+      const vBtn = document.getElementById("role-btn-visitor");
+      const gBtn = document.getElementById("role-btn-guide");
+      vBtn.className = role === "Visitor"
+        ? "py-2.5 rounded-2xl text-xs font-bold border border-[#e0ad57]/35 bg-[#f2e0b2] text-[#080b0b] transition"
+        : "py-2.5 rounded-2xl text-xs font-bold border border-[#e0ad57]/30 bg-white/5 text-[#f2e0b2] transition";
+      gBtn.className = role === "Local Guide"
+        ? "py-2.5 rounded-2xl text-xs font-bold border border-[#e0ad57]/35 bg-[#f2e0b2] text-[#080b0b] transition"
+        : "py-2.5 rounded-2xl text-xs font-bold border border-[#e0ad57]/30 bg-white/5 text-[#f2e0b2] transition";
     }
 
-    async function runGroqVisionScan() {
-      if (!appState.photoDataUrl) return;
-      const overlay = document.getElementById("vision-laser-box");
-      if (overlay) overlay.classList.remove("hidden");
+    function showAuthError(msg) {
+      const el = document.getElementById("auth-error");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
 
-      try {
-        const raw = await callGroqAPI({
-          model: GROQ_VISION_MODEL,
-          messages: [
-            {
-              role: "user",
-              content: [
-                {
-                  type: "text",
-                  text: "Identify the object, plastic resin, or desert plant in this Liwa UAE field image. Return ONLY a JSON object with keys: \"title\", \"category\" (\"Plastic\" or \"Flora\"), and \"summary\" (1 concise sentence on sustainability or botanical traits)."
-                },
-                { type: "image_url", image_url: { url: appState.photoDataUrl } }
-              ]
-            }
-          ],
-          max_tokens: 180
-        });
-        const match = raw.match(/\{[\s\S]*\}/);
-        appState.visionResult = match
-          ? JSON.parse(match[0])
-          : { title: "Desert Specimen", category: "Verified", summary: raw.trim() };
-      } catch (_) {
-        appState.visionResult = {
-          title: "Reclaimed PET / Desert Specimen",
-          category: "Verified",
-          summary: "Clear recyclable material or native desert flora suitable for SahraSeed upcycling and soil care."
+    function submitAuth() {
+      const email = document.getElementById("auth-email").value.trim().toLowerCase();
+      const pass = document.getElementById("auth-password").value;
+
+      if (store.authModeSignUp) {
+        const name = document.getElementById("auth-name").value.trim();
+        const area = document.getElementById("auth-area").value.trim() || "Liwa Oasis";
+        const bio = document.getElementById("auth-bio").value.trim() || "Community member.";
+        const itemsRaw = document.getElementById("auth-items").value;
+        const items = itemsRaw.split(",").map(s => s.trim()).filter(Boolean);
+
+        if (!name) return showAuthError("Please enter your display name.");
+        if (!email.includes("@") || !email.includes(".")) return showAuthError("Enter a valid email address.");
+        if (pass.length < 4) return showAuthError("Password must be at least 4 characters.");
+        if (store.users.some(u => u.email === email)) return showAuthError("Account already exists. Switch to Sign In.");
+
+        store.users.forEach(u => u.isOnline = false);
+        const newUser = {
+          id: "u_" + Date.now(),
+          name, email, password: pass,
+          role: store.authRole, area, bio,
+          isOnline: true, items,
+          stage: 1, seeds: 20, stageNotes: {}, rating: 0
         };
-      }
-      renderInfoPanel();
-    }
-
-    function verifyVisionAndAdvance() {
-      if (appState.stage < 4) {
-        setTreeStage(appState.stage + 1);
-        showToast(`Verified! Tree grew to ${STAGE_META[appState.stage].label}.`);
+        store.users.push(newUser);
+        store.currentUserId = newUser.id;
+        pushNotification("Account Created", `Welcome ${name}. You started with 20 Seeds.`);
+        saveStore();
+        enterApp();
+        startTutorial();
       } else {
-        if (typeof triggerGoldenParticles === "function") triggerGoldenParticles();
-        showToast("Verified! Your Complete Tree is thriving.");
+        const user = store.users.find(u => u.email === email);
+        if (!user) return showAuthError("No account found for that email. Please create an account first.");
+        if (user.password && user.password !== pass) return showAuthError("Incorrect password for this account.");
+        store.users.forEach(u => u.isOnline = false);
+        user.isOnline = true;
+        store.currentUserId = user.id;
+        saveStore();
+        enterApp();
       }
     }
 
-    function speakText(text, langCode) {
-      const priv = checkPrivacyViolation(text);
-      if (priv) { showToast(priv, true); return; }
-      if (!("speechSynthesis" in window)) {
-        showToast("Speech synthesis not supported on this browser.", true);
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const langMap = {
-        ar: "ar-SA",
-        hi: "hi-IN",
-        ur: "ur-PK",
-        ml: "ml-IN",
-        ja: "ja-JP",
-        "zh-CN": "zh-CN",
-        ko: "ko-KR"
-      };
-      const baseLang = langCode.split("-")[0].toLowerCase();
-      const targetBcp47 = langMap[langCode] || langCode;
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 0.94;
-
-      const voices = window.speechSynthesis.getVoices() || [];
-      let matchedVoice =
-        voices.find(v => v.lang.toLowerCase() === targetBcp47.toLowerCase()) ||
-        voices.find(v => v.lang.toLowerCase().startsWith(baseLang));
-
-      if (!matchedVoice && (baseLang === "ur" || baseLang === "ml")) {
-        matchedVoice =
-          voices.find(v => v.lang.toLowerCase().startsWith("hi")) ||
-          voices.find(v => v.lang.toLowerCase().startsWith("ar")) ||
-          voices.find(v => v.lang.toLowerCase().includes("-in"));
-      }
-
-      if (matchedVoice) {
-        utter.voice = matchedVoice;
-        utter.lang = matchedVoice.lang;
-      } else {
-        utter.lang = targetBcp47;
-      }
-
-      const wave = document.getElementById("tts-wave");
-      utter.onstart = () => wave?.classList.add("speaking");
-      utter.onend = () => wave?.classList.remove("speaking");
-      utter.onerror = () => {
-        wave?.classList.remove("speaking");
-        const fallbackUtter = new SpeechSynthesisUtterance(text);
-        fallbackUtter.rate = 0.94;
-        window.speechSynthesis.speak(fallbackUtter);
-      };
-      window.speechSynthesis.speak(utter);
+    function enterApp() {
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      switchTab("map");
+      syncHUD();
+      const u = currentUser();
+      if (window.update3DTreeStage) window.update3DTreeStage((u?.stage || 1) - 1);
     }
 
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.getVoices();
-      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-    }
-
-    const LIWA_PHRASE_FALLBACKS = {
-      "welcome to liwa! let's keep the dunes clean together.": {
-        ar: "أهلاً بكم في ليوا! دعونا نحافظ على نظافة الكثبان الرملية معاً.",
-        hi: "लीवा में आपका स्वागत है! आइए मिलकर रेत के टीलों को साफ रखें।",
-        ur: "لیوا میں خوش آمدید! آئیے مل کر ریت کے ٹیلوں کو صاف رکھیں۔",
-        ml: "ലിവയിലേക്ക് സ്വാഗതം! നമുക്ക് ഒരുമിച്ച് മണൽക്കൂനകൾ വൃത്തിയായി സൂക്ഷിക്കാം.",
-        ja: "リワへようこそ！一緒に砂丘をきれいに保ちましょう。",
-        "zh-CN": "欢迎来到利瓦！让我们一起保持沙丘的清洁。",
-        ko: "리와에 오신 것을 환영합니다! 함께 사구를 깨끗하게 지켜요."
-      }
-    };
-
-    async function fetchGoogleTranslation(text, targetLang) {
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`Translate HTTP ${res.status}`);
-      const data = await res.json();
-      if (!Array.isArray(data?.[0])) throw new Error("Unexpected translate response");
-      const combined = data[0].map(chunk => (Array.isArray(chunk) ? chunk[0] : "")).join("").trim();
-      if (!combined) throw new Error("Empty translation");
-      return combined;
-    }
-
-    async function translateAndSpeak() {
-      const src = (document.getElementById("tr-source")?.value || "").trim();
-      const lang = document.getElementById("tr-lang")?.value || "ar";
-      if (!src) { showToast("Type a message first.", true); return; }
-      const priv = checkPrivacyViolation(src);
-      if (priv) { showToast(priv, true); return; }
-
-      const names = {
-        ar: "Arabic",
-        hi: "Hindi",
-        ur: "Urdu",
-        ml: "Malayalam",
-        ja: "Japanese",
-        "zh-CN": "Simplified Chinese",
-        ko: "Korean"
-      };
-      const btn = document.getElementById("tr-btn");
-      if (btn) { btn.disabled = true; btn.textContent = "Translating..."; }
-
-      let translatedText = "";
-      try {
-        translatedText = await fetchGoogleTranslation(src, lang);
-      } catch (_) {
-        try {
-          const out = await callGroqAPI({
-            model: GROQ_TEXT_MODEL,
-            messages: [
-              {
-                role: "system",
-                content: `Translate the user's message accurately into ${names[lang]} script for a friendly conversation in Liwa, UAE. Output ONLY the translated ${names[lang]} text with no quotes or English explanation.`
-              },
-              { role: "user", content: src }
-            ],
-            max_tokens: 180
-          });
-          translatedText = out.trim().replace(/^["']|["']$/g, "");
-        } catch (__) {
-          const preset = LIWA_PHRASE_FALLBACKS[src.toLowerCase()];
-          if (preset && preset[lang]) {
-            translatedText = preset[lang];
-          } else {
-            showToast("Translation service unreachable offline — check internet connection.", true);
-            if (btn) { btn.disabled = false; btn.textContent = "Translate & Speak"; }
-            return;
-          }
-        }
-      }
-
-      appState.translation = { source: src, lang, translated: translatedText };
-      renderInfoPanel();
-      speakText(appState.translation.translated, lang);
-    }
-
-    async function generateKidsCraftGuide() {
-      const item = CRAFT_ITEMS.find(c => c.id === appState.selectedCraftId) || CRAFT_ITEMS[0];
-      const btn = document.getElementById("btn-kids-craft");
-      if (btn) { btn.disabled = true; btn.textContent = "Creating Kid-Safe Guide..."; }
-
-      try {
-        const guide = await callGroqAPI({
-          model: GROQ_TEXT_MODEL,
-          messages: [
-            {
-              role: "system",
-              content: "Create 4 short, fun, strictly non-toxic, no-heat, no-flame craft steps for children in Liwa to turn clean plastic into a festival keepsake."
-            },
-            { role: "user", content: `Craft: ${item.title} made from ${item.plastic}` }
-          ],
-          max_tokens: 180
-        });
-        appState.kidsCraftOutput = guide.trim();
-      } catch (_) {
-        appState.kidsCraftOutput = item.steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
-      }
-      renderInfoPanel();
+    function signOut() {
+      const u = currentUser();
+      if (u) u.isOnline = false;
+      store.currentUserId = null;
+      store.tutorialActive = false;
+      saveStore();
+      closeModal();
+      document.getElementById("tutorial-banner").classList.add("hidden");
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
     }
 
     /* =========================================================================
-       6. RENDER COMPACT GREY INFO PANEL CONTENT
+       4. HUD, TABS & CHANNEL-DRAWN AWAKENING PER PAGE
        ========================================================================= */
-    function renderInfoPanel() {
-      const kicker = document.getElementById("info-panel-kicker");
-      const title = document.getElementById("info-panel-title");
-      const body = document.getElementById("info-panel-body");
-      const p = appState.activePanel;
-      if (!p) return;
+    let channelStart = 0;
 
-      if (p === "quest") {
-        const st = appState.stage;
-        kicker.textContent = "5-Stage Sustainability Progression";
-        title.textContent = STAGE_META[st].label;
+    function triggerChannelAwakening() {
+      channelStart = performance.now();
+    }
 
-        const progressPills = STAGE_META.map((m, idx) => `
-          <span class="px-2 py-1 rounded-full font-mono-tech text-[10px] font-bold ${
-            idx === st
-              ? "bg-[#e09132] text-[#120b07]"
-              : idx < st
-              ? "bg-[#2eb872]/25 text-[#2eb872]"
-              : "bg-black/30 text-[#f4e4c1]/40"
-          }">${m.short}</span>
-        `).join("");
+    function drawChannelAwakening(now) {
+      const canvas = document.getElementById("channel-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
 
-        let stageHtml = "";
-        if (st === 0) {
-          stageHtml = `
-            <div class="grey-subcard p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-[#e09132]">Level Locked · Needs Soil</span>
-                <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-300">No Soil Yet</span>
-              </div>
-              <p class="text-[#f4e4c1]/85 leading-relaxed">
-                You start with <strong>only the bare seed</strong> on the desert sand. Since a seed needs soil to survive, pick up plastics in Liwa and type what types you collected to unlock the soil and <strong>Stage 2: Sprout</strong>.
-              </p>
-              <textarea id="input-stage1" rows="2" class="w-full bg-black/45 border border-white/15 rounded-2xl p-2.5 text-xs text-[#f4e4c1] focus:outline-none focus:border-[#2eb872]" placeholder="e.g., PET water bottles, LDPE snack wrappers, HDPE caps...">${appState.plasticsText}</textarea>
-              <button onclick="handleStage1UnlockSoil()" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#e09132] to-[#2eb872] text-[#100b07] font-extrabold text-xs hover:brightness-110 transition">
-                Unlock Soil &amp; Stage 2: Sprout →
-              </button>
-            </div>
-          `;
-        } else if (st === 1) {
-          stageHtml = `
-            <div class="grey-subcard p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-[#2eb872]">Soil Unlocked · Sprout Active</span>
-                <span class="font-mono-tech text-[10px] text-[#e09132]">Stage 2 / 5</span>
-              </div>
-              <p class="text-[#f4e4c1]/85 leading-relaxed">
-                Identify Liwa's <strong>cultural identities and hidden gems</strong>, then type what you experienced below to unlock <strong>Stage 3: Plant</strong>.
-              </p>
-              <textarea id="input-stage2" rows="2" class="w-full bg-black/45 border border-white/15 rounded-2xl p-2.5 text-xs text-[#f4e4c1] focus:outline-none focus:border-[#2eb872]" placeholder="Type the cultural identities & hidden gems you experienced in Liwa...">${appState.cultureText}</textarea>
-              <button onclick="handleStage2Culture()" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#e09132] to-[#2eb872] text-[#100b07] font-extrabold text-xs hover:brightness-110 transition">
-                Unlock Stage 3: Plant →
-              </button>
-            </div>
-          `;
-        } else if (st === 2) {
-          stageHtml = `
-            <div class="grey-subcard p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-[#2eb872]">Community Connection</span>
-                <button onclick="openInfoPanel('translate')" class="font-mono-tech text-[10px] text-[#e09132] underline">Open TTS Translator</button>
-              </div>
-              <p class="text-[#f4e4c1]/85 leading-relaxed">
-                Communicate with other users and locals about their Liwa experiences (use built-in TTS translation if needed). Type what you shared to unlock <strong>Stage 4: Little Tree</strong>.
-              </p>
-              <div class="text-[10px] text-red-300 bg-red-950/40 rounded-xl px-2.5 py-1.5 border border-red-400/25">
-                Personal information about others is not allowed in the text bar.
-              </div>
-              <textarea id="input-stage3" rows="2" class="w-full bg-black/45 border border-white/15 rounded-2xl p-2.5 text-xs text-[#f4e4c1] focus:outline-none focus:border-[#2eb872]" placeholder="Type what you communicated with users or locals (no personal info)...">${appState.communityText}</textarea>
-              <button onclick="handleStage3Community()" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#e09132] to-[#2eb872] text-[#100b07] font-extrabold text-xs hover:brightness-110 transition">
-                Unlock Stage 4: Little Tree →
-              </button>
-            </div>
-          `;
-        } else if (st === 3) {
-          stageHtml = `
-            <div class="grey-subcard p-3.5 space-y-2.5">
-              <span class="font-bold text-[#2eb872]">Plant Real Trees &amp; Identify Flora</span>
-              <p class="text-[#f4e4c1]/85 leading-relaxed">
-                Visit a designated Liwa planting site to plant a tree for sustainability and oxygen, then write in its <strong>flowers &amp; leaf reticulation</strong> for SahraSeed identification.
-              </p>
-              <select id="select-stage4-site" class="w-full bg-black/50 border border-white/15 rounded-xl p-2 text-xs text-[#f4e4c1]">
-                ${DESIGNATED_SITES.map(s => `<option value="${s.name}" ${appState.selectedSite === s.name ? "selected" : ""}>${s.name} (${s.coords})</option>`).join("")}
-              </select>
-              <textarea id="input-stage4-features" rows="2" class="w-full bg-black/45 border border-white/15 rounded-2xl p-2.5 text-xs text-[#f4e4c1] focus:outline-none focus:border-[#2eb872]" placeholder="Describe the flowers & leaf reticulation (e.g., yellow flower spikes, fine netted bipinnate leaves)...">${appState.botanyFeaturesText}</textarea>
-              <button id="btn-stage4-identify" onclick="handleStage4PlantIdentify()" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#e09132] to-[#2eb872] text-[#100b07] font-extrabold text-xs hover:brightness-110 transition">
-                Identify Plant &amp; Unlock Stage 5 →
-              </button>
-            </div>
-          `;
-        } else {
-          const starButtonsHtml = [1, 2, 3, 4, 5].map(num => {
-            const active = num <= appState.memorableRating;
-            return `
-              <button type="button" onclick="setUserMemorableRating(${num})" class="flex-1 py-1.5 rounded-xl font-mono-tech text-xs font-bold border transition ${
-                active
-                  ? "bg-[#e09132] text-[#100b07] border-[#e09132]"
-                  : "bg-black/45 text-[#f4e4c1]/65 border-white/15 hover:border-[#e09132]/60"
-              }">
-                ${num} ★
-              </button>
-            `;
-          }).join("");
+      if (!channelStart) return;
+      const elapsed = (now - channelStart) / 1000;
+      const rawP = Math.min(1.0, elapsed / 1.45);
+      const p = rawP * rawP * (3 - 2 * rawP);
+      const settle = 0.22 + (1 - p) * 0.34;
+      const t = now * 0.0005;
 
-          stageHtml = `
-            <div class="grey-subcard p-3.5 space-y-2.5">
-              <span class="font-bold text-[#2eb872]">Stage 5: Complete Tree · Final Reflection</span>
-              ${appState.identifiedPlantResult ? `<div class="p-2.5 rounded-xl bg-black/35 text-[11px] text-[#2eb872]">${appState.identifiedPlantResult}</div>` : ""}
-              <p class="text-[#f4e4c1]/85 leading-relaxed">
-                Reflect on what activities you did and what you contributed to the Liwa community, then rate how memorable your experience was from <strong>1–5</strong> (5 = most memorable) to claim your <strong>Final Reward</strong>.
-              </p>
-              <textarea id="input-stage5" rows="2" oninput="appState.reflectionText = this.value" class="w-full bg-black/45 border border-white/15 rounded-2xl p-2.5 text-xs text-[#f4e4c1] focus:outline-none focus:border-[#e09132]" placeholder="Reflect on your activities & contributions to Liwa...">${appState.reflectionText}</textarea>
-              <div class="space-y-1">
-                <div class="flex items-center justify-between text-[11px] text-[#f4e4c1]/80">
-                  <span>Rate Your Memorable Experience (Editable):</span>
-                  <span class="font-mono-tech font-bold text-[#e09132]">${appState.memorableRating > 0 ? `${appState.memorableRating} / 5 ★` : "Select 1–5"}</span>
-                </div>
-                <div class="flex gap-1.5">${starButtonsHtml}</div>
-              </div>
-              <button id="btn-stage5-finish" onclick="handleStage5Reflection()" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#e09132] to-[#2eb872] text-[#100b07] font-extrabold text-xs hover:brightness-110 transition">
-                ${appState.rewardTitle ? "Update Reflection & Rating ★" : "Claim Final Reward ★"}
-              </button>
-              ${appState.rewardTitle ? `
-                <div class="p-3 rounded-2xl bg-[#e09132]/15 border border-[#e09132]/45 space-y-1">
-                  <div class="flex items-center justify-between">
-                    <span class="font-bold text-[#e09132]">${appState.rewardTitle}</span>
-                    <span class="font-mono-tech font-bold text-[#2eb872]">${"★".repeat(appState.memorableRating)} (${appState.memorableRating}/5)</span>
-                  </div>
-                  <p class="text-[11px] text-[#f4e4c1]/90 leading-relaxed">${appState.rewardNote}</p>
-                </div>
-              ` : ""}
-            </div>
-          `;
+      const focalX = w * 0.5, focalY = h * 0.43;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      const glow = ctx.createRadialGradient(focalX, focalY, 20, focalX, focalY, Math.min(w, h) * 0.48);
+      glow.addColorStop(0, `rgba(224, 173, 87, ${(0.06 * p).toFixed(3)})`);
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      const tab = store.activeTab;
+      if (tab === "map") {
+        for (let layer = 0; layer < 5; layer++) {
+          const baseY = h * (0.64 + layer * 0.068);
+          const phase = t * (layer % 2 === 0 ? 0.8 : -0.6) + layer * 0.9;
+          ctx.strokeStyle = `rgba(224, 173, 87, ${Math.max(0.08, settle - layer * 0.035)})`;
+          ctx.lineWidth = layer === 0 ? 1.45 : 0.95;
+          ctx.beginPath();
+          const maxX = w * p;
+          for (let x = 0; x <= maxX; x += 14) {
+            const u = x / w;
+            const y = baseY + Math.sin(u * Math.PI * (1.6 + layer * 0.2) + phase) * (15 - layer * 1.8);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
         }
+        ctx.strokeStyle = `rgba(242, 224, 178, ${(settle * 0.52).toFixed(3)})`;
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.arc(focalX, focalY, Math.min(w, h) * 0.26, -Math.PI * 0.85, -Math.PI * 0.85 + Math.PI * 1.35 * p);
+        ctx.stroke();
+        const beacons = [[0.19, 0.27], [0.81, 0.27], [0.17, 0.61], [0.83, 0.61], [0.50, 0.70]];
+        ctx.strokeStyle = `rgba(242, 224, 178, ${(settle * 0.42).toFixed(3)})`;
+        ctx.lineWidth = 1.0;
+        beacons.forEach(([bx, by]) => {
+          const tx = focalX + (bx * w - focalX) * p;
+          const ty = focalY + (by * h - focalY) * p;
+          ctx.beginPath();
+          ctx.moveTo(focalX, focalY);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+        });
+      } else if (tab === "feed") {
+        for (let i = 0; i < 7; i++) {
+          const lp = Math.max(0, Math.min(1, (p * 1.35) - i * 0.06));
+          if (lp <= 0) continue;
+          const y = h * (0.16 + i * 0.105);
+          ctx.strokeStyle = `rgba(224, 173, 87, ${(settle * (0.72 - i * 0.05)).toFixed(3)})`;
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          ctx.moveTo(20, y);
+          ctx.lineTo(20 + (w - 40) * lp, y);
+          ctx.stroke();
+        }
+      } else if (tab === "online") {
+        ctx.strokeStyle = `rgba(107, 224, 214, ${(settle * 0.62).toFixed(3)})`;
+        ctx.lineWidth = 1.15;
+        for (let i = 1; i <= 4; i++) {
+          const r = i * Math.min(w, h) * 0.11;
+          ctx.beginPath();
+          ctx.arc(focalX, focalY, r, -Math.PI * 0.89 + t * (i % 2 === 0 ? 0.12 : -0.10), -Math.PI * 0.89 + Math.PI * 1.15 * p + t * (i % 2 === 0 ? 0.12 : -0.10));
+          ctx.stroke();
+        }
+      } else if (tab === "whispers") {
+        for (let i = 0; i < 5; i++) {
+          const y = 120 + i * 48;
+          ctx.strokeStyle = `rgba(242, 224, 178, ${(settle * 0.56).toFixed(3)})`;
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          ctx.moveTo(18, y);
+          if (p <= 0.5) {
+            const u = p * 2;
+            ctx.lineTo(18 + (w * 0.5 - 18) * u, y + 36 * u);
+          } else {
+            const u = (p - 0.5) * 2;
+            ctx.lineTo(w * 0.5, y + 36);
+            ctx.lineTo(w * 0.5 + (w - 18 - w * 0.5) * u, y + 36 - 36 * u);
+          }
+          ctx.stroke();
+        }
+      } else if (tab === "ai") {
+        ctx.strokeStyle = `rgba(224, 173, 87, ${(settle * 0.64).toFixed(3)})`;
+        ctx.lineWidth = 1.05;
+        for (let i = 1; i <= 4; i++) {
+          const r = i * Math.min(w, h) * 0.085;
+          const pts = [[focalX, focalY - r], [focalX + r, focalY], [focalX, focalY + r], [focalX - r, focalY], [focalX, focalY - r]];
+          const segs = 4;
+          const total = p * segs;
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let s = 0; s < segs; s++) {
+            const sp = Math.max(0, Math.min(1, total - s));
+            if (sp <= 0) break;
+            ctx.lineTo(
+              pts[s][0] + (pts[s + 1][0] - pts[s][0]) * sp,
+              pts[s][1] + (pts[s + 1][1] - pts[s][1]) * sp
+            );
+          }
+          ctx.stroke();
+        }
+      } else if (tab === "satchel") {
+        ctx.strokeStyle = `rgba(224, 173, 87, ${(settle * 0.56).toFixed(3)})`;
+        ctx.lineWidth = 1.05;
+        for (let i = 0; i < 4; i++) {
+          const inset = 22 + i * 24;
+          const rw = Math.max(40, w - inset * 2);
+          const rh = Math.max(120, h * 0.52);
+          const perim = 2 * (rw + rh);
+          ctx.save();
+          ctx.setLineDash([perim]);
+          ctx.lineDashOffset = perim * (1 - p);
+          ctx.beginPath();
+          ctx.roundRect(inset, 110 + i * 28, rw, rh, 20);
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else if (tab === "voice") {
+        ctx.strokeStyle = `rgba(112, 230, 210, ${(settle * 0.70).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < 5; i++) {
+          const midY = h * (0.28 + i * 0.10);
+          ctx.beginPath();
+          const maxX = (w - 32) * p;
+          for (let x = 16; x <= 16 + maxX; x += 10) {
+            const y = midY + Math.sin((x / w) * Math.PI * 4 + i * 0.9 + now * 0.0022) * 14;
+            if (x === 16) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+    }
 
-        body.innerHTML = `
-          <div class="flex flex-wrap gap-1">${progressPills}</div>
-          ${stageHtml}
-        `;
-      } else if (p === "vision") {
-        kicker.textContent = "SahraSeed Vision";
-        title.textContent = "Scan & Verify Specimen";
-        body.innerHTML = `
-          <p class="text-[#f4e4c1]/80 leading-relaxed">
-            Capture a photo of desert plastic or Liwa flora, or test a sample below to verify and grow your 3D tree.
-          </p>
-          <label class="block cursor-pointer grey-subcard p-3 text-center hover:border-[#e09132]">
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleVisionFile(event)" />
-            <span class="font-bold text-[#f4e4c1]">📷 Capture Camera Photo / Upload</span>
-          </label>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="loadSampleSpecimen('plastic')" class="grey-subcard py-2 font-semibold text-[#e09132]">Sample: PET Plastic</button>
-            <button onclick="loadSampleSpecimen('ghaf')" class="grey-subcard py-2 font-semibold text-[#2eb872]">Sample: Ghaf Leaf</button>
+    function syncHUD() {
+      const u = currentUser();
+      if (!u) return;
+      document.getElementById("hud-avatar").textContent = (u.name[0] || "M").toUpperCase();
+      document.getElementById("hud-name").textContent = u.name;
+      document.getElementById("hud-meta").textContent = `Stage ${u.stage}/5 · ${u.seeds} Seeds`;
+
+      const unread = store.notifications.filter(n => !n.isRead).length;
+      const badge = document.getElementById("notif-badge");
+      if (unread > 0) {
+        badge.textContent = unread > 9 ? "9+" : unread;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      const spec = STAGE_SPECS[u.stage - 1] || STAGE_SPECS[0];
+      document.getElementById("map-stage-pill-icon").textContent = u.stage === 1 ? "🔒" : "🌿";
+      document.getElementById("map-stage-pill-text").textContent = `Stage ${spec.stage} · ${spec.name} — ${spec.subtitle}`;
+
+      const whisperUnread = totalUnreadWhispers();
+      const whisperBtn = document.querySelector('.dock-btn[data-tab="whispers"]');
+      if (whisperBtn) {
+        let wBadge = whisperBtn.querySelector('.whisper-badge');
+        if (whisperUnread > 0) {
+          if (!wBadge) {
+            wBadge = document.createElement('span');
+            wBadge.className = 'whisper-badge absolute top-1 right-2 w-4 h-4 rounded-full bg-[#e0ad57] text-[#080b0b] text-[9px] font-black flex items-center justify-center';
+            whisperBtn.appendChild(wBadge);
+          }
+          wBadge.textContent = whisperUnread > 9 ? '9+' : whisperUnread;
+        } else if (wBadge) {
+          wBadge.remove();
+        }
+      }
+    }
+
+    function watermarkKey(meId, peerId) { return `${meId}|${peerId}`; }
+    function unreadCountForPeer(peerId) {
+      const me = currentUser();
+      if (!me) return 0;
+      const wm = store.readWatermarks[watermarkKey(me.id, peerId)] || 0;
+      return (store.messages[peerId] || []).filter(m => !m.isMe && (m.timestamp || 0) > wm).length;
+    }
+    function totalUnreadWhispers() {
+      return otherUsers().reduce((acc, p) => acc + unreadCountForPeer(p.id), 0);
+    }
+    function markPeerRead(peerId) {
+      const me = currentUser();
+      if (!me) return;
+      store.readWatermarks[watermarkKey(me.id, peerId)] = Date.now();
+      saveStore();
+      syncHUD();
+    }
+
+    function switchTab(tab) {
+      store.activeTab = tab;
+      triggerChannelAwakening();
+
+      document.querySelectorAll(".dock-btn").forEach(btn => {
+        btn.classList.toggle("dock-item-active", btn.dataset.tab === tab);
+      });
+
+      const isMap = tab === "map";
+      document.getElementById("tab-map").classList.toggle("hidden", !isMap);
+      document.getElementById("tab-content-container").classList.toggle("hidden", isMap);
+      document.getElementById("ambient-mesh-overlay").style.opacity = isMap ? "0.62" : "0.94";
+
+      if (!isMap) renderActiveTab();
+      syncHUD();
+    }
+
+    function renderActiveTab() {
+      const inner = document.getElementById("tab-content-inner");
+      const meta = TAB_META[store.activeTab];
+      const u = currentUser();
+      if (!u) return;
+
+      const header = `
+        <div class="flex items-center justify-between px-1 pt-1">
+          <div>
+            <h2 class="font-serif-editorial text-3xl text-[#f2e0b2]">${meta.title}</h2>
+            <p class="text-xs text-[#b3c4bc]">${meta.line}</p>
           </div>
-          ${appState.photoDataUrl ? `
-            <div class="relative rounded-2xl overflow-hidden border border-white/15">
-              <img src="${appState.photoDataUrl}" class="w-full h-32 object-cover" alt="Specimen preview" />
-              <div id="vision-laser-box" class="hidden absolute inset-0 bg-black/40"><div class="vision-laser"></div></div>
+          <span class="px-3 py-1 rounded-full bg-black/35 border border-[#e0ad57]/30 font-mono-tech text-[10px] font-bold text-[#f2e0b2]">
+            ${u.seeds} Seeds
+          </span>
+        </div>
+      `;
+
+      if (store.activeTab === "feed") {
+        inner.innerHTML = header + `
+          <div class="oasis-glass rounded-[22px] p-4 space-y-3">
+            <textarea id="feed-post-text" rows="2" placeholder="Share a real cleanup, planting, or water tip (+10 Seeds)..." class="oasis-input w-full rounded-2xl p-3 text-xs"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <select id="feed-post-tag" class="oasis-input rounded-xl px-3 py-2 text-xs">
+                <option>Cleanup</option><option>Planting</option><option>Water</option><option>Culture</option><option>Tip</option>
+              </select>
+              <button onclick="publishPost()" class="gold-cta px-5 py-2 rounded-full text-xs font-bold">Publish (+10 Seeds)</button>
             </div>
-            <button onclick="runGroqVisionScan()" class="w-full py-2.5 rounded-2xl bg-[#e09132] text-[#100b07] font-extrabold">
-              Identify with SahraSeed Vision
-            </button>
-          ` : ""}
-          ${appState.visionResult ? `
-            <div class="grey-subcard p-3 space-y-2 border border-[#2eb872]/45">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-[#f4e4c1]">${appState.visionResult.title}</span>
-                <span class="font-mono-tech text-[10px] text-[#2eb872]">${appState.visionResult.category}</span>
+            <div id="feed-post-err" class="hidden text-xs text-[#ffb873]"></div>
+          </div>
+          ${store.posts.length === 0 ? `<div class="oasis-glass rounded-[20px] p-6 text-center text-xs text-[#b3c4bc]">No posts yet. Publish the first Liwa sustainability update to earn +10 Seeds.</div>` : store.posts.map(p => {
+            const liked = (p.likedBy || []).includes(u.id);
+            return `
+              <div class="oasis-glass rounded-[20px] p-4 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-[#f5f7f5]">${p.authorName} <span class="text-[#f2e0b2] font-normal">· ${p.tag}</span></span>
+                  <span class="text-[10px] text-[#b3c4bc]">${new Date(p.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                </div>
+                <p class="text-xs text-[#f5f7f5]/90 leading-relaxed">${p.content}</p>
+                <div class="flex items-center gap-4 text-[11px]">
+                  <button onclick="toggleLike('${p.id}')" class="font-bold ${liked ? 'text-[#e0ad57]' : 'text-[#b3c4bc]'}">${liked ? '♥' : '♡'} ${(p.likedBy || []).length}</button>
+                  <span class="text-[#b3c4bc]">${(p.comments || []).length} replies</span>
+                </div>
+                <div class="flex gap-2">
+                  <input id="reply-${p.id}" type="text" placeholder="Reply (+5 Seeds)..." class="oasis-input flex-1 rounded-xl px-3 py-1.5 text-xs" />
+                  <button onclick="addReply('${p.id}')" class="text-xs font-bold text-[#e0ad57] px-2">Post</button>
+                </div>
               </div>
-              <p class="text-[11px] text-[#f4e4c1]/80">${appState.visionResult.summary}</p>
-              <button onclick="verifyVisionAndAdvance()" class="w-full py-2 rounded-xl bg-[#2eb872] text-[#09140d] font-extrabold">
-                ✓ Verify &amp; Advance Tree
-              </button>
-            </div>
-          ` : ""}
+            `;
+          }).join("")}
         `;
-      } else if (p === "culture") {
-        kicker.textContent = appState.role === "visitor" ? "Culture & Hidden Gems" : "Al Dhafra Heritage & Sites";
-        title.textContent = appState.role === "visitor" ? "Explore Liwa Oasis" : "Stewardship & Planting Sites";
-        body.innerHTML = `
-          ${LIWA_GEMS.map(g => `
-            <div onclick="flyToSpot(${JSON.stringify(g.camera)}, ${JSON.stringify(g.lookAt)}, '${g.title.replace(/'/g, "\\'")}')" class="grey-subcard p-3 cursor-pointer space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-[#f4e4c1]">${g.title}</span>
-                <span class="font-mono-tech text-[10px] text-[#e09132]">${g.tag}</span>
+      } else if (store.activeTab === "online") {
+        const list = store.onlineOnly ? otherUsers().filter(x => x.isOnline) : otherUsers();
+        inner.innerHTML = header + `
+          <div class="oasis-glass rounded-[20px] p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#198f63] to-[#e0ad57] flex items-center justify-center text-[#080b0b] font-black">${(u.name[0] || "M").toUpperCase()}</div>
+            <div>
+              <div class="text-sm font-bold">${u.name} (You)</div>
+              <div class="text-[11px] text-[#f2e0b2]">${u.role} · ${u.area}</div>
+            </div>
+            <button onclick="openSettings()" class="ml-auto text-xs font-bold text-[#e0ad57]">Settings</button>
+          </div>
+          <label class="flex items-center justify-between px-2 text-xs font-semibold text-[#f5f7f5]">
+            <span>Show Online Only</span>
+            <input type="checkbox" ${store.onlineOnly ? "checked" : ""} onchange="store.onlineOnly=this.checked; renderActiveTab();" class="accent-[#198f63]" />
+          </label>
+          ${list.length === 0 ? `<div class="oasis-glass rounded-[20px] p-6 text-center space-y-1"><div class="font-bold text-sm">Waiting for Other Members</div><p class="text-xs text-[#b3c4bc]">Only real signed-up accounts appear here. Sign out and create a second profile to test live messaging.</p></div>` : list.map(person => `
+            <div class="oasis-glass rounded-[18px] p-3.5 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-[#198f63]/35 border border-[#e0ad57]/40 flex items-center justify-center font-bold">${person.name[0].toUpperCase()}</div>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold truncate">${person.name}</div>
+                <div class="text-[11px] text-[#b3c4bc]">${person.role} · ${person.area}</div>
               </div>
-              <p class="text-[11px] text-[#f4e4c1]/75 leading-relaxed">${g.desc}</p>
+              <button onclick="openChatModal('${person.id}')" class="text-xs font-bold text-[#e0ad57]">Whisper</button>
             </div>
           `).join("")}
         `;
-      } else if (p === "craft") {
-        const current = CRAFT_ITEMS.find(c => c.id === appState.selectedCraftId) || CRAFT_ITEMS[0];
-        kicker.textContent = "Circular Upcycling";
-        title.textContent = "Plastic-to-Art & Kids Studio";
-        body.innerHTML = `
-          <div class="flex gap-1.5">
-            ${CRAFT_ITEMS.map(c => `
-              <button onclick="appState.selectedCraftId='${c.id}'; appState.kidsCraftOutput=''; renderInfoPanel();" class="flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold transition ${
-                c.id === current.id ? "bg-[#e09132] text-[#100b07]" : "bg-black/35 text-[#f4e4c1]/75"
-              }">${c.title.split(" ")[0]}</button>
+      } else if (store.activeTab === "whispers") {
+        const peers = otherUsers();
+        inner.innerHTML = header + (peers.length === 0
+          ? `<div class="oasis-glass rounded-[20px] p-6 text-center space-y-1"><div class="font-bold text-sm">No Conversations Yet</div><p class="text-xs text-[#b3c4bc]">Your whisper threads with other signed-up members will appear here.</p></div>`
+          : peers.map(p => `
+              <button onclick="openChatModal('${p.id}')" class="oasis-glass rounded-[18px] p-3.5 w-full flex items-center gap-3 text-left">
+                <div class="w-9 h-9 rounded-full bg-[#198f63]/35 border border-[#e0ad57]/40 flex items-center justify-center font-bold">${p.name[0].toUpperCase()}</div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-sm font-bold">${p.name}</div>
+                  <div class="text-[11px] text-[#b3c4bc] truncate">Tap to open whisper thread</div>
+                </div>
+                <span class="text-[#e0ad57] text-xs font-bold">Open →</span>
+              </button>
+            `).join("")
+        );
+      } else if (store.activeTab === "ai") {
+        inner.innerHTML = header + `
+          <div class="space-y-2.5">
+            ${store.aiTurns.map(t => `
+              <div class="flex ${t.isUser ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${t.isUser ? 'bg-[#f2e0b2] text-[#080b0b] font-medium' : 'oasis-glass text-[#f5f7f5]'}">${t.text}</div>
+              </div>
             `).join("")}
           </div>
-          <div class="grey-subcard p-3.5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-[#f4e4c1]">${current.title}</span>
-              <span class="font-mono-tech text-[10px] text-[#2eb872]">${current.plastic}</span>
-            </div>
-            <p class="text-[11px] text-[#f4e4c1]/80">${current.desc}</p>
-            <button id="btn-kids-craft" onclick="generateKidsCraftGuide()" class="w-full py-2 rounded-xl bg-[#2eb872] text-[#09140d] font-extrabold">
-              Generate Non-Toxic Kids Craft Steps
-            </button>
-            ${appState.kidsCraftOutput ? `
-              <div class="p-2.5 rounded-xl bg-black/40 text-[11px] text-[#f4e4c1]/90 whitespace-pre-line leading-relaxed">${appState.kidsCraftOutput}</div>
-            ` : ""}
+          <div class="flex gap-2">
+            <input id="ai-input" type="text" placeholder="Ask about Grove stages, plastics, or Seeds..." class="oasis-input flex-1 rounded-2xl px-4 py-2.5 text-xs" />
+            <button onclick="sendAIQuestion()" class="gold-cta px-5 py-2.5 rounded-full text-xs font-bold">Ask</button>
           </div>
         `;
-      } else if (p === "translate") {
-        kicker.textContent = "Community Bridge";
-        title.textContent = "Text-to-Speech Translator";
-        body.innerHTML = `
-          <p class="text-[11px] text-[#f4e4c1]/80">
-            Communicate seamlessly with Liwa locals and global visitors across Arabic, Hindi, Urdu, Malayalam, Japanese, Chinese, and Korean.
-          </p>
-          <textarea id="tr-source" rows="2" class="w-full bg-black/45 border border-white/15 rounded-2xl p-2.5 text-xs text-[#f4e4c1]" placeholder="Type message (personal info blocked)...">${appState.translation.source}</textarea>
-          <div class="flex gap-2">
-            <select id="tr-lang" class="bg-black/50 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-[#f4e4c1]">
-              <option value="ar" ${appState.translation.lang === "ar" ? "selected" : ""}>Arabic (العربية)</option>
-              <option value="hi" ${appState.translation.lang === "hi" ? "selected" : ""}>Hindi (हिन्दी)</option>
-              <option value="ur" ${appState.translation.lang === "ur" ? "selected" : ""}>Urdu (اردو)</option>
-              <option value="ml" ${appState.translation.lang === "ml" ? "selected" : ""}>Malayalam (മലയാളം)</option>
-              <option value="ja" ${appState.translation.lang === "ja" ? "selected" : ""}>Japanese (日本語)</option>
-              <option value="zh-CN" ${appState.translation.lang === "zh-CN" ? "selected" : ""}>Chinese (中文)</option>
-              <option value="ko" ${appState.translation.lang === "ko" ? "selected" : ""}>Korean (한국어)</option>
-            </select>
-            <button id="tr-btn" onclick="translateAndSpeak()" class="flex-1 py-2 rounded-xl bg-[#e09132] text-[#100b07] font-extrabold">
-              Translate &amp; Speak
-            </button>
+      } else if (store.activeTab === "satchel") {
+        const items = u.items || [];
+        inner.innerHTML = header + `
+          <div class="oasis-glass rounded-[20px] p-4 space-y-2">
+            <div class="flex gap-2">
+              <input id="satchel-input" type="text" placeholder="e.g. gloves, PET bottles, shovel" class="oasis-input flex-1 rounded-2xl px-4 py-2.5 text-xs" />
+              <button onclick="addSatchelItem()" class="gold-cta px-4 py-2.5 rounded-full text-xs font-bold">Add</button>
+            </div>
+            <div id="satchel-err" class="hidden text-xs text-[#ffb873]"></div>
           </div>
-          <div class="grey-subcard p-3 space-y-2">
+          ${items.length === 0 ? `<div class="oasis-glass rounded-[18px] p-5 text-center text-xs text-[#b3c4bc]">No satchel items added yet.</div>` : items.map(it => `
+            <div class="oasis-glass rounded-[16px] px-4 py-3 flex items-center justify-between">
+              <span class="text-xs font-semibold">${it}</span>
+              <button onclick="removeSatchelItem('${it.replace(/'/g, "\\'")}')" class="text-xs font-bold text-[#b3c4bc] hover:text-red-300">Remove</button>
+            </div>
+          `).join("")}
+        `;
+      } else if (store.activeTab === "voice") {
+        const langObj = TARGET_LANGUAGES.find(l => l.id === store.voiceLang) || TARGET_LANGUAGES[0];
+        inner.innerHTML = header + `
+          <div class="flex gap-1.5 overflow-x-auto pb-1">
+            ${TARGET_LANGUAGES.map(l => `
+              <button onclick="store.voiceLang='${l.id}'; renderActiveTab();" class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 border ${l.id === store.voiceLang ? 'bg-[#f2e0b2] text-[#080b0b] border-[#f2e0b2]' : 'bg-white/5 text-[#f2e0b2] border-[#e0ad57]/30'}">${l.name} · ${l.native}</button>
+            `).join("")}
+          </div>
+          <div class="oasis-glass rounded-[20px] p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <div id="tts-wave" class="wave-bars flex items-end gap-1 h-4"><span></span><span></span><span></span><span></span></div>
-              <button onclick="speakText(appState.translation.translated, appState.translation.lang)" class="px-2.5 py-1 rounded-lg bg-[#2eb872] text-[#09140d] font-bold text-[10px]">
-                🔊 Replay Voice
+              <span class="text-[11px] font-bold text-[#f2e0b2]">English Source</span>
+              <button onclick="toggleEnglishDictation()" class="px-3 py-1 rounded-full text-[10px] font-bold ${store.isRecording ? 'bg-red-500 text-white' : 'bg-[#f2e0b2] text-[#080b0b]'}">
+                ${store.isRecording ? '⏹ Stop Mic' : '🎤 Speak English'}
               </button>
             </div>
-            <div class="text-sm font-semibold text-[#f4e4c1]" dir="${appState.translation.lang === "ar" || appState.translation.lang === "ur" ? "rtl" : "ltr"}">
-              ${appState.translation.translated}
-            </div>
+            <textarea id="voice-english-src" rows="2" class="oasis-input w-full rounded-2xl p-3 text-xs">${store.englishDraft}</textarea>
+            <button onclick="translateVoice()" class="gold-cta w-full py-2.5 rounded-full text-xs font-bold">Translate to ${langObj.name}</button>
+          </div>
+          <div class="oasis-glass rounded-[20px] p-4 space-y-3">
+            <div class="text-[11px] font-bold text-[#f2e0b2]">${langObj.name} Output</div>
+            <div class="text-lg font-medium text-[#f5f7f5]" dir="${langObj.id === 'ar' || langObj.id === 'ur' ? 'rtl' : 'ltr'}">${store.translatedOut}</div>
+            <button onclick="speakOut(store.translatedOut, '${langObj.code}')" class="gold-cta w-full py-2.5 rounded-full text-xs font-bold">Speak ${langObj.name} Aloud</button>
           </div>
         `;
       }
     }
 
     /* =========================================================================
-       7. 3D THREE.JS SCENE: LIWA DUNES, TAL MOREEB, 4x4s, CROWD & CENTRAL TREE
+       5. INTERACTIVE ACTIONS (POSTS, SATCHEL, AI, VOICE, WHISPERS, GROVE)
        ========================================================================= */
-    let scene, camera, renderer, controls, clock;
-    let treeGroup, stage0BareSeed, stage1Sprout, stage2Plant, stage3LittleTree, stage4CompleteTree;
-    let soilMoundMesh, litterGroup, backgroundLitterItems = [], goldenParticles, sandParticles;
-    let sahraSeedEmblemGroup, emblemRingOuter, emblemRingInner;
-    let desert4x4Vehicles = [], festivalPeople = [], tireSandPlumes = [];
-    let goldenAlpha = 0;
-    let camFly = false;
-    const targetCamPos = new THREE.Vector3(0, 4.2, 10.5);
-    const targetLookAt = new THREE.Vector3(0, 1.4, 0);
-
-    function updateBackgroundLitterVisibility(cleanupRatio) {
-      if (!backgroundLitterItems.length) return;
-      const keepCount = Math.round(backgroundLitterItems.length * (1 - cleanupRatio));
-      backgroundLitterItems.forEach((item, idx) => {
-        item.visible = idx < keepCount;
-      });
-    }
-
-    function flyToSpot(posArr, lookArr, label) {
-      camFly = true;
-      targetCamPos.set(...posArr);
-      targetLookAt.set(...lookArr);
-      if (label) showToast(`Viewing ${label}`);
-    }
-
-    function getDuneHeight(x, z) {
-      const distCenter = Math.hypot(x, z);
-      const flatMask = THREE.MathUtils.smoothstep(distCenter, 6.0, 18.0);
-
-      const wave1 = Math.sin(x * 0.08 + z * 0.05) * 1.6;
-      const wave2 = Math.cos(x * 0.04 - z * 0.09) * 2.2;
-
-      const dx = x - 14.0;
-      const dz = z + 34.0;
-      const moreeb = 22.0 * Math.exp(-(dx * dx) / 420.0 - (dz * dz) / 240.0);
-
-      return flatMask * (wave1 + wave2 + moreeb);
-    }
-
-    function triggerGoldenParticles() {
-      if (!goldenParticles) return;
-      const pos = goldenParticles.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const r = 0.5 + Math.random() * 2.4;
-        pos.setXYZ(i, Math.cos(a) * r, 0.4 + Math.random() * 2.8, Math.sin(a) * r);
+    function publishPost() {
+      const txt = document.getElementById("feed-post-text").value;
+      const tag = document.getElementById("feed-post-tag").value;
+      const check = validatePost(txt);
+      const errEl = document.getElementById("feed-post-err");
+      if (!check.ok) {
+        errEl.textContent = check.reason;
+        errEl.classList.remove("hidden");
+        return;
       }
-      pos.needsUpdate = true;
-      goldenAlpha = 1.0;
-      goldenParticles.material.opacity = 1.0;
+      const u = currentUser();
+      store.posts.unshift({
+        id: "p_" + Date.now(), authorId: u.id, authorName: u.name, tag,
+        content: txt.trim(), timestamp: Date.now(), likedBy: [], comments: []
+      });
+      awardSeeds(10, `Published a ${tag} post.`);
+      renderActiveTab();
     }
 
-    function init3DScene() {
+    function toggleLike(postId) {
+      const u = currentUser();
+      const p = store.posts.find(x => x.id === postId);
+      if (!p || !u) return;
+      p.likedBy = p.likedBy || [];
+      if (p.likedBy.includes(u.id)) p.likedBy = p.likedBy.filter(id => id !== u.id);
+      else { p.likedBy.push(u.id); awardSeeds(2, "Liked a post."); }
+      saveStore();
+      renderActiveTab();
+    }
+
+    function addReply(postId) {
+      const input = document.getElementById(`reply-${postId}`);
+      const val = (input?.value || "").trim();
+      if (val.length < 3) return;
+      const p = store.posts.find(x => x.id === postId);
+      if (!p) return;
+      p.comments = p.comments || [];
+      p.comments.push({ authorName: currentUser().name, text: val });
+      awardSeeds(5, "Commented on a post.");
+      renderActiveTab();
+    }
+
+    function sendAIQuestion() {
+      const input = document.getElementById("ai-input");
+      const val = input.value.trim();
+      if (!val) return;
+      store.aiTurns.push({ isUser: true, text: val });
+      store.aiTurns.push({ isUser: false, text: aiReply(val) });
+      saveStore();
+      renderActiveTab();
+    }
+
+    function addSatchelItem() {
+      const val = document.getElementById("satchel-input").value.trim();
+      const errEl = document.getElementById("satchel-err");
+      const v = validateSatchelItem(val);
+      if (!v.ok) {
+        errEl.textContent = v.reason;
+        errEl.classList.remove("hidden");
+        return;
+      }
+      const u = currentUser();
+      u.items = u.items || [];
+      if (!u.items.includes(val)) u.items.push(val);
+      saveStore();
+      renderActiveTab();
+    }
+
+    function removeSatchelItem(item) {
+      const u = currentUser();
+      u.items = (u.items || []).filter(i => i !== item);
+      saveStore();
+      renderActiveTab();
+    }
+
+    async function translateVoice() {
+      const src = document.getElementById("voice-english-src").value.trim();
+      if (!src) return;
+      store.englishDraft = src;
+      try {
+        const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(store.voiceLang)}&dt=t&q=${encodeURIComponent(src)}`);
+        const data = await res.json();
+        const combined = data[0].map(c => c[0]).join("").trim();
+        store.translatedOut = combined || src;
+      } catch (_) {
+        const l = TARGET_LANGUAGES.find(x => x.id === store.voiceLang);
+        store.translatedOut = l ? l.sample : src;
+      }
+      renderActiveTab();
+    }
+
+    function speakOut(text, langCode) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const ut = new SpeechSynthesisUtterance(text);
+      ut.lang = langCode;
+      ut.rate = 0.92;
+      window.speechSynthesis.speak(ut);
+    }
+
+    let recognitionInstance = null;
+    function toggleEnglishDictation() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alertBox("Live dictation requires a browser with SpeechRecognition support (Chrome/Safari).");
+        return;
+      }
+      if (store.isRecording && recognitionInstance) {
+        recognitionInstance.stop();
+        store.isRecording = false;
+        renderActiveTab();
+        return;
+      }
+      recognitionInstance = new SpeechRec();
+      recognitionInstance.lang = "en-US";
+      recognitionInstance.interimResults = true;
+      store.isRecording = true;
+      renderActiveTab();
+      recognitionInstance.onresult = (event) => {
+        const transcript = Array.from(event.results).map(r => r[0].transcript).join(" ");
+        store.englishDraft = transcript;
+        const ta = document.getElementById("voice-english-src");
+        if (ta) ta.value = transcript;
+      };
+      recognitionInstance.onend = () => {
+        store.isRecording = false;
+        renderActiveTab();
+        translateVoice();
+      };
+      recognitionInstance.onerror = () => {
+        store.isRecording = false;
+        renderActiveTab();
+      };
+      recognitionInstance.start();
+    }
+
+    function alertBox(msg) {
+      openModal("Notice", `<div class="text-xs text-[#f5f7f5] leading-relaxed">${msg}</div>`);
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = html;
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.add("hidden");
+    }
+
+    function openQuickAction(action) {
+      if (action === "tutorial") return startTutorial();
+      if (action === "quickPost") return switchTab("feed");
+      if (action === "whoOnline") return switchTab("online");
+      if (action === "fastWhisper") return switchTab("whispers");
+      if (action === "aiCoach") return switchTab("ai");
+
+      if (action === "grove") {
+        const u = currentUser();
+        const spec = STAGE_SPECS[(u?.stage || 1) - 1] || STAGE_SPECS[0];
+        openModal(`Stage ${spec.stage} · ${spec.name}`, `
+          <div class="space-y-3">
+            <div class="text-sm font-bold text-[#f2e0b2]">${spec.subtitle}</div>
+            <div class="text-[11px] text-[#b3c4bc]">${spec.soilStatus}</div>
+            <div class="p-3.5 rounded-2xl bg-black/30 space-y-2">
+              ${spec.instructions.map((line, i) => `<div class="flex gap-2"><span class="text-[#e0ad57] font-bold">${i+1}.</span><span>${line}</span></div>`).join("")}
+            </div>
+            ${spec.stage < 5 ? `
+              <textarea id="grove-input" rows="2" placeholder="${spec.placeholder}" class="oasis-input w-full rounded-2xl p-3 text-xs"></textarea>
+              <button onclick="unlockNextStage()" class="gold-cta w-full py-3 rounded-full text-xs font-bold">Unlock Stage ${spec.stage + 1} (+${spec.reward} Seeds)</button>
+              <div id="grove-status" class="hidden text-xs text-[#ffb873]"></div>
+            ` : `
+              <div class="text-xs font-bold text-[#f2e0b2]">Rate how memorable your Liwa experience was (1–5):</div>
+              <div class="flex gap-2">
+                ${[1,2,3,4,5].map(n => `<button onclick="rateJourney(${n})" class="flex-1 py-2 rounded-xl text-xs font-bold border ${u.rating >= n ? 'bg-[#e0ad57] text-[#080b0b] border-[#e0ad57]' : 'bg-white/5 text-[#f2e0b2] border-[#e0ad57]/30'}">${n} ★</button>`).join("")}
+              </div>
+              <div class="pt-2 space-y-1.5">
+                ${[1,2,3,4].map(s => u.stageNotes && u.stageNotes[s] ? `<div class="text-[11px] text-[#b3c4bc]"><span class="text-[#f2e0b2] font-bold">Stage ${s} note:</span> ${u.stageNotes[s]}</div>` : '').join('')}
+              </div>
+            `}
+            <button onclick="replayIntro()" class="w-full py-2 text-[11px] font-bold text-[#e0ad57] hover:underline">Replay Channel Intro</button>
+          </div>
+        `);
+      }
+    }
+
+    function replayIntro() {
+      closeModal();
+      introDone = false;
+      const el = document.getElementById("intro-overlay");
+      el.classList.remove("hidden");
+      el.style.opacity = "1";
+      runIntroCanvas();
+      setTimeout(skipIntro, 3200);
+    }
+
+    function unlockNextStage() {
+      const u = currentUser();
+      const val = (document.getElementById("grove-input")?.value || "").trim();
+      const lower = val.toLowerCase();
+      const status = document.getElementById("grove-status");
+      const fail = msg => { status.textContent = msg; status.classList.remove("hidden"); };
+
+      if (u.stage === 1) {
+        if (!/(pet|hdpe|ldpe|pp|pvc|bottle|bag|wrapper|cap|plastic)/i.test(lower)) {
+          return fail("AI check: list a valid polymer or item (PET, HDPE, bottle, bag) to unlock soil.");
+        }
+        u.stageNotes[1] = val; u.stage = 2; awardSeeds(15, "Unlocked Stage 2: Sprout.");
+      } else if (u.stage === 2) {
+        if (val.length < 8 || val.split(/\s+/).length < 2) {
+          return fail("Describe the Liwa cultural identities and hidden gems you experienced.");
+        }
+        u.stageNotes[2] = val; u.stage = 3; awardSeeds(15, "Unlocked Stage 3: Plant.");
+      } else if (u.stage === 3) {
+        if (/(@|phone|whatsapp|\+971)/i.test(lower)) return fail("Keep personal contact info out of this log.");
+        if (val.length < 8) return fail("AI check: summarize what you coordinated with the community.");
+        u.stageNotes[3] = val; u.stage = 4; awardSeeds(20, "Unlocked Stage 4: Young Tree.");
+      } else if (u.stage === 4) {
+        if (!/(leaf|leaves|flower|bloom|bark|root|ghaf|palm|shade|vein|branch)/i.test(lower)) {
+          return fail("AI check: mention botanical traits like leaves, bark, roots, or blossoms.");
+        }
+        u.stageNotes[4] = val; u.stage = 5; awardSeeds(25, "Unlocked Stage 5: Complete Tree.");
+      }
+
+      if (window.update3DTreeStage) window.update3DTreeStage(u.stage - 1);
+      saveStore();
+      syncHUD();
+      openQuickAction("grove");
+    }
+
+    function rateJourney(stars) {
+      const u = currentUser();
+      u.rating = stars;
+      saveStore();
+      openQuickAction("grove");
+    }
+
+    function openSettings() {
+      const u = currentUser();
+      if (!u) return;
+      openModal("User Settings", `
+        <div class="space-y-3">
+          <input id="set-name" type="text" value="${u.name}" placeholder="Display name" class="oasis-input w-full rounded-2xl px-4 py-2.5 text-xs" />
+          <input id="set-area" type="text" value="${u.area}" placeholder="Area" class="oasis-input w-full rounded-2xl px-4 py-2.5 text-xs" />
+          <input id="set-bio" type="text" value="${u.bio}" placeholder="Bio" class="oasis-input w-full rounded-2xl px-4 py-2.5 text-xs" />
+          <input id="set-items" type="text" value="${(u.items || []).join(', ')}" placeholder="Satchel items (comma-separated)" class="oasis-input w-full rounded-2xl px-4 py-2.5 text-xs" />
+          <button onclick="saveSettings()" class="gold-cta w-full py-2.5 rounded-full text-xs font-bold">Save Settings</button>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="closeModal(); startTutorial();" class="py-2.5 rounded-full bg-white/10 text-xs font-bold text-[#f2e0b2]">Start Guided Tour</button>
+            <button onclick="signOut()" class="py-2.5 rounded-full bg-red-500/20 text-xs font-bold text-red-300">Sign Out</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveSettings() {
+      const u = currentUser();
+      u.name = document.getElementById("set-name").value.trim() || u.name;
+      u.area = document.getElementById("set-area").value.trim() || u.area;
+      u.bio = document.getElementById("set-bio").value.trim();
+      u.items = document.getElementById("set-items").value.split(",").map(s => s.trim()).filter(Boolean);
+      pushNotification("Settings Saved", `Updated profile for ${u.name}.`);
+      saveStore();
+      syncHUD();
+      closeModal();
+    }
+
+    function toggleNotifications() {
+      openModal("Notifications", `
+        <div class="space-y-2.5">
+          <div class="flex justify-end">
+            <button onclick="store.notifications.forEach(n=>n.isRead=true); saveStore(); syncHUD(); toggleNotifications();" class="text-[11px] font-bold text-[#e0ad57]">Mark All Read</button>
+          </div>
+          ${store.notifications.length === 0 ? `<div class="text-xs text-[#b3c4bc]">No alerts yet.</div>` : store.notifications.slice(0, 12).map(n => `
+            <div class="p-3 rounded-xl bg-white/5 border border-[#e0ad57]/20">
+              <div class="font-bold text-[#f2e0b2]">${n.title}</div>
+              <div class="text-[11px] text-[#f5f7f5]/85">${n.body}</div>
+            </div>
+          `).join("")}
+        </div>
+      `);
+    }
+
+    function openChatModal(peerId) {
+      const peer = store.users.find(x => x.id === peerId);
+      if (!peer) return;
+      markPeerRead(peerId);
+      const thread = store.messages[peerId] || [];
+      const me = currentUser();
+      const myItems = (me && me.items) || [];
+      openModal(`Whisper · ${peer.name}`, `
+        <div class="space-y-3">
+          <div class="space-y-2 max-h-56 overflow-y-auto hud-scroll">
+            ${thread.length === 0 ? `<div class="text-xs text-[#b3c4bc]">Say hello to ${peer.name}.</div>` : thread.map(m => `
+              <div class="flex flex-col ${m.isMe ? 'items-end' : 'items-start'} gap-1">
+                <div class="px-3 py-2 rounded-xl text-xs ${m.isMe ? 'bg-[#f2e0b2] text-[#080b0b]' : 'bg-white/10 text-[#f5f7f5]'}">${m.text}</div>
+                ${m.attachedItem ? `<span class="text-[9px] px-2 py-0.5 rounded-full bg-[#e0ad57]/20 border border-[#e0ad57]/40 text-[#f2e0b2]">▣ ${m.attachedItem}</span>` : ''}
+              </div>
+            `).join("")}
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="store.attachSatchelInChat=!store.attachSatchelInChat; openChatModal('${peerId}');" title="Attach satchel items (${myItems.length})" class="w-9 h-9 rounded-xl border text-xs font-bold ${store.attachSatchelInChat ? 'bg-[#e0ad57]/25 border-[#e0ad57] text-[#f2e0b2]' : 'bg-white/5 border-white/15 text-[#b3c4bc]'}">▣</button>
+            <input id="whisper-draft" type="text" placeholder="Whisper..." class="oasis-input flex-1 rounded-xl px-3 py-2 text-xs" />
+            <button onclick="sendWhisper('${peerId}')" class="gold-cta px-4 py-2 rounded-full text-xs font-bold">Send</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function sendWhisper(peerId) {
+      const val = document.getElementById("whisper-draft").value.trim();
+      const me = currentUser();
+      if (!val || !me) return;
+      const attached = (store.attachSatchelInChat && (me.items || []).length > 0) ? me.items.join(", ") : null;
+      const now = Date.now();
+      store.messages[peerId] = store.messages[peerId] || [];
+      store.messages[peerId].push({ isMe: true, text: val, timestamp: now, attachedItem: attached });
+      store.messages[me.id] = store.messages[me.id] || [];
+      store.messages[me.id].push({ isMe: false, text: val, timestamp: now, attachedItem: attached });
+      store.readWatermarks[watermarkKey(me.id, peerId)] = now;
+      pushNotification("Whisper Sent", val);
+      saveStore();
+      openChatModal(peerId);
+    }
+
+    /* =========================================================================
+       7. AUTO-GUIDED TUTORIAL
+       ========================================================================= */
+    function startTutorial() {
+      store.tutorialActive = true;
+      store.tutorialStep = 0;
+      renderTutorialStep();
+    }
+
+    function renderTutorialStep() {
+      const tab = TABS[store.tutorialStep];
+      const meta = TAB_META[tab];
+      switchTab(tab);
+      document.getElementById("tut-step-label").textContent = `GUIDE · ${store.tutorialStep + 1}/${TABS.length}`;
+      document.getElementById("tut-title").textContent = meta.tutTitle;
+      document.getElementById("tut-detail").textContent = meta.tutDetail;
+      document.getElementById("tut-back-btn").classList.toggle("hidden", store.tutorialStep === 0);
+      document.getElementById("tut-next-btn").textContent = store.tutorialStep === TABS.length - 1 ? "Finish Tour" : "Next Page →";
+      document.getElementById("tutorial-banner").classList.remove("hidden");
+    }
+
+    function nextTutorial() {
+      if (store.tutorialStep + 1 < TABS.length) {
+        store.tutorialStep++;
+        renderTutorialStep();
+      } else {
+        endTutorial();
+      }
+    }
+
+    function prevTutorial() {
+      if (store.tutorialStep > 0) {
+        store.tutorialStep--;
+        renderTutorialStep();
+      }
+    }
+
+    function endTutorial() {
+      store.tutorialActive = false;
+      document.getElementById("tutorial-banner").classList.add("hidden");
+      switchTab("map");
+    }
+
+    /* =========================================================================
+       8. INTRO & THREE.JS 3D LIWA WORLD
+       ========================================================================= */
+    let introDone = false;
+    function runIntroCanvas() {
+      const canvas = document.getElementById("intro-gold-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const start = performance.now();
+      const duration = 5.4;
+
+      function cubic(p0, p1, p2, p3, steps = 16) {
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps, mt = 1 - t;
+          pts.push([
+            mt*mt*mt*p0[0] + 3*mt*mt*t*p1[0] + 3*mt*t*t*p2[0] + t*t*t*p3[0],
+            mt*mt*mt*p0[1] + 3*mt*mt*t*p1[1] + 3*mt*t*t*p2[1] + t*t*t*p3[1]
+          ]);
+        }
+        return pts;
+      }
+      function line(a, b, steps = 8) {
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+        }
+        return pts;
+      }
+      function letterStrokes(ch) {
+        switch (ch) {
+          case "S": return [
+            cubic([0.82, 0.22], [0.78, 0.04], [0.18, 0.04], [0.20, 0.28], 14)
+              .concat(cubic([0.20, 0.28], [0.22, 0.48], [0.82, 0.50], [0.80, 0.74], 14))
+              .concat(cubic([0.80, 0.74], [0.78, 0.96], [0.20, 0.96], [0.18, 0.78], 14))
+          ];
+          case "A": return [line([0.10, 0.94], [0.50, 0.06]), line([0.50, 0.06], [0.90, 0.94]), line([0.26, 0.64], [0.74, 0.64], 5)];
+          case "H": return [line([0.20, 0.06], [0.20, 0.94]), line([0.80, 0.06], [0.80, 0.94]), line([0.20, 0.50], [0.80, 0.50], 5)];
+          case "R": return [line([0.20, 0.06], [0.20, 0.94]), cubic([0.20, 0.06], [0.86, 0.06], [0.86, 0.50], [0.20, 0.52], 14), line([0.46, 0.52], [0.86, 0.94])];
+          case "E": return [line([0.22, 0.06], [0.22, 0.94]), line([0.22, 0.06], [0.82, 0.06], 5), line([0.22, 0.50], [0.70, 0.50], 5), line([0.22, 0.94], [0.82, 0.94], 5)];
+          case "D": return [line([0.20, 0.06], [0.20, 0.94]), cubic([0.20, 0.06], [0.90, 0.06], [0.90, 0.94], [0.20, 0.94], 16)];
+          default: return [];
+        }
+      }
+
+      function buildWordPaths(word, cx, cy, h, gap, t0, dur) {
+        const wEach = h * 0.72;
+        const totalW = word.length * wEach + (word.length - 1) * gap;
+        let x0 = cx - totalW / 2;
+        const out = [];
+        for (const ch of word) {
+          const stList = letterStrokes(ch);
+          for (const st of stList) {
+            out.push(st.map(([px, py]) => [x0 + px * wEach, cy - h / 2 + py * h]));
+          }
+          x0 += wEach + gap;
+        }
+        const step = dur / Math.max(1, out.length);
+        return out.map((pts, i) => ({ pts, t0: t0 + i * step * 0.78, t1: t0 + i * step * 0.78 + step * 1.15 }));
+      }
+
+      function drawStroke(pts, p, color, width) {
+        if (p <= 0 || pts.length < 2) return null;
+        const maxIdx = (pts.length - 1) * Math.min(1, p);
+        const full = Math.floor(maxIdx);
+        const frac = maxIdx - full;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        let tip = pts[0];
+        for (let i = 1; i <= full; i++) {
+          ctx.lineTo(pts[i][0], pts[i][1]);
+          tip = pts[i];
+        }
+        if (full < pts.length - 1 && frac > 0) {
+          const nx = pts[full][0] + (pts[full + 1][0] - pts[full][0]) * frac;
+          const ny = pts[full][1] + (pts[full + 1][1] - pts[full][1]) * frac;
+          ctx.lineTo(nx, ny);
+          tip = [nx, ny];
+        }
+        ctx.stroke();
+        return tip;
+      }
+
+      function frame(now) {
+        if (introDone) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const t = (now - start) / 1000;
+        const bgIn = Math.min(1, t / 1.1);
+        const cx = w * 0.5;
+        const cy = h * 0.44;
+        const letterH = Math.min(Math.max(w * 0.10, 48), 86);
+        const gap = letterH * 0.22;
+
+        const skyGrad = ctx.createRadialGradient(cx, cy, 24, cx, cy, Math.max(w, h) * 0.65);
+        skyGrad.addColorStop(0, `rgba(24, 64, 52, ${(0.34 * bgIn).toFixed(3)})`);
+        skyGrad.addColorStop(0.55, `rgba(12, 22, 20, ${(0.22 * bgIn).toFixed(3)})`);
+        skyGrad.addColorStop(1, "rgba(6, 9, 9, 0)");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < 12; i++) {
+          const ox = ((i * 0.21 + 0.08) % 0.88) * w + Math.sin(t * 0.5 + i) * 16;
+          const oy = ((i * 0.29 + 0.08) % 0.82) * h + Math.cos(t * 0.4 + i) * 12;
+          const r = 38 + (i % 4) * 28;
+          const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, r);
+          g.addColorStop(0, `rgba(224, 173, 87, ${(0.12 * bgIn).toFixed(3)})`);
+          g.addColorStop(1, "rgba(224, 173, 87, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(ox, oy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = 0; i < 42; i++) {
+          const tw = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 2.1 + i * 0.7));
+          const mx = ((i * 0.193) % 1) * w + Math.cos(t * 0.3 + i) * 6;
+          const my = ((i * 0.317) % 1) * h + Math.sin(t * 0.35 + i) * 5;
+          ctx.fillStyle = `rgba(245, 224, 176, ${(0.40 * bgIn * tw).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(mx, my, 0.9 + (i % 3) * 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = `rgba(224, 173, 87, ${(0.14 * bgIn).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 18; i++) {
+          const fx = ((i * 0.173 + 0.04) % 0.94) * w;
+          const fy = ((i * 0.271 + 0.05) % 0.90) * h + Math.sin(t * 0.7 + i) * 10;
+          ctx.beginPath();
+          ctx.moveTo(fx, fy);
+          ctx.lineTo(fx + 32, fy - 12);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = `rgba(224, 173, 87, ${(0.18 * bgIn).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.min(w, h) * 0.34, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let i = 0; i < 4; i++) {
+          const by = h * (0.70 + i * 0.075);
+          const dg = ctx.createLinearGradient(0, by - 14, 0, by + 40);
+          dg.addColorStop(0, `rgba(224, 173, 87, ${(0.11 * bgIn).toFixed(3)})`);
+          dg.addColorStop(1, "rgba(224, 173, 87, 0)");
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 24) {
+            const y = by + Math.sin((x / w) * Math.PI * 2 + i + t * 0.4) * (14 - i * 1.5);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(224, 173, 87, ${(0.18 * bgIn).toFixed(3)})`;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.fillStyle = dg;
+          ctx.fill();
+        }
+
+        const sahra = buildWordPaths("SAHRA", cx, cy - letterH * 0.62, letterH, gap, 0.2, 2.2);
+        const seed = buildWordPaths("SEED", cx, cy + letterH * 0.62, letterH, gap, 2.2, 1.8);
+        const goldGrad = ctx.createLinearGradient(cx - 220, cy - 100, cx + 220, cy + 100);
+        goldGrad.addColorStop(0, "#f5e3b3");
+        goldGrad.addColorStop(0.5, "#e0ad57");
+        goldGrad.addColorStop(1, "#f2e0b2");
+
+        let activeTip = null;
+        for (const s of sahra.concat(seed)) {
+          if (t < s.t0) continue;
+          const p = Math.min(1, (t - s.t0) / Math.max(0.01, s.t1 - s.t0));
+          const tip = drawStroke(s.pts, p, goldGrad, 2.6);
+          if (p < 1 && tip) activeTip = tip;
+        }
+
+        const emP = Math.max(0, Math.min(1, (t - 3.6) / 1.1));
+        if (emP > 0) {
+          const er = letterH * 0.34;
+          const ey = cy - letterH * 1.65;
+          ctx.strokeStyle = goldGrad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(cx, ey, er, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * emP);
+          ctx.stroke();
+
+          if (emP > 0.35) {
+            const lp = Math.min(1, (emP - 0.35) / 0.65);
+            const leaf = cubic([cx, ey + er * 0.56], [cx - er * 0.52, ey], [cx - er * 0.24, ey - er * 0.6], [cx, ey - er * 0.65], 12)
+              .concat(cubic([cx, ey - er * 0.65], [cx + er * 0.24, ey - er * 0.6], [cx + er * 0.52, ey], [cx, ey + er * 0.56], 12));
+            drawStroke(leaf, lp, goldGrad, 1.4);
+          }
+        }
+
+        if (activeTip) {
+          ctx.fillStyle = "rgba(255, 240, 195, 0.95)";
+          ctx.beginPath();
+          ctx.arc(activeTip[0], activeTip[1], 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function skipIntro() {
+      if (introDone) return;
+      introDone = true;
+      const el = document.getElementById("intro-overlay");
+      el.style.transition = "opacity 0.55s ease";
+      el.style.opacity = "0";
+      setTimeout(() => {
+        el.classList.add("hidden");
+        if (currentUser()) enterApp();
+        else document.getElementById("auth-screen").classList.remove("hidden");
+        triggerChannelAwakening();
+      }, 520);
+    }
+
+    let scene, camera, renderer, controls, clock;
+    let treeGroup, soilMesh, stages = [];
+
+    function init3D() {
       const container = document.getElementById("scene-viewport");
       clock = new THREE.Clock();
-
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xe8a968);
-      scene.fog = new THREE.FogExp2(0xe2a262, 0.0095);
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 2.2, 7.6);
 
-      camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 260);
-      camera.position.set(0, 4.2, 10.5);
-
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+      renderer.setClearColor(0x000000, 0);
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
       container.appendChild(renderer.domElement);
 
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
-      controls.dampingFactor = 0.06;
-      controls.maxPolarAngle = Math.PI * 0.485;
-      controls.minDistance = 3.2;
-      controls.maxDistance = 42;
-      controls.target.set(0, 1.4, 0);
-      controls.addEventListener("start", () => { camFly = false; });
+      controls.enableZoom = false;
+      controls.enablePan = false;
+      controls.enableRotate = false;
+      controls.target.set(0, 1.35, 0);
 
-      const hemi = new THREE.HemisphereLight(0xffe7c2, 0x8f5629, 0.85);
-      scene.add(hemi);
-
-      const sun = new THREE.DirectionalLight(0xffdfaa, 1.55);
-      sun.position.set(24, 34, 22);
-      sun.castShadow = true;
-      sun.shadow.mapSize.set(2048, 2048);
-      sun.shadow.camera.near = 2;
-      sun.shadow.camera.far = 110;
-      const d = 26;
-      sun.shadow.camera.left = -d;
-      sun.shadow.camera.right = d;
-      sun.shadow.camera.top = d;
-      sun.shadow.camera.bottom = -d;
-      sun.shadow.bias = -0.0005;
-      scene.add(sun);
-
-      const sunDisk = new THREE.Mesh(
-        new THREE.SphereGeometry(4.5, 24, 24),
-        new THREE.MeshBasicMaterial({ color: 0xfff0c8 })
-      );
-      sunDisk.position.set(45, 42, -75);
-      scene.add(sunDisk);
-
-      const geo = new THREE.PlaneGeometry(180, 180, 128, 128);
-      geo.rotateX(-Math.PI / 2);
-      const posAttr = geo.attributes.position;
-      for (let i = 0; i < posAttr.count; i++) {
-        const vx = posAttr.getX(i);
-        const vz = posAttr.getZ(i);
-        posAttr.setY(i, getDuneHeight(vx, vz));
-      }
-      geo.computeVertexNormals();
-      const duneMat = new THREE.MeshStandardMaterial({
-        color: 0xd99652,
-        roughness: 0.92,
-        metalness: 0.02
-      });
-      const terrain = new THREE.Mesh(geo, duneMat);
-      terrain.receiveShadow = true;
-      scene.add(terrain);
-
-      const tentMat = new THREE.MeshStandardMaterial({ color: 0x4a2e1b, roughness: 0.9 });
-      const tent = new THREE.Mesh(new THREE.ConeGeometry(2.4, 1.5, 4), tentMat);
-      tent.position.set(-10, 0.72, -3);
-      tent.rotation.y = Math.PI * 0.25;
-      tent.castShadow = true;
-      scene.add(tent);
-
-      const tent2 = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.35, 4), new THREE.MeshStandardMaterial({ color: 0x6b2c20, roughness: 0.88 }));
-      tent2.position.set(-13.5, getDuneHeight(-13.5, 4) + 0.65, 4);
-      tent2.rotation.y = Math.PI * 0.15;
-      tent2.castShadow = true;
-      scene.add(tent2);
-
-      const bgBottleMat = new THREE.MeshStandardMaterial({ color: 0x8ad8ff, transparent: true, opacity: 0.82, roughness: 0.2 });
-      const bgBagMat = new THREE.MeshStandardMaterial({ color: 0xf7f2e7, roughness: 0.85 });
-      const bgCanMat = new THREE.MeshStandardMaterial({ color: 0xd9483b, metalness: 0.55, roughness: 0.35 });
-
-      const litterCoords = [
-        [-4.5, 2.2], [-6.2, 3.8], [-3.8, 4.6], [-7.5, 1.2], [-5.4, -1.8],
-        [4.8, 2.5], [6.5, 3.4], [5.2, -2.2], [7.8, 0.8], [-8.5, 5.2],
-        [3.6, 5.1], [-2.9, 6.2], [6.1, 6.0], [-9.2, -0.5], [8.6, -3.5],
-        [-4.2, -4.5], [4.4, -4.8], [-7.0, 6.4], [9.4, 2.6], [-11.0, 2.8]
-      ];
-      litterCoords.forEach(([lx, lz], i) => {
-        const ly = getDuneHeight(lx, lz) + 0.11;
-        let mesh;
-        if (i % 3 === 0) {
-          mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.32, 8), bgBottleMat);
-        } else if (i % 3 === 1) {
-          mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), bgBagMat);
-        } else {
-          mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.18, 10), bgCanMat);
-        }
-        mesh.position.set(lx, ly, lz);
-        mesh.rotation.set(Math.PI * 0.44, i * 0.9, i * 0.4);
-        scene.add(mesh);
-        backgroundLitterItems.push(mesh);
-      });
-
-      function createDesert4x4(bodyColor, laneOffset) {
-        const car = new THREE.Group();
-        const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.35, metalness: 0.45 });
-        const darkMat = new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.7 });
-        const glassMat = new THREE.MeshStandardMaterial({ color: 0x22303c, roughness: 0.15, metalness: 0.8 });
-        const headLightMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
-
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.46, 2.2), bodyMat);
-        chassis.position.y = 0.48;
-        chassis.castShadow = true;
-        car.add(chassis);
-
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.42, 1.15), glassMat);
-        cabin.position.set(0, 0.86, -0.1);
-        cabin.castShadow = true;
-        car.add(cabin);
-
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.08, 0.12), new THREE.MeshBasicMaterial({ color: 0xffaa33 }));
-        bar.position.set(0, 1.1, 0.38);
-        car.add(bar);
-
-        [-0.38, 0.38].forEach(hx => {
-          const hl = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), headLightMat);
-          hl.position.set(hx, 0.5, 1.11);
-          car.add(hl);
-        });
-
-        const wheels = [];
-        const wheelGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.22, 14);
-        wheelGeo.rotateZ(Math.PI / 2);
-        [
-          [-0.62, 0.28, 0.72],
-          [0.62, 0.28, 0.72],
-          [-0.62, 0.28, -0.72],
-          [0.62, 0.28, -0.72]
-        ].forEach(([wx, wy, wz]) => {
-          const w = new THREE.Mesh(wheelGeo, darkMat);
-          w.position.set(wx, wy, wz);
-          car.add(w);
-          wheels.push(w);
-        });
-
-        scene.add(car);
-        return { group: car, wheels, laneOffset, phase: Math.random() * Math.PI * 2 };
-      }
-
-      desert4x4Vehicles.push(createDesert4x4(0xd93829, -3.5));
-      desert4x4Vehicles.push(createDesert4x4(0xf4efe6, 3.8));
-      desert4x4Vehicles.push(createDesert4x4(0xe09132, 0.0));
-
-      const plumeCount = 90;
-      const plumePos = new Float32Array(plumeCount * 3);
-      for (let i = 0; i < plumeCount; i++) {
-        plumePos[i * 3] = 12 + (Math.random() - 0.5) * 8;
-        plumePos[i * 3 + 1] = 1 + Math.random() * 6;
-        plumePos[i * 3 + 2] = -24 + (Math.random() - 0.5) * 8;
-      }
-      const plumeGeo = new THREE.BufferGeometry();
-      plumeGeo.setAttribute("position", new THREE.BufferAttribute(plumePos, 3));
-      const plumePoints = new THREE.Points(
-        plumeGeo,
-        new THREE.PointsMaterial({ color: 0xf4d7a8, size: 0.34, transparent: true, opacity: 0.55 })
-      );
-      scene.add(plumePoints);
-      tireSandPlumes.push(plumePoints);
-
-      function createFestivalPerson(x, z, robeColor, isEmirati, behavior) {
-        const root = new THREE.Group();
-        root.position.set(x, getDuneHeight(x, z), z);
-
-        const skinMat = new THREE.MeshStandardMaterial({ color: 0xc68b59, roughness: 0.65 });
-        const clothMat = new THREE.MeshStandardMaterial({ color: robeColor, roughness: 0.85 });
-
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.92, 12), clothMat);
-        torso.position.y = 0.86;
-        torso.castShadow = true;
-        root.add(torso);
-
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), skinMat);
-        head.position.y = 1.48;
-        head.castShadow = true;
-        root.add(head);
-
-        if (isEmirati) {
-          const ghutra = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.32, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75 }));
-          ghutra.position.y = 1.54;
-          root.add(ghutra);
-          const agal = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.02, 8, 16), new THREE.MeshStandardMaterial({ color: 0x111111 }));
-          agal.rotation.x = Math.PI / 2;
-          agal.position.y = 1.58;
-          root.add(agal);
-        }
-
-        const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.52, 8), clothMat);
-        leftArm.position.set(-0.22, 1.05, 0);
-        root.add(leftArm);
-
-        const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.52, 8), clothMat);
-        rightArm.position.set(0.22, 1.05, 0);
-        root.add(rightArm);
-
-        const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.48, 8), clothMat);
-        leftLeg.position.set(-0.09, 0.24, 0);
-        root.add(leftLeg);
-
-        const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.48, 8), clothMat);
-        rightLeg.position.set(0.09, 0.24, 0);
-        root.add(rightLeg);
-
-        scene.add(root);
-        return {
-          root,
-          leftArm,
-          rightArm,
-          leftLeg,
-          rightLeg,
-          baseX: x,
-          baseZ: z,
-          behavior,
-          phase: Math.random() * Math.PI * 2
-        };
-      }
-
-      festivalPeople.push(createFestivalPerson(-7.2, 1.8, 0xf8f6f0, true, "host"));
-      festivalPeople.push(createFestivalPerson(-6.3, 2.4, 0x3b6e8c, false, "visitor"));
-      festivalPeople.push(createFestivalPerson(6.8, -4.5, 0xf8f6f0, true, "cheer"));
-      festivalPeople.push(createFestivalPerson(7.8, -5.2, 0xd96b43, false, "cheer"));
-      festivalPeople.push(createFestivalPerson(-4.8, 5.4, 0x2eb872, false, "walk"));
-      festivalPeople.push(createFestivalPerson(5.6, 4.8, 0x1c1e24, true, "walk"));
-
-      sahraSeedEmblemGroup = new THREE.Group();
-      sahraSeedEmblemGroup.position.set(0, 6.2, 0);
-      sahraSeedEmblemGroup.visible = false;
-
-      const coreSeedGeo = new THREE.SphereGeometry(0.55, 20, 16);
-      coreSeedGeo.scale(1.15, 0.78, 0.85);
-      const coreSeed = new THREE.Mesh(
-        coreSeedGeo,
-        new THREE.MeshStandardMaterial({ color: 0xe09132, emissive: 0x6e3d08, metalness: 0.5, roughness: 0.25 })
-      );
-      sahraSeedEmblemGroup.add(coreSeed);
-
-      [-1, 1].forEach(dir => {
-        const wingLeaf = new THREE.Mesh(
-          new THREE.SphereGeometry(0.62, 16, 12),
-          new THREE.MeshStandardMaterial({ color: 0x2eb872, emissive: 0x0d4f2c, roughness: 0.3 })
-        );
-        wingLeaf.scale.set(1.55, 0.28, 0.65);
-        wingLeaf.position.set(dir * 0.85, 0.25, 0);
-        wingLeaf.rotation.z = dir * 0.42;
-        sahraSeedEmblemGroup.add(wingLeaf);
-      });
-
-      emblemRingOuter = new THREE.Mesh(
-        new THREE.TorusGeometry(1.55, 0.04, 12, 48),
-        new THREE.MeshBasicMaterial({ color: 0xf4e4c1 })
-      );
-      sahraSeedEmblemGroup.add(emblemRingOuter);
-
-      emblemRingInner = new THREE.Mesh(
-        new THREE.TorusGeometry(1.22, 0.035, 12, 48),
-        new THREE.MeshBasicMaterial({ color: 0x2eb872 })
-      );
-      emblemRingInner.rotation.x = Math.PI * 0.35;
-      sahraSeedEmblemGroup.add(emblemRingInner);
-
-      scene.add(sahraSeedEmblemGroup);
+      scene.add(new THREE.HemisphereLight(0xf2e0b2, 0x194030, 0.95));
+      const key = new THREE.DirectionalLight(0xffdca0, 2.0);
+      key.position.set(8, 12, 10);
+      scene.add(key);
 
       treeGroup = new THREE.Group();
       scene.add(treeGroup);
 
-      soilMoundMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.1, 2.9, 0.34, 32),
-        new THREE.MeshStandardMaterial({ color: 0x3b2312, roughness: 0.95 })
+      const ped = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.7, 1.9, 0.14, 48),
+        new THREE.MeshStandardMaterial({ color: 0xe0ad57, metalness: 0.85, roughness: 0.25 })
       );
-      soilMoundMesh.position.y = 0.14;
-      soilMoundMesh.receiveShadow = true;
-      soilMoundMesh.visible = false;
-      treeGroup.add(soilMoundMesh);
+      ped.position.y = 0.07;
+      treeGroup.add(ped);
 
-      stage0BareSeed = new THREE.Group();
-      const seedGeo = new THREE.SphereGeometry(0.24, 18, 14);
-      seedGeo.scale(1.3, 0.75, 0.95);
-      const seedMesh = new THREE.Mesh(
-        seedGeo,
-        new THREE.MeshStandardMaterial({ color: 0x7c471d, roughness: 0.65 })
+      soilMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.45, 1.62, 0.28, 32),
+        new THREE.MeshStandardMaterial({ color: 0x3b2414, roughness: 0.96 })
       );
-      seedMesh.position.y = 0.16;
-      seedMesh.castShadow = true;
-      stage0BareSeed.add(seedMesh);
+      soilMesh.position.y = 0.22;
+      soilMesh.visible = false;
+      treeGroup.add(soilMesh);
 
-      litterGroup = new THREE.Group();
-      const petMat = new THREE.MeshStandardMaterial({ color: 0x8ad8ff, transparent: true, opacity: 0.8, roughness: 0.2 });
-      const bagMat = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.85 });
-      [
-        [-1.0, 0.12, 0.8, true],
-        [1.1, 0.12, -0.6, false],
-        [-0.7, 0.12, -1.0, true],
-        [0.85, 0.12, 0.95, false]
-      ].forEach(([lx, ly, lz, isBottle], idx) => {
-        const m = isBottle
-          ? new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.3, 8), petMat)
-          : new THREE.Mesh(new THREE.DodecahedronGeometry(0.14, 0), bagMat);
-        m.position.set(lx, ly, lz);
-        m.rotation.set(Math.PI * 0.45, idx * 1.1, idx * 0.5);
-        litterGroup.add(m);
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf2cf78, metalness: 0.88, roughness: 0.22 });
+      const barkMat = new THREE.MeshStandardMaterial({ color: 0x563922, roughness: 0.88 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x269964, roughness: 0.56 });
+
+      const s0 = new THREE.Group();
+      const seed = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), goldMat);
+      seed.scale.set(1.32, 0.78, 0.96);
+      seed.position.y = 0.52;
+      s0.add(seed);
+      treeGroup.add(s0); stages.push(s0);
+
+      const s1 = new THREE.Group();
+      const st1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.1, 12), leafMat);
+      st1.position.y = 0.85; s1.add(st1);
+      [-1, 1].forEach(d => {
+        const lf = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12), leafMat);
+        lf.scale.set(1.4, 0.35, 0.75); lf.position.set(d * 0.42, 1.32, 0); lf.rotation.z = d * 0.35; s1.add(lf);
       });
-      stage0BareSeed.add(litterGroup);
-      treeGroup.add(stage0BareSeed);
+      treeGroup.add(s1); stages.push(s1);
 
-      const barkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x2eb872, roughness: 0.65 });
-      const deepLeafMat = new THREE.MeshStandardMaterial({ color: 0x22965b, roughness: 0.7 });
-      const blossomMat = new THREE.MeshStandardMaterial({ color: 0xf5c84c, emissive: 0x7a5610, roughness: 0.4 });
+      const s2 = new THREE.Group();
+      const st2 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.8, 14), barkMat);
+      st2.position.y = 1.2; s2.add(st2);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        const lf = new THREE.Mesh(new THREE.SphereGeometry(0.46, 14, 12), leafMat);
+        lf.scale.set(1.4, 0.38, 0.8); lf.position.set(Math.cos(a) * 0.58, 1.9, Math.sin(a) * 0.58); s2.add(lf);
+      }
+      treeGroup.add(s2); stages.push(s2);
 
-      stage1Sprout = new THREE.Group();
-      const stem1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.7, 10), leafMat);
-      stem1.position.y = 0.58;
-      stem1.castShadow = true;
-      stage1Sprout.add(stem1);
-      [-1, 1].forEach(dir => {
-        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), leafMat);
-        leaf.scale.set(1.5, 0.35, 0.75);
-        leaf.position.set(dir * 0.24, 0.88, 0);
-        leaf.rotation.z = dir * 0.35;
-        stage1Sprout.add(leaf);
-      });
-      stage1Sprout.visible = false;
-      treeGroup.add(stage1Sprout);
-
-      stage2Plant = new THREE.Group();
-      const stem2 = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.12, 1.45, 12), barkMat);
-      stem2.position.y = 0.92;
-      stem2.castShadow = true;
-      stage2Plant.add(stem2);
+      const s3 = new THREE.Group();
+      const st3 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 2.5, 16), barkMat);
+      st3.position.y = 1.5; s3.add(st3);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38, 1), i % 2 ? leafMat : deepLeafMat);
-        foliage.scale.set(1.2, 0.6, 1.2);
-        foliage.position.set(Math.cos(a) * 0.36, 1.35 + (i % 2) * 0.25, Math.sin(a) * 0.36);
-        foliage.castShadow = true;
-        stage2Plant.add(foliage);
+        const lf = new THREE.Mesh(new THREE.SphereGeometry(0.58, 16, 12), leafMat);
+        lf.scale.set(1.35, 0.42, 0.82); lf.position.set(Math.cos(a) * 0.82, 2.45 + (i % 2) * 0.3, Math.sin(a) * 0.82); s3.add(lf);
       }
-      stage2Plant.visible = false;
-      treeGroup.add(stage2Plant);
+      treeGroup.add(s3); stages.push(s3);
 
-      stage3LittleTree = new THREE.Group();
-      const trunk3 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.16, 1.85, 12), barkMat);
-      trunk3.position.y = 1.12;
-      trunk3.castShadow = true;
-      stage3LittleTree.add(trunk3);
-
-      const branchLeft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.72, 8), barkMat);
-      branchLeft.position.set(-0.24, 1.68, 0.08);
-      branchLeft.rotation.z = 0.58;
-      branchLeft.castShadow = true;
-      stage3LittleTree.add(branchLeft);
-
-      const branchRight = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.68, 8), barkMat);
-      branchRight.position.set(0.22, 1.78, -0.08);
-      branchRight.rotation.z = -0.54;
-      branchRight.castShadow = true;
-      stage3LittleTree.add(branchRight);
-
-      [
-        [0, 2.15, 0, 0.72],
-        [-0.48, 1.92, 0.14, 0.48],
-        [0.46, 1.98, -0.14, 0.46]
-      ].forEach(([cx, cy, cz, r], i) => {
-        const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), i % 2 ? leafMat : deepLeafMat);
-        puff.scale.set(1.18, 0.62, 1.18);
-        puff.position.set(cx, cy, cz);
-        puff.castShadow = true;
-        stage3LittleTree.add(puff);
-      });
-      stage3LittleTree.visible = false;
-      treeGroup.add(stage3LittleTree);
-
-      stage4CompleteTree = new THREE.Group();
-      const trunk4 = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 3.3, 16), barkMat);
-      trunk4.position.y = 1.8;
-      trunk4.castShadow = true;
-      stage4CompleteTree.add(trunk4);
-
-      const canopyClusters = [
-        [0, 3.7, 0, 1.75],
-        [-1.35, 3.3, 0.7, 1.25],
-        [1.4, 3.35, -0.65, 1.3],
-        [-0.85, 3.4, -1.15, 1.15],
-        [0.95, 3.25, 1.1, 1.2],
-        [0, 4.15, 0.2, 1.25]
-      ];
-      canopyClusters.forEach(([cx, cy, cz, r], idx) => {
-        const dome = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), idx % 2 === 0 ? leafMat : deepLeafMat);
-        dome.scale.set(1.38, 0.62, 1.38);
-        dome.position.set(cx, cy, cz);
-        dome.castShadow = true;
-        stage4CompleteTree.add(dome);
-      });
-
-      for (let b = 0; b < 18; b++) {
-        const ang = (b / 18) * Math.PI * 2;
-        const rad = 0.8 + (b % 3) * 0.65;
-        const flower = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), blossomMat);
-        flower.position.set(Math.cos(ang) * rad, 3.2 + (b % 4) * 0.26, Math.sin(ang) * rad);
-        stage4CompleteTree.add(flower);
+      const s4 = new THREE.Group();
+      const st4 = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 3.2, 18), barkMat);
+      st4.position.y = 1.85; s4.add(st4);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const lf = new THREE.Mesh(new THREE.SphereGeometry(0.76, 16, 12), leafMat);
+        lf.scale.set(1.4, 0.45, 0.85); lf.position.set(Math.cos(a) * 1.15, 3.1 + (i % 2) * 0.35, Math.sin(a) * 1.15); s4.add(lf);
+        if (i % 2 === 0) {
+          const bl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), goldMat);
+          bl.position.set(Math.cos(a) * 1.38, 3.35, Math.sin(a) * 1.38); s4.add(bl);
+        }
       }
-      stage4CompleteTree.visible = false;
-      treeGroup.add(stage4CompleteTree);
+      treeGroup.add(s4); stages.push(s4);
 
-      window.update3DTreeStage = function (stage) {
-        soilMoundMesh.visible = stage >= 1;
-        stage0BareSeed.visible = stage === 0;
-        stage1Sprout.visible = stage === 1;
-        stage2Plant.visible = stage === 2;
-        stage3LittleTree.visible = stage === 3;
-        stage4CompleteTree.visible = stage === 4;
+      window.update3DTreeStage = function (stageIdx) {
+        soilMesh.visible = stageIdx >= 1;
+        stages.forEach((grp, idx) => grp.visible = idx === stageIdx);
       };
-
-      const sandCount = 240;
-      const sandPos = new Float32Array(sandCount * 3);
-      for (let i = 0; i < sandCount; i++) {
-        sandPos[i * 3] = (Math.random() - 0.5) * 60;
-        sandPos[i * 3 + 1] = 0.3 + Math.random() * 7;
-        sandPos[i * 3 + 2] = (Math.random() - 0.5) * 60;
-      }
-      const sandGeo = new THREE.BufferGeometry();
-      sandGeo.setAttribute("position", new THREE.BufferAttribute(sandPos, 3));
-      sandParticles = new THREE.Points(
-        sandGeo,
-        new THREE.PointsMaterial({ color: 0xf4e4c1, size: 0.12, transparent: true, opacity: 0.45 })
-      );
-      scene.add(sandParticles);
-
-      const burstCount = 64;
-      const burstPos = new Float32Array(burstCount * 3);
-      const burstGeo = new THREE.BufferGeometry();
-      burstGeo.setAttribute("position", new THREE.BufferAttribute(burstPos, 3));
-      goldenParticles = new THREE.Points(
-        burstGeo,
-        new THREE.PointsMaterial({ color: 0x2eb872, size: 0.18, transparent: true, opacity: 0 })
-      );
-      scene.add(goldenParticles);
+      window.update3DTreeStage(0);
 
       window.addEventListener("resize", () => {
         camera.aspect = window.innerWidth / window.innerHeight;
@@ -2004,127 +1797,22 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
 
-      applyShortFilmAct(0);
-      animateScene();
-    }
-
-    function animateScene() {
-      requestAnimationFrame(animateScene);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.getElapsedTime();
-
-      if (shortFilmState.active) {
-        shortFilmState.elapsed += dt;
-        const pct = Math.min(100, (shortFilmState.elapsed / shortFilmState.duration) * 100);
-        const fill = document.getElementById("film-progress-fill");
-        const timerLbl = document.getElementById("film-timer-label");
-        if (fill) fill.style.width = `${pct}%`;
-        if (timerLbl) {
-          const curS = Math.min(30, Math.floor(shortFilmState.elapsed));
-          timerLbl.textContent = `00:${String(curS).padStart(2, "0")} / 00:30`;
-        }
-        const activeIdx = SHORT_FILM_ACTS.findIndex(
-          a => shortFilmState.elapsed >= a.start && shortFilmState.elapsed < a.end
-        );
-        if (activeIdx !== -1) {
-          applyShortFilmAct(activeIdx);
-        } else if (shortFilmState.elapsed >= shortFilmState.duration) {
-          finishShortFilm();
-        }
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = clock.getDelta();
+        treeGroup.rotation.y += dt * 0.25;
+        controls.update();
+        renderer.render(scene, camera);
+        drawChannelAwakening(now);
       }
-
-      if (sahraSeedEmblemGroup && sahraSeedEmblemGroup.visible) {
-        sahraSeedEmblemGroup.rotation.y = elapsed * 0.9;
-        if (emblemRingOuter) emblemRingOuter.rotation.x = elapsed * 1.3;
-        if (emblemRingInner) emblemRingInner.rotation.y = -elapsed * 1.6;
-      }
-
-      desert4x4Vehicles.forEach((v, idx) => {
-        const t = (elapsed * 0.24 + v.phase) % (Math.PI * 2);
-        const cx = 13.5 + v.laneOffset + Math.cos(t) * 8.5;
-        const cz = -26.0 + Math.sin(t) * 14.0;
-        const cy = getDuneHeight(cx, cz);
-
-        const nextT = t + 0.05;
-        const nx = 13.5 + v.laneOffset + Math.cos(nextT) * 8.5;
-        const nz = -26.0 + Math.sin(nextT) * 14.0;
-        const ny = getDuneHeight(nx, nz);
-
-        v.group.position.set(cx, cy + 0.04, cz);
-        v.group.lookAt(nx, ny + 0.04, nz);
-        v.wheels.forEach(w => { w.rotation.x += dt * 11; });
-
-        if (idx === 0 && tireSandPlumes[0]) {
-          const pp = tireSandPlumes[0].geometry.attributes.position;
-          const slot = Math.floor(elapsed * 40) % pp.count;
-          pp.setXYZ(
-            slot,
-            cx + (Math.random() - 0.5) * 0.9,
-            cy + 0.25 + Math.random() * 0.6,
-            cz + (Math.random() - 0.5) * 0.9
-          );
-          pp.needsUpdate = true;
-        }
-      });
-
-      festivalPeople.forEach(p => {
-        const s = elapsed * 2.2 + p.phase;
-        if (p.behavior === "walk") {
-          const wx = p.baseX + Math.sin(elapsed * 0.45 + p.phase) * 2.2;
-          const wz = p.baseZ + Math.cos(elapsed * 0.45 + p.phase) * 1.4;
-          p.root.position.set(wx, getDuneHeight(wx, wz), wz);
-          p.root.rotation.y = Math.atan2(
-            Math.cos(elapsed * 0.45 + p.phase) * 2.2,
-            -Math.sin(elapsed * 0.45 + p.phase) * 1.4
-          );
-          p.leftLeg.rotation.x = Math.sin(s * 1.6) * 0.42;
-          p.rightLeg.rotation.x = -Math.sin(s * 1.6) * 0.42;
-          p.leftArm.rotation.x = -Math.sin(s * 1.6) * 0.32;
-          p.rightArm.rotation.x = Math.sin(s * 1.6) * 0.32;
-        } else if (p.behavior === "cheer") {
-          p.root.lookAt(14, getDuneHeight(14, -26) + 4, -26);
-          p.rightArm.rotation.z = -2.4 + Math.sin(s * 2.2) * 0.35;
-        } else {
-          p.rightArm.rotation.x = -0.35 + Math.sin(s) * 0.18;
-        }
-      });
-
-      if (treeGroup && (appState.stage >= 1 || shortFilmState.active)) {
-        treeGroup.rotation.z = Math.sin(elapsed * 1.1) * 0.018;
-      }
-
-      if (camFly) {
-        camera.position.lerp(targetCamPos, 0.05);
-        controls.target.lerp(targetLookAt, 0.06);
-        if (camera.position.distanceTo(targetCamPos) < 0.15) camFly = false;
-      }
-
-      if (sandParticles) {
-        const p = sandParticles.geometry.attributes.position;
-        for (let i = 0; i < p.count; i++) {
-          let x = p.getX(i) + dt * 1.4;
-          if (x > 30) x = -30;
-          p.setX(i, x);
-        }
-        p.needsUpdate = true;
-      }
-
-      if (goldenParticles && goldenAlpha > 0) {
-        const bp = goldenParticles.geometry.attributes.position;
-        for (let i = 0; i < bp.count; i++) {
-          bp.setY(i, bp.getY(i) + dt * 1.6);
-        }
-        bp.needsUpdate = true;
-        goldenAlpha = Math.max(0, goldenAlpha - dt * 0.75);
-        goldenParticles.material.opacity = goldenAlpha;
-      }
-
-      controls.update();
-      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
     }
 
     window.onload = function () {
-      init3DScene();
+      loadStore();
+      init3D();
+      runIntroCanvas();
+      setTimeout(skipIntro, 5400);
     };
   </script>
 </body>
