@@ -13,6 +13,7 @@ import AVFoundation
 import Speech
 import AuthenticationServices
 import UserNotifications
+import CoreLocation
 import UIKit
 #if canImport(Translation)
 import Translation
@@ -873,6 +874,76 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     }
 }
 
+// MARK: - Live Location Manager
+
+@Observable
+final class OasisLocationManager: NSObject, CLLocationManagerDelegate {
+    var coordinateText: String = "Locating GPS…"
+    var labelText: String = "SYNCING"
+
+    private let manager = CLLocationManager()
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+    }
+
+    func requestLocation() {
+        switch manager.authorizationStatus {
+        case .notDetermined:
+            manager.requestWhenInUseAuthorization()
+        case .authorizedWhenInUse, .authorizedAlways:
+            manager.requestLocation()
+            manager.startUpdatingLocation()
+        case .denied, .restricted:
+            coordinateText = "Location Disabled"
+            labelText = "ENABLE IN SETTINGS"
+        @unknown default:
+            break
+        }
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways:
+            coordinateText = "Locating GPS…"
+            labelText = "SYNCING"
+            manager.requestLocation()
+            manager.startUpdatingLocation()
+        case .denied, .restricted:
+            coordinateText = "Location Disabled"
+            labelText = "ENABLE IN SETTINGS"
+        default:
+            break
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let loc = locations.last else { return }
+        coordinateText = formatDMS(lat: loc.coordinate.latitude, lon: loc.coordinate.longitude)
+        labelText = "LIVE GPS"
+        manager.stopUpdatingLocation()
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        coordinateText = "GPS Unavailable"
+        labelText = "RETRYING"
+    }
+
+    private func formatDMS(lat: Double, lon: Double) -> String {
+        let latDir = lat >= 0 ? "N" : "S"
+        let lonDir = lon >= 0 ? "E" : "W"
+        let latAbs = abs(lat)
+        let lonAbs = abs(lon)
+        let latDeg = Int(latAbs)
+        let latMin = Int((latAbs - Double(latDeg)) * 60)
+        let lonDeg = Int(lonAbs)
+        let lonMin = Int((lonAbs - Double(lonDeg)) * 60)
+        return String(format: "%d°%02d'%@ · %d°%02d'%@", latDeg, latMin, latDir, lonDeg, lonMin, lonDir)
+    }
+}
+
 // MARK: - 3D Botanical Plant Specimen (Enlarged Stage 1 Seed)
 
 enum PlantSpecimenBuilder {
@@ -986,12 +1057,15 @@ final class StageSpecimenScene {
     let holder = Entity()
     private(set) var stage = 0
     private var configured = false
+    var userYaw: Float = 0
+    var userPitch: Float = 0
+    var isDragging: Bool = false
 
     func configure(stage: Int) {
         guard !configured else { return }
         configured = true
-        anchor.position = [0, -0.34, -1.40]
-        anchor.scale = [1.12, 1.12, 1.12]
+        anchor.position = [0, -0.88, -1.02]
+        anchor.scale = [2.15, 2.15, 2.15]
 
         let key = DirectionalLight()
         key.light.intensity = 5400
@@ -1015,11 +1089,18 @@ final class StageSpecimenScene {
         holder.addChild(PlantSpecimenBuilder.build(stage: stage))
     }
 
+    func applyOrientation() {
+        let yawQ = simd_quatf(angle: userYaw, axis: [0, 1, 0])
+        let pitchQ = simd_quatf(angle: userPitch, axis: [1, 0, 0])
+        holder.orientation = yawQ * pitchQ
+    }
+
     func sway() async {
-        var t: Float = 0
         while !Task.isCancelled {
-            t += 0.018
-            holder.orientation = simd_quatf(angle: t * 0.35, axis: [0, 1, 0])
+            if !isDragging {
+                userYaw += 0.008
+            }
+            applyOrientation()
             try? await Task.sleep(nanoseconds: 33_000_000)
         }
     }
@@ -1028,6 +1109,8 @@ final class StageSpecimenScene {
 struct StageSpecimen3DView: View {
     let stage: Int
     @State private var scene = StageSpecimenScene()
+    @State private var dragStartYaw: Float = 0
+    @State private var dragStartPitch: Float = 0
 
     var body: some View {
         RealityView { content in
@@ -1038,8 +1121,25 @@ struct StageSpecimen3DView: View {
                 scene.apply(stage: stage)
             }
         }
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 2)
+                .onChanged { value in
+                    if !scene.isDragging {
+                        scene.isDragging = true
+                        dragStartYaw = scene.userYaw
+                        dragStartPitch = scene.userPitch
+                    }
+                    scene.userYaw = dragStartYaw + Float(value.translation.width) * 0.012
+                    let nextPitch = dragStartPitch + Float(value.translation.height) * 0.006
+                    scene.userPitch = max(-0.45, min(0.65, nextPitch))
+                    scene.applyOrientation()
+                }
+                .onEnded { _ in
+                    scene.isDragging = false
+                }
+        )
         .task { await scene.sway() }
-        .allowsHitTesting(false)
     }
 }
 
@@ -2379,6 +2479,7 @@ struct MapHubView: View {
     var onQuickAction: (MapQuickAction) -> Void
 
     @State private var dragOffset: CGSize = .zero
+    @State private var locationManager = OasisLocationManager()
 
     var body: some View {
         let spec = StageGuideSpec.all[store.stage] ?? StageGuideSpec.all[1]!
@@ -2401,15 +2502,15 @@ struct MapHubView: View {
                     ForEach(Array(MapQuickAction.allCases.enumerated()), id: \.element) { idx, qa in
                         let bob = CGFloat(sin(t * 1.15 + Float(idx) * 1.1)) * 4.5
                         Button { Haptics.tap(); onQuickAction(qa) } label: {
-                            VStack(spacing: 4) {
+                            VStack(spacing: 5) {
                                 ZStack {
-                                    Circle().fill(OasisPalette.glassDark).frame(width: 44, height: 44)
-                                    Circle().stroke(OasisPalette.strokeGold, lineWidth: 1).frame(width: 44, height: 44)
-                                    Image(systemName: qa.icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(OasisPalette.warmSand)
+                                    Circle().fill(OasisPalette.glassDark).frame(width: 56, height: 56)
+                                    Circle().stroke(OasisPalette.strokeGold, lineWidth: 1.2).frame(width: 56, height: 56)
+                                    Image(systemName: qa.icon).font(.system(size: 19, weight: .semibold)).foregroundStyle(OasisPalette.warmSand)
                                 }
-                                Text(qa.rawValue).font(.system(size: 9, weight: .semibold)).foregroundStyle(OasisPalette.inkLight)
-                                    .padding(.horizontal, 7).padding(.vertical, 2.5).background(OasisPalette.glassDark, in: Capsule())
-                                    .overlay(Capsule().stroke(OasisPalette.strokeGold, lineWidth: 0.6))
+                                Text(qa.rawValue).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(OasisPalette.inkLight)
+                                    .padding(.horizontal, 10).padding(.vertical, 3.5).background(OasisPalette.glassDark, in: Capsule())
+                                    .overlay(Capsule().stroke(OasisPalette.strokeGold, lineWidth: 0.8))
                             }
                         }
                         .buttonStyle(.plain).opacity(awakening.uiOpacity)
@@ -2431,11 +2532,12 @@ struct MapHubView: View {
                         .padding(.horizontal, 14).padding(.vertical, 10).modifier(OasisGlassCard(radius: 20)).padding(.horizontal, 16).padding(.top, 10)
 
                         HStack(spacing: 8) {
-                            Circle().fill(Color(red: 0.30, green: 0.90, blue: 0.62)).frame(width: 5, height: 5)
-                            Text("23°08'N · 53°46'E").font(.system(size: 9, weight: .medium, design: .monospaced)).foregroundStyle(OasisPalette.warmSand.opacity(0.8))
-                            Text("LIWA OASIS").font(.system(size: 8.5, weight: .bold)).tracking(1.4).foregroundStyle(OasisPalette.inkMuted)
+                            Circle().fill(locationManager.labelText == "LIVE GPS" ? Color(red: 0.30, green: 0.90, blue: 0.62) : OasisPalette.goldenAmber).frame(width: 6, height: 6)
+                            Text(locationManager.coordinateText).font(.system(size: 9.5, weight: .medium, design: .monospaced)).foregroundStyle(OasisPalette.warmSand.opacity(0.9))
+                            Text(locationManager.labelText).font(.system(size: 8.5, weight: .bold)).tracking(1.4).foregroundStyle(OasisPalette.inkMuted)
                         }
-                        .padding(.horizontal, 10).padding(.vertical, 4).background(Color.black.opacity(0.28), in: Capsule()).overlay(Capsule().stroke(OasisPalette.strokeGold, lineWidth: 0.6))
+                        .padding(.horizontal, 12).padding(.vertical, 5).background(Color.black.opacity(0.32), in: Capsule()).overlay(Capsule().stroke(OasisPalette.strokeGold, lineWidth: 0.7))
+                        .onTapGesture { locationManager.requestLocation() }
 
                         Spacer()
 
@@ -2454,6 +2556,7 @@ struct MapHubView: View {
                         .onChanged { v in dragOffset = CGSize(width: max(-45, min(45, v.translation.width)), height: max(-45, min(45, v.translation.height))) }
                         .onEnded { _ in withAnimation(.spring(response: 0.35, dampingFraction: 0.78)) { dragOffset = .zero } }
                 )
+                .onAppear { locationManager.requestLocation() }
             }
         }
     }
