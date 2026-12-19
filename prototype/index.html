@@ -27,7 +27,7 @@
       --ink-muted: #b3c4bc;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+- { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -573,12 +573,6 @@
       if (blocked.some(b => lower.includes(b))) {
         return { ok: false, reason: "Links and promotional spam are blocked in community posts." };
       }
-      return { ok: true, reason: "" };
-    }
-
-    function validateSatchelItem(item) {
-      const trimmed = (item || "").trim();
-      if (trimmed.length < 2) return { ok: false, reason: "Enter a satchel item name." };
       return { ok: true, reason: "" };
     }
 
