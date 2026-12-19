@@ -102,6 +102,15 @@ struct AssistantTurn: Identifiable, Codable, Hashable {
     var timestamp: Date
 }
 
+struct CraftBlueprint: Identifiable, Codable, Hashable {
+    var id = UUID()
+    let title: String
+    let difficulty: String
+    let time: String
+    let tools: String
+    let steps: [String]
+}
+
 struct TargetLanguage: Identifiable, Hashable {
     let id: String
     let name: String
@@ -118,6 +127,7 @@ enum AppTab: String, CaseIterable, Identifiable {
     case whispers = "Whispers"
     case ai = "AI"
     case satchel = "Satchel"
+    case crafts = "Crafts"
     case voice = "Voice"
 
     var id: String { rawValue }
@@ -130,6 +140,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .whispers: return "bubble.left.and.bubble.right.fill"
         case .ai: return "sparkles"
         case .satchel: return "shippingbox.fill"
+        case .crafts: return "scissors"
         case .voice: return "waveform"
         }
     }
@@ -142,6 +153,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .whispers: return "Direct Whispers"
         case .ai: return "Steward Counsel"
         case .satchel: return "Shared Satchel"
+        case .crafts: return "Plastic Craft Studio"
         case .voice: return "Voice & Translation"
         }
     }
@@ -154,6 +166,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .whispers: return "Coordinate routes and attach satchel gear to messages."
         case .ai: return "Plastic sorting, stage coaching, and stewardship rules."
         case .satchel: return "Tools, water gear, and supplies ready to share."
+        case .crafts: return "Turn collected Liwa plastics into AI-guided arts & crafts (+15 Seeds)."
         case .voice: return "Dictate in English, translate, and speak aloud."
         }
     }
@@ -166,6 +179,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .whispers: return "Direct Whispers"
         case .ai: return "AI Steward Coach"
         case .satchel: return "Your Shareable Satchel"
+        case .crafts: return "AI Arts & Crafts Studio"
         case .voice: return "English -> Voice Translator"
         }
     }
@@ -178,6 +192,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .whispers: return "Send direct messages to other members and toggle the satchel box icon to attach your shareable items to any message."
         case .ai: return "Ask for Stage unlock hints, plastic sorting advice (PET vs HDPE), or ways to earn more Seeds."
         case .satchel: return "Add gear you have available to share (gloves, PET bottles, watering cans). It appears on your profile and in Whispers."
+        case .crafts: return "Select or type the plastics you collected (PET bottles, HDPE caps, LDPE bags) and get a step-by-step upcycling blueprint (+15 Seeds)."
         case .voice: return "Speak in English with the microphone or type a phrase, translate it into your target language, and play it aloud."
         }
     }
@@ -253,10 +268,10 @@ struct StageGuideSpec: Identifiable {
             soilStatus: "Full canopy · Stewardship complete",
             instructions: [
                 "Reflect on every cleanup, conversation, and tree you contributed to Liwa.",
-                "Rate how memorable the journey was from 1 to 5 (5 = most memorable).",
-                "Review your logged stage notes below."
+                "Write your personal reflection and save it to your journey log.",
+                "Rate how memorable the journey was from 1 to 5 (5 = most memorable)."
             ],
-            inputPlaceholder: "",
+            inputPlaceholder: "Write your final reflection on your Liwa journey...",
             rewardSeeds: 0
         )
     ]
@@ -356,7 +371,7 @@ private func linear2D(_ a: SIMD2<Float>, _ b: SIMD2<Float>, steps: Int) -> [SIMD
     }
 }
 
-// MARK: - AI Validation & Steward Assistant
+// MARK: - AI Validation, Steward Assistant & Craft Blueprint Generator
 
 private enum AIValidator {
     static func validatePost(_ text: String, tag: String) -> (ok: Bool, reason: String) {
@@ -390,6 +405,68 @@ private enum AIValidator {
         return (true, "")
     }
 
+    static func craftBlueprint(for rawInput: String) -> CraftBlueprint {
+        let q = rawInput.lowercased()
+        if q.contains("bottle") || q.contains("pet") {
+            return CraftBlueprint(
+                title: "Self-Watering Desert Planter",
+                difficulty: "Easy",
+                time: "15 min",
+                tools: "Scissors, cotton string, small pebbles",
+                steps: [
+                    "Rinse and dry a clear PET bottle thoroughly.",
+                    "Cut the bottle horizontally around the upper third.",
+                    "Invert the top spout into the bottom base as a funnel.",
+                    "Thread a cotton string through the cap hole to wick water up.",
+                    "Fill the bottom with water, add soil and a sapling on top."
+                ]
+            )
+        }
+        if q.contains("cap") || q.contains("hdpe") {
+            return CraftBlueprint(
+                title: "Liwa Mosaic Dune Coaster",
+                difficulty: "Easy",
+                time: "20 min",
+                tools: "Cardboard base, non-toxic glue, marker",
+                steps: [
+                    "Sort clean HDPE bottle caps by sand, amber, green, and blue tones.",
+                    "Draw a circular dune or palm-frond outline on sturdy cardboard.",
+                    "Arrange caps tightly inside the circle to form a geometric mosaic.",
+                    "Glue each cap flat-side down and press firmly for 5 minutes.",
+                    "Let dry completely before using as a cup coaster or wall art."
+                ]
+            )
+        }
+        if q.contains("bag") || q.contains("ldpe") || q.contains("wrapper") {
+            return CraftBlueprint(
+                title: "Woven Oasis Tote Strap / Cord",
+                difficulty: "Medium",
+                time: "25 min",
+                tools: "Scissors, tape, crochet hook (optional)",
+                steps: [
+                    "Flatten and clean soft LDPE bags or wrappers.",
+                    "Cut them into even 2 cm horizontal strips to make 'plarn' loops.",
+                    "Loop the strips together end-to-end into a long plastic yarn ball.",
+                    "Braid three strands tightly to craft a durable strap or keychain.",
+                    "Tie both ends securely and share it in your Satchel!"
+                ]
+            )
+        }
+        return CraftBlueprint(
+            title: "Solar Oasis Lantern Sleeve",
+            difficulty: "Easy",
+            time: "15 min",
+            tools: "Scissors, hole punch, twine, LED tealight",
+            steps: [
+                "Clean any clear or translucent plastic cup or container.",
+                "Cut small geometric star or diamond vents along the sides.",
+                "Punch two opposite holes near the rim and tie a twine handle.",
+                "Place a battery LED tealight inside (never use an open flame).",
+                "Hang near your tent or camp for warm evening desert light."
+            ]
+        )
+    }
+
     static func reply(for prompt: String, stage: Int, seeds: Int, items: [String]) -> String {
         let q = prompt.lowercased()
         if q.contains("stage") || q.contains("soil") || q.contains("grow") {
@@ -398,8 +475,11 @@ private enum AIValidator {
             case 2: return "Stage 2 (Sprout): Identify Liwa's cultural identities and hidden gems, then describe what you experienced (+15 Seeds)."
             case 3: return "Stage 3 (Plant): Communicate with users and locals (use TTS if needed), then log the discussion without personal info (+20 Seeds)."
             case 4: return "Stage 4 (Little Tree): Plant a tree in a designated Liwa spot and describe leaves, reticulation, bark, or blossoms (+25 Seeds)."
-            default: return "Stage 5 (Complete Tree): Reflect on your Liwa contributions and select a 1–5 rating."
+            default: return "Stage 5 (Complete Tree): Write your reflection, save it, and select a 1–5 rating."
             }
+        }
+        if q.contains("craft") || q.contains("art") || q.contains("upcycle") {
+            return "Open the Crafts tab to turn collected PET bottles, HDPE caps, or LDPE bags into step-by-step upcycling blueprints (+15 Seeds)."
         }
         if q.contains("plastic") || q.contains("pet") || q.contains("hdpe") || q.contains("sort") {
             return "Sort PET (#1 clear bottles) and HDPE (#2 jugs) separately from soft films. Clean, dry items are easiest for Local Guides to accept."
@@ -409,9 +489,9 @@ private enum AIValidator {
             return "Your satchel currently holds: \(summary). Toggle the box icon inside Whispers to attach those items directly to a message."
         }
         if q.contains("seed") || q.contains("earn") || q.contains("point") {
-            return "You have \(seeds) Seeds. Earn +10 for meaningful posts, +2 for likes, +5 for replies, and +15 to +25 when unlocking Grove stages."
+            return "You have \(seeds) Seeds. Earn +10 for meaningful posts, +2 for likes, +5 for replies, +15 for completed crafts, and +15 to +25 when unlocking Grove stages."
         }
-        return "I can coach your Stage \(stage)/5 Grove unlock, check plastic sorting, review your \(items.count) satchel item(s), or help phrase a Whisper."
+        return "I can coach your Stage \(stage)/5 Grove unlock, check plastic sorting, suggest Crafts, review your \(items.count) satchel item(s), or help phrase a Whisper."
     }
 }
 
@@ -554,7 +634,7 @@ final class ChannelAwakeningDriver {
     var channelAlpha: Double {
         let drawIn = Double(smoothstep(Float(progress / 0.22)))
         let fadeOut = 1.0 - Double(smoothstep(Float((progress - 0.74) / 0.45)))
-        let settled = 0.35 + 0.65 * fadeOut // drops from 1.0 to 0.35 and stays visible
+        let settled = 0.35 + 0.65 * fadeOut
         return max(0, min(1, drawIn * settled))
     }
 }
@@ -583,6 +663,7 @@ private struct OasisMeshGradient: View {
             case .whispers: return Color(red: 0.12, green: 0.19, blue: 0.24)
             case .ai: return Color(red: 0.18, green: 0.23, blue: 0.12)
             case .satchel: return Color(red: 0.22, green: 0.16, blue: 0.09)
+            case .crafts: return Color(red: 0.20, green: 0.18, blue: 0.10)
             case .voice: return Color(red: 0.08, green: 0.24, blue: 0.25)
             }
         }()
@@ -619,7 +700,6 @@ private struct ChannelAwakeningCanvas: View {
 
             switch page {
             case .map:
-                // Dune crests + radial conduits + open astrolabe arc
                 for layer in 0..<5 {
                     let fl = CGFloat(layer)
                     let baseY = h * (0.64 + fl * 0.068)
@@ -642,7 +722,6 @@ private struct ChannelAwakeningCanvas: View {
                 }
 
             case .feed:
-                // Horizontal dispatch rule channels sweeping down the column
                 for i in 0..<7 {
                     let y = h * (0.16 + CGFloat(i) * 0.105)
                     var rule = Path()
@@ -652,7 +731,6 @@ private struct ChannelAwakeningCanvas: View {
                 }
 
             case .online:
-                // Meridian arcs & grid ticks for member directory
                 for i in 0..<4 {
                     let r = CGFloat(i + 1) * 74
                     var arc = Path()
@@ -661,7 +739,6 @@ private struct ChannelAwakeningCanvas: View {
                 }
 
             case .whispers:
-                // Paired diagonal signal ribbons
                 for i in 0..<5 {
                     let offset = CGFloat(i) * 44
                     var zig = Path()
@@ -672,7 +749,6 @@ private struct ChannelAwakeningCanvas: View {
                 }
 
             case .ai:
-                // Sacred diamond lattice & golden rays
                 for i in 0..<4 {
                     let r = CGFloat(i + 1) * 58
                     var d = Path()
@@ -685,15 +761,26 @@ private struct ChannelAwakeningCanvas: View {
                 }
 
             case .satchel:
-                // Framed inventory brackets
                 for i in 0..<4 {
                     let inset = CGFloat(24 + i * 26)
                     let rect = Path(roundedRect: CGRect(x: inset, y: 110 + CGFloat(i) * 32, width: w - inset * 2, height: h * 0.52), cornerRadius: 20)
                     context.stroke(rect.trimmedPath(from: 0, to: min(1, p * 1.25)), with: .color(OasisPalette.goldenAmber.opacity(0.42 * alpha)), style: StrokeStyle(lineWidth: 1.1, lineCap: .round))
                 }
 
+            case .crafts:
+                for i in 0..<4 {
+                    let r = CGFloat(i + 1) * 52
+                    var hex = Path()
+                    for s in 0..<6 {
+                        let a = CGFloat(s) * .pi / 3.0 - .pi / 6.0
+                        let pt = CGPoint(x: focal.x + cos(a) * r, y: focal.y + sin(a) * r)
+                        if s == 0 { hex.move(to: pt) } else { hex.addLine(to: pt) }
+                    }
+                    hex.closeSubpath()
+                    context.stroke(hex.trimmedPath(from: 0, to: min(1, p * 1.25)), with: .color(OasisPalette.goldenAmber.opacity(0.48 * alpha)), style: StrokeStyle(lineWidth: 1.15, lineCap: .round))
+                }
+
             case .voice:
-                // Harmonic sine channels across the viewport
                 for i in 0..<5 {
                     let midY = h * (0.28 + CGFloat(i) * 0.10)
                     var wave = Path()
@@ -706,7 +793,6 @@ private struct ChannelAwakeningCanvas: View {
                 }
             }
 
-            // Shared HUD & Dock channel frames
             let hudPath = Path(roundedRect: CGRect(x: 16, y: 10, width: w - 32, height: 56), cornerRadius: 20)
             context.stroke(hudPath.trimmedPath(from: 0, to: min(1, p * 1.4)), with: .color(OasisPalette.goldenAmber.opacity(0.52 * alpha)), lineWidth: 1.3)
 
@@ -787,7 +873,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     }
 }
 
-// MARK: - 3D Botanical Plant Specimen
+// MARK: - 3D Botanical Plant Specimen (Enlarged Stage 1 Seed)
 
 enum PlantSpecimenBuilder {
     static func build(stage: Int) -> Entity {
@@ -810,12 +896,13 @@ enum PlantSpecimenBuilder {
         }
 
         if stage == 1 {
+            // Enlarged Stage 1 Seed for stronger center-stage presence
             let seed = ModelEntity(
-                mesh: .generateSphere(radius: 0.082),
+                mesh: .generateSphere(radius: 0.125),
                 materials: [PhysicallyBasedMaterial.goldChannel()]
             )
-            seed.scale = [1.35, 0.78, 0.95]
-            seed.position = [0, 0.085, 0]
+            seed.scale = [1.45, 0.85, 1.05]
+            seed.position = [0, 0.13, 0]
             root.addChild(seed)
             return root
         }
@@ -1519,6 +1606,13 @@ final class SahraSeedStore {
         persist()
     }
 
+    var visibleTabs: [AppTab] {
+        if currentUser?.role == .member {
+            return AppTab.allCases
+        }
+        return AppTab.allCases.filter { $0 != .crafts }
+    }
+
     func updateProfile(name: String, role: UserRole, area: String, bio: String, items: String) {
         guard let id = currentUserID, let idx = registeredUsers.firstIndex(where: { $0.id == id }) else { return }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1528,6 +1622,9 @@ final class SahraSeedStore {
         registeredUsers[idx].bio = bio.trimmingCharacters(in: .whitespacesAndNewlines)
         myItemsText = items
         registeredUsers[idx].itemsShared = parseItems(items)
+        if role == .visitor && activeTab == .crafts {
+            activeTab = .map
+        }
         pushNotification(title: "Settings Saved", body: "Updated profile for \(registeredUsers[idx].name).")
         persist()
     }
@@ -1543,12 +1640,12 @@ final class SahraSeedStore {
 
     func startTutorial() {
         tutorialStepIndex = 0
-        activeTab = AppTab.allCases[0]
+        activeTab = visibleTabs[0]
         showTutorial = true
     }
 
     func advanceTutorial() {
-        let all = AppTab.allCases
+        let all = visibleTabs
         if tutorialStepIndex + 1 < all.count {
             tutorialStepIndex += 1
             activeTab = all[tutorialStepIndex]
@@ -1559,7 +1656,7 @@ final class SahraSeedStore {
     }
 
     func previousTutorialStep() {
-        let all = AppTab.allCases
+        let all = visibleTabs
         if tutorialStepIndex > 0 {
             tutorialStepIndex -= 1
             activeTab = all[tutorialStepIndex]
@@ -1594,6 +1691,14 @@ final class SahraSeedStore {
         assistantTurns.append(AssistantTurn(id: UUID(), isUser: true, text: trimmed, timestamp: Date()))
         let answer = AIValidator.reply(for: trimmed, stage: stage, seeds: currentUser?.seeds ?? 0, items: satchelItems())
         assistantTurns.append(AssistantTurn(id: UUID(), isUser: false, text: answer, timestamp: Date()))
+        persist()
+    }
+
+    func completeCraft(_ craft: CraftBlueprint, materials: String) {
+        guard let me = currentUser else { return }
+        let content = "Made a \"\(craft.title)\" using \(materials) in the AI Craft Studio!"
+        posts.insert(CommunityPost(id: UUID(), authorID: me.id, authorName: me.name, authorRole: me.role, tag: "Craft", content: content, timestamp: Date(), likedByIDs: [], comments: []), at: 0)
+        awardSeeds(15, reason: "Completed craft: \(craft.title).")
         persist()
     }
 
@@ -1735,6 +1840,14 @@ final class SahraSeedStore {
         default:
             return (true, "All 5 stages complete.")
         }
+    }
+
+    func saveReflection(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        storeStageNote(5, trimmed)
+        pushNotification(title: "Reflection Saved", body: "Your Liwa stewardship reflection has been recorded.")
+        persist()
     }
 
     private func storeStageNote(_ stageIndex: Int, _ note: String) {
@@ -2009,7 +2122,7 @@ private struct GuidedPageTutorialBanner: View {
     @Bindable var store: SahraSeedStore
 
     var body: some View {
-        let all = AppTab.allCases
+        let all = store.visibleTabs
         let currentTab = all[min(store.tutorialStepIndex, all.count - 1)]
 
         VStack {
@@ -2200,7 +2313,7 @@ struct MainShell: View {
 
             VStack {
                 Spacer()
-                OasisDock(activeTab: store.activeTab, whisperUnread: store.totalUnreadWhispers) { newTab in
+                OasisDock(tabs: store.visibleTabs, activeTab: store.activeTab, whisperUnread: store.totalUnreadWhispers) { newTab in
                     Haptics.select()
                     store.activeTab = newTab
                 }.padding(.bottom, 8)
@@ -2217,29 +2330,36 @@ struct MainShell: View {
         case .whispers: WhispersView(store: store) { chatPeer = $0 }.opacity(awakening.uiOpacity)
         case .ai: AICoachView(store: store).opacity(awakening.uiOpacity)
         case .satchel: SatchelView(store: store).opacity(awakening.uiOpacity)
+        case .crafts:
+            if store.currentUser?.role == .member {
+                CraftsView(store: store).opacity(awakening.uiOpacity)
+            } else {
+                MapHubView(store: store, awakening: awakening) { qa in Haptics.tap(); quickAction = qa }
+            }
         case .voice: VoiceView(store: store).opacity(awakening.uiOpacity)
         }
     }
 }
 
 private struct OasisDock: View {
+    let tabs: [AppTab]
     let activeTab: AppTab
     let whisperUnread: Int
     var onSelect: (AppTab) -> Void
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(AppTab.allCases) { t in
+            ForEach(tabs) { t in
                 Button { onSelect(t) } label: {
                     VStack(spacing: 2) {
                         ZStack(alignment: .topTrailing) {
-                            Image(systemName: t.icon).font(.system(size: 14, weight: .semibold)).frame(height: 17)
+                            Image(systemName: t.icon).font(.system(size: 13, weight: .semibold)).frame(height: 16)
                             if t == .whispers && whisperUnread > 0 {
                                 Text("\(min(whisperUnread, 9))").font(.system(size: 8, weight: .heavy)).foregroundStyle(OasisPalette.obsidian)
                                     .frame(width: 13, height: 13).background(OasisPalette.goldenAmber, in: Circle()).offset(x: 6, y: -5)
                             }
                         }
-                        Text(t.rawValue).font(.system(size: 8.5, weight: .semibold)).lineLimit(1)
+                        Text(t.rawValue).font(.system(size: 8, weight: .semibold)).lineLimit(1)
                     }
                     .foregroundStyle(activeTab == t ? OasisPalette.obsidian : OasisPalette.warmSand)
                     .frame(maxWidth: .infinity).padding(.vertical, 8)
@@ -2247,7 +2367,7 @@ private struct OasisDock: View {
                 }.buttonStyle(.plain)
             }
         }
-        .padding(4).modifier(OasisGlassCard(radius: 22)).padding(.horizontal, 10)
+        .padding(4).modifier(OasisGlassCard(radius: 22)).padding(.horizontal, 8)
     }
 }
 
@@ -2339,7 +2459,7 @@ struct MapHubView: View {
     }
 }
 
-// MARK: - Quick Action Overlays (Full Stage Instructions + Reflection Log)
+// MARK: - Quick Action Overlays (Full Stage Instructions + Stage 5 Reflection TextField)
 
 private struct QuickActionOverlay: View {
     @Bindable var store: SahraSeedStore
@@ -2348,8 +2468,12 @@ private struct QuickActionOverlay: View {
     var onOpenChat: (UserProfile) -> Void
     var onReplayIntro: () -> Void
 
-    @State private var stageInput = ""; @State private var stageStatus = ""
-    @State private var quickPostText = ""; @State private var whisperText = ""; @State private var aiQuestion = ""
+    @State private var stageInput = ""
+    @State private var stageStatus = ""
+    @State private var reflectionText = ""
+    @State private var quickPostText = ""
+    @State private var whisperText = ""
+    @State private var aiQuestion = ""
 
     var body: some View {
         let spec = StageGuideSpec.all[store.stage] ?? StageGuideSpec.all[1]!
@@ -2389,7 +2513,21 @@ private struct QuickActionOverlay: View {
                                 if ok { stageInput = ""; Haptics.success() } else { Haptics.warning() }
                             }
                         } else {
-                            VStack(alignment: .leading, spacing: 8) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("Your Reflection")
+                                    .font(.caption.bold()).foregroundStyle(OasisPalette.warmSand)
+                                OasisTextArea(
+                                    placeholder: spec.inputPlaceholder,
+                                    text: $reflectionText,
+                                    minLines: 3,
+                                    maxLines: 6
+                                )
+                                GoldCTAButton(title: "Save Reflection", icon: "checkmark.circle.fill") {
+                                    store.saveReflection(reflectionText)
+                                    stageStatus = "Reflection saved."
+                                    Haptics.success()
+                                }
+
                                 Text("Rate how memorable your Liwa experience was (1–5):")
                                     .font(.caption.bold()).foregroundStyle(OasisPalette.warmSand)
                                 HStack(spacing: 10) {
@@ -2400,9 +2538,10 @@ private struct QuickActionOverlay: View {
                                         }
                                     }
                                 }
-                                ForEach(1...4, id: \.self) { s in
+                                ForEach(1...5, id: \.self) { s in
                                     if let note = store.stageNote(for: s), !note.isEmpty {
-                                        Text("Stage \(s) note: \(note)").font(.caption2).foregroundStyle(OasisPalette.inkMuted)
+                                        Text(s == 5 ? "Reflection: \(note)" : "Stage \(s) note: \(note)")
+                                            .font(.caption2).foregroundStyle(OasisPalette.inkMuted)
                                     }
                                 }
                             }
@@ -2446,15 +2585,18 @@ private struct QuickActionOverlay: View {
                 }.padding(20).modifier(OasisGlassCard(radius: 26)).padding(18).padding(.bottom, 84)
             }
         }
+        .onAppear {
+            reflectionText = store.stageNote(for: 5) ?? ""
+        }
     }
 }
 
-// MARK: - Feed, Online, Whispers, AI, Satchel, Voice
+// MARK: - Feed, Online, Whispers, AI, Satchel, Crafts, Voice
 
 struct FeedView: View {
     @Bindable var store: SahraSeedStore
     @State private var postText = ""; @State private var postTag = "Cleanup"; @State private var errorText = ""; @State private var commentDrafts: [UUID: String] = [:]
-    private let tags = ["Cleanup", "Planting", "Water", "Culture", "Tip"]
+    private let tags = ["Cleanup", "Planting", "Water", "Culture", "Craft", "Tip"]
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -2594,8 +2736,16 @@ struct WhisperChatView: View {
                         ForEach(store.messages(for: peer.id)) { m in
                             HStack {
                                 if m.isMe { Spacer() }
-                                Text(m.text).font(.caption).foregroundStyle(m.isMe ? OasisPalette.obsidian : OasisPalette.inkLight)
-                                    .padding(10).background(m.isMe ? OasisPalette.warmSand : Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 14))
+                                VStack(alignment: m.isMe ? .trailing : .leading, spacing: 3) {
+                                    Text(m.text).font(.caption).foregroundStyle(m.isMe ? OasisPalette.obsidian : OasisPalette.inkLight)
+                                        .padding(10).background(m.isMe ? OasisPalette.warmSand : Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 14))
+                                    if let attached = m.attachedItem {
+                                        Text("▣ \(attached)").font(.system(size: 9, weight: .bold))
+                                            .foregroundStyle(OasisPalette.warmSand)
+                                            .padding(.horizontal, 8).padding(.vertical, 3)
+                                            .background(OasisPalette.goldenAmber.opacity(0.20), in: Capsule())
+                                    }
+                                }
                                 if !m.isMe { Spacer() }
                             }
                         }
@@ -2608,6 +2758,7 @@ struct WhisperChatView: View {
                 }.padding().background(OasisPalette.glassDark)
             }
         }
+        .onAppear { store.markRead(peerID: peer.id) }
     }
 }
 
@@ -2663,6 +2814,76 @@ struct SatchelView: View {
                         Button { store.removeSatchelItem(item) } label: { Image(systemName: "minus.circle.fill").foregroundStyle(OasisPalette.inkMuted) }
                     }.padding(12).modifier(OasisGlassCard(radius: 14)).padding(.horizontal, 16)
                 }
+                Spacer(minLength: 100)
+            }
+        }
+    }
+}
+
+struct CraftsView: View {
+    @Bindable var store: SahraSeedStore
+    @State private var materialInput = "PET bottles, HDPE caps"
+    @State private var blueprint: CraftBlueprint = AIValidator.craftBlueprint(for: "PET bottles, HDPE caps")
+    private let presets = ["PET bottles", "HDPE caps", "LDPE bags", "PP cups"]
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                ScreenHeader(title: AppTab.crafts.pageIntroTitle, subtitle: AppTab.crafts.pageIntroLine, trailingText: "Upcycle")
+
+                VStack(alignment: .leading, spacing: 10) {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(presets, id: \.self) { preset in
+                                TagChipView(text: preset, selected: materialInput.lowercased().contains(preset.lowercased())) {
+                                    materialInput = preset
+                                    blueprint = AIValidator.craftBlueprint(for: preset)
+                                    Haptics.select()
+                                }
+                            }
+                        }
+                    }
+
+                    OasisTextArea(placeholder: "Describe collected plastics (e.g. 2 PET bottles, blue HDPE caps)...", text: $materialInput, minLines: 2, maxLines: 4)
+
+                    GoldCTAButton(title: "Generate AI Craft Blueprint", icon: "sparkles") {
+                        blueprint = AIValidator.craftBlueprint(for: materialInput)
+                        Haptics.tap()
+                    }
+                }
+                .padding(14).modifier(OasisGlassCard(radius: 20)).padding(.horizontal, 16)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(blueprint.title).font(.system(size: 22, weight: .regular, design: .serif)).foregroundStyle(OasisPalette.warmSand)
+                            Text("\(blueprint.difficulty) · \(blueprint.time)").font(.caption2.bold()).foregroundStyle(OasisPalette.goldenAmber)
+                        }
+                        Spacer()
+                        Text("Upcycle").font(.caption2.bold()).foregroundStyle(OasisPalette.inkLight)
+                            .padding(.horizontal, 10).padding(.vertical, 4)
+                            .background(OasisPalette.emerald.opacity(0.32), in: Capsule())
+                    }
+
+                    Text("Tools: \(blueprint.tools)").font(.caption).foregroundStyle(OasisPalette.inkMuted)
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(Array(blueprint.steps.enumerated()), id: \.offset) { idx, step in
+                            HStack(alignment: .top, spacing: 8) {
+                                Text("\(idx + 1).").font(.caption2.bold()).foregroundStyle(OasisPalette.goldenAmber)
+                                Text(step).font(.caption).foregroundStyle(OasisPalette.inkLight)
+                            }
+                        }
+                    }
+                    .padding(12).background(Color.black.opacity(0.26), in: RoundedRectangle(cornerRadius: 14))
+
+                    GoldCTAButton(title: "I Made This! (+15 Seeds & Share)", icon: "checkmark.seal.fill") {
+                        store.completeCraft(blueprint, materials: materialInput)
+                        Haptics.success()
+                    }
+                }
+                .padding(14).modifier(OasisGlassCard(radius: 20)).padding(.horizontal, 16)
+
                 Spacer(minLength: 100)
             }
         }
