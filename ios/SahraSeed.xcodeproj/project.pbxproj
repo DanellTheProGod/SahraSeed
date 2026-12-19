@@ -1,0 +1,555 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		E10F300630D3A39800FDB6A2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E10F2FF030D3A39600FDB6A2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E10F2FF730D3A39600FDB6A2;
+			remoteInfo = SahraSeed;
+		};
+		E10F301030D3A39800FDB6A2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E10F2FF030D3A39600FDB6A2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E10F2FF730D3A39600FDB6A2;
+			remoteInfo = SahraSeed;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		E10F2FF830D3A39600FDB6A2 /* SahraSeed.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SahraSeed.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E10F300530D3A39800FDB6A2 /* SahraSeedTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SahraSeedTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E10F300F30D3A39800FDB6A2 /* SahraSeedUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SahraSeedUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		E10F2FFA30D3A39600FDB6A2 /* SahraSeed */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SahraSeed;
+			sourceTree = "<group>";
+		};
+		E10F300830D3A39800FDB6A2 /* SahraSeedTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SahraSeedTests;
+			sourceTree = "<group>";
+		};
+		E10F301230D3A39800FDB6A2 /* SahraSeedUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SahraSeedUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		E10F2FF530D3A39600FDB6A2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		E10F300230D3A39800FDB6A2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		E10F300C30D3A39800FDB6A2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		E10F2FEF30D3A39600FDB6A2 = {
+			isa = PBXGroup;
+			children = (
+				E10F2FFA30D3A39600FDB6A2 /* SahraSeed */,
+				E10F300830D3A39800FDB6A2 /* SahraSeedTests */,
+				E10F301230D3A39800FDB6A2 /* SahraSeedUITests */,
+				E10F2FF930D3A39600FDB6A2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E10F2FF930D3A39600FDB6A2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E10F2FF830D3A39600FDB6A2 /* SahraSeed.app */,
+				E10F300530D3A39800FDB6A2 /* SahraSeedTests.xctest */,
+				E10F300F30D3A39800FDB6A2 /* SahraSeedUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E10F2FF730D3A39600FDB6A2 /* SahraSeed */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E10F301730D3A39800FDB6A2 /* Build configuration list for PBXNativeTarget "SahraSeed" */;
+			buildPhases = (
+				E10F2FF430D3A39600FDB6A2 /* Sources */,
+				E10F2FF530D3A39600FDB6A2 /* Frameworks */,
+				E10F2FF630D3A39600FDB6A2 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				E10F2FFA30D3A39600FDB6A2 /* SahraSeed */,
+			);
+			name = SahraSeed;
+			productName = SahraSeed;
+			productReference = E10F2FF830D3A39600FDB6A2 /* SahraSeed.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E10F300430D3A39800FDB6A2 /* SahraSeedTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E10F301A30D3A39800FDB6A2 /* Build configuration list for PBXNativeTarget "SahraSeedTests" */;
+			buildPhases = (
+				E10F300130D3A39800FDB6A2 /* Sources */,
+				E10F300230D3A39800FDB6A2 /* Frameworks */,
+				E10F300330D3A39800FDB6A2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E10F300730D3A39800FDB6A2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E10F300830D3A39800FDB6A2 /* SahraSeedTests */,
+			);
+			name = SahraSeedTests;
+			productName = SahraSeedTests;
+			productReference = E10F300530D3A39800FDB6A2 /* SahraSeedTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		E10F300E30D3A39800FDB6A2 /* SahraSeedUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E10F301D30D3A39800FDB6A2 /* Build configuration list for PBXNativeTarget "SahraSeedUITests" */;
+			buildPhases = (
+				E10F300B30D3A39800FDB6A2 /* Sources */,
+				E10F300C30D3A39800FDB6A2 /* Frameworks */,
+				E10F300D30D3A39800FDB6A2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E10F301130D3A39800FDB6A2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E10F301230D3A39800FDB6A2 /* SahraSeedUITests */,
+			);
+			name = SahraSeedUITests;
+			productName = SahraSeedUITests;
+			productReference = E10F300F30D3A39800FDB6A2 /* SahraSeedUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E10F2FF030D3A39600FDB6A2 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					E10F2FF730D3A39600FDB6A2 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					E10F300430D3A39800FDB6A2 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = E10F2FF730D3A39600FDB6A2;
+					};
+					E10F300E30D3A39800FDB6A2 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = E10F2FF730D3A39600FDB6A2;
+					};
+				};
+			};
+			buildConfigurationList = E10F2FF330D3A39600FDB6A2 /* Build configuration list for PBXProject "SahraSeed" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = E10F2FEF30D3A39600FDB6A2;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E10F2FF930D3A39600FDB6A2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E10F2FF730D3A39600FDB6A2 /* SahraSeed */,
+				E10F300430D3A39800FDB6A2 /* SahraSeedTests */,
+				E10F300E30D3A39800FDB6A2 /* SahraSeedUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E10F2FF630D3A39600FDB6A2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		E10F300330D3A39800FDB6A2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		E10F300D30D3A39800FDB6A2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E10F2FF430D3A39600FDB6A2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		E10F300130D3A39800FDB6A2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		E10F300B30D3A39800FDB6A2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E10F300730D3A39800FDB6A2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E10F2FF730D3A39600FDB6A2 /* SahraSeed */;
+			targetProxy = E10F300630D3A39800FDB6A2 /* PBXContainerItemProxy */;
+		};
+		E10F301130D3A39800FDB6A2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E10F2FF730D3A39600FDB6A2 /* SahraSeed */;
+			targetProxy = E10F301030D3A39800FDB6A2 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		E10F301530D3A39800FDB6A2 /* Debug configuration for PBXProject "SahraSeed" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = P423D66RDM;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E10F301630D3A39800FDB6A2 /* Release configuration for PBXProject "SahraSeed" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = P423D66RDM;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E10F301830D3A39800FDB6A2 /* Debug configuration for PBXNativeTarget "SahraSeed" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = SahraSeed/SahraSeedDebug.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZX25YD9V94;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.danellgijo.sahraseed;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E10F301930D3A39800FDB6A2 /* Release configuration for PBXNativeTarget "SahraSeed" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P423D66RDM;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = PRO.SahraSeed;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E10F301B30D3A39800FDB6A2 /* Debug configuration for PBXNativeTarget "SahraSeedTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P423D66RDM;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = PRO.SahraSeedTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SahraSeed.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SahraSeed";
+			};
+			name = Debug;
+		};
+		E10F301C30D3A39800FDB6A2 /* Release configuration for PBXNativeTarget "SahraSeedTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P423D66RDM;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = PRO.SahraSeedTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SahraSeed.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SahraSeed";
+			};
+			name = Release;
+		};
+		E10F301E30D3A39800FDB6A2 /* Debug configuration for PBXNativeTarget "SahraSeedUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P423D66RDM;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = PRO.SahraSeedUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SahraSeed;
+			};
+			name = Debug;
+		};
+		E10F301F30D3A39800FDB6A2 /* Release configuration for PBXNativeTarget "SahraSeedUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P423D66RDM;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = PRO.SahraSeedUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SahraSeed;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E10F2FF330D3A39600FDB6A2 /* Build configuration list for PBXProject "SahraSeed" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E10F301530D3A39800FDB6A2 /* Debug configuration for PBXProject "SahraSeed" */,
+				E10F301630D3A39800FDB6A2 /* Release configuration for PBXProject "SahraSeed" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		E10F301730D3A39800FDB6A2 /* Build configuration list for PBXNativeTarget "SahraSeed" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E10F301830D3A39800FDB6A2 /* Debug configuration for PBXNativeTarget "SahraSeed" */,
+				E10F301930D3A39800FDB6A2 /* Release configuration for PBXNativeTarget "SahraSeed" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		E10F301A30D3A39800FDB6A2 /* Build configuration list for PBXNativeTarget "SahraSeedTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E10F301B30D3A39800FDB6A2 /* Debug configuration for PBXNativeTarget "SahraSeedTests" */,
+				E10F301C30D3A39800FDB6A2 /* Release configuration for PBXNativeTarget "SahraSeedTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		E10F301D30D3A39800FDB6A2 /* Build configuration list for PBXNativeTarget "SahraSeedUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E10F301E30D3A39800FDB6A2 /* Debug configuration for PBXNativeTarget "SahraSeedUITests" */,
+				E10F301F30D3A39800FDB6A2 /* Release configuration for PBXNativeTarget "SahraSeedUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E10F2FF030D3A39600FDB6A2 /* Project object */;
+	validationLevel = 1;
+}
