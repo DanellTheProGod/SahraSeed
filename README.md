@@ -6,6 +6,7 @@
 - **Live Web Sanctuary (GitHub Pages):** https://danelltheprogod.github.io/SahraSeed/prototype/
 - **Repository:** https://github.com/DanellTheProGod/SahraSeed
 - **iOS Mobile Project:** `ios/SahraSeed.xcodeproj`
+- **iOS App Demo Video:** https://drive.google.com/file/d/1FVc6UXfJu0fwr6sVexaTj8PHI_c5wHAD/view?usp=sharing
 
 ## Overview
 
